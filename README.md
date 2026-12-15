@@ -12,8 +12,10 @@ Free, no Douyin account, nothing to set up. 43 languages, in the chat and in the
 </div>
 
 Sister of [Kick Chat Translator](https://github.com/kilworks/kick-chat-translator) and
-[Twitch Chat Translator](https://github.com/kilworks/twitch-chat-translator). Both store listings are
-in review: until they are live, load the zip by hand (see [Install](#install)).
+[Twitch Chat Translator](https://github.com/kilworks/twitch-chat-translator). On the
+[Chrome Web Store](https://chromewebstore.google.com/detail/douyin-chat-translator-by/djahhidpfdeeppcjcpmmbkjhfdkhjmia)
+for Chrome, Brave and Edge. The Firefox listing is in review: until it is live, load the zip by hand (see
+[Install](#install)).
 
 ## How it works
 
@@ -73,8 +75,13 @@ installed by hand asks GitHub for the latest release tag, at most every six hour
 
 ## Install
 
-Download the zip for your browser from the [latest release](https://github.com/kilworks/douyin-chat-translator/releases/latest)
-and unzip it, or build both with `npm run package:all` (see [Development](#development)).
+Chrome, Brave, Edge 111+: install it from the
+[Chrome Web Store](https://chromewebstore.google.com/detail/douyin-chat-translator-by/djahhidpfdeeppcjcpmmbkjhfdkhjmia),
+which keeps it up to date. Firefox 128+: the addons.mozilla.org listing is in review, so load the zip by hand for now.
+
+To load it by hand, download the zip for your browser from the
+[latest release](https://github.com/kilworks/douyin-chat-translator/releases/latest) and unzip it, or build both with
+`npm run package:all` (see [Development](#development)).
 
 - Chrome, Brave, Edge 111+ (`douyin-chat-translator-<version>-chromium.zip`): open `chrome://extensions`, turn on
   Developer mode, click Load unpacked, pick the folder.
