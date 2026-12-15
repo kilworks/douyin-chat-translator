@@ -105,7 +105,9 @@ In the rooms measured the list replaced 18 to 25 of its rows every 30 seconds. T
 viewers' names, so they are not in this repository.
 
 Translations make the list taller. Douyin then takes the reader for someone who scrolled up and holds new messages behind a
-`1 条新消息` button, so the extension keeps the list on the newest message, and lets go as soon as the reader scrolls up
+`1 条新消息` button, so the extension keeps the list on the newest message, lets go as soon as the reader scrolls up, and
+follows again once they are back at the end. A language change rewrites every translation and makes the browser move the
+list on its own; those moves decide nothing, so a reader who scrolled up stays where they are
 ([src/content/followBottom.ts](src/content/followBottom.ts)).
 
 When Douyin changes its page, two tools say what broke:
