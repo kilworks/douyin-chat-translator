@@ -249,6 +249,8 @@ async function chooseLanguageOnce(cdp, lang) {
     return true;
   })()`);
   if (native !== null) return native;
+  // A listing with one language: the picker shows it and does not open.
+  if (await cdp.eval(`${is}((document.querySelector('[data-kt-cws=picker]')?.textContent ?? '').replace(/arrow_drop_\\w+|expand_\\w+/g, ' '))`)) return true;
   await click(cdp, await cdp.eval(centre('picker')));
   await sleep(800);
   if (process.env.CWS_DEBUG)
@@ -346,7 +348,9 @@ async function paste(dry) {
       failed.push(`${lang} (read-back differs)`);
       continue;
     }
-    await click(cdp, await cdp.eval(centre('save')));
+    // element.click(), not mouse input: a hidden window (covered by others) drops mouse events and
+    // the draft was never saved, while the read-back above still passed (2026-12-15).
+    await cdp.eval(`document.querySelector('[data-kt-cws=save]').click()`);
     await sleep(2500);
     done.push(lang);
   }
@@ -598,7 +602,7 @@ const cmd = process.argv[2];
 async function create(zip) {
   if (!zip || !fs.existsSync(zip)) throw new Error(`zip not found: ${zip}`);
   const cdp = await Cdp.open('/devconsole/');
-  const home = `https://chrome.google.com/webstore/devconsole/${PUBLISHER}`;
+  const home = `https://chrome.google.com/webstore/devconsole/${publisher()}`;
   if (!(await cdp.eval('location.href')).startsWith(home)) {
     await cdp.send('Page.navigate', { url: home });
     await sleep(6000);
@@ -624,7 +628,7 @@ async function create(zip) {
   for (let i = 0; i < 120; i++) {
     await sleep(1000);
     const here = await cdp.eval('location.href');
-    const m = new RegExp(`/devconsole/${PUBLISHER}/([a-p]{32})`).exec(here);
+    const m = new RegExp(`/devconsole/${publisher()}/([a-p]{32})`).exec(here);
     if (m) {
       console.log(`item created: ${m[1]}`);
       cdp.close();
@@ -764,7 +768,7 @@ async function privacy(surveyOnly) {
   const click = (i) => cdp.eval(`(() => { const e = document.querySelector('[data-kt-p="${i}"]'); e.scrollIntoView({ block: 'center' }); e.click(); return e.checked; })()`);
   const remoteNo = fields.find((f) => f.type === 'radio' && /^Non\b|^No\b/i.test(f.text) && /distant|remote/i.test(f.text)) ?? fields.find((f) => f.type === 'radio' && /^Non\b|^No\b/i.test(f.text));
   if (remoteNo && !remoteNo.checked) console.log(`remote code "no": ${await click(remoteNo.i)}`);
-  for (const re of [/authentification|authentication/i, /communications personnelles|personal communications/i, /contenu du site|website content/i, /ne vends pas|not being sold|tiers/i, /sans rapport|unrelated/i, /d.terminer leur|creditworthiness/i]) {
+  for (const re of [/identifier personnellement|personally identifiable/i, /authentification|authentication/i,/communications personnelles|personal communications/i, /contenu du site|website content/i, /ne vends pas|not being sold|tiers/i, /sans rapport|unrelated/i, /d.terminer leur|creditworthiness/i]) {
     const f = find(re, 'checkbox');
     if (!f) console.log(`no checkbox for ${re}`);
     else if (!f.checked) console.log(`checked "${f.text.slice(0, 50)}": ${await click(f.i)}`);
