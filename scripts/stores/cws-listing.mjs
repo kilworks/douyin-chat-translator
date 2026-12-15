@@ -66,6 +66,9 @@ export class Cdp {
     if (!PORT) throw new Error('no debug browser known: run `launch` first');
     const targets = await (await fetch(`http://127.0.0.1:${PORT}/json`)).json();
     let t = targets.find((x) => x.type === 'page' && x.url.includes(urlPart));
+    // Google moves the dashboard tab to its sign-in page; a new tab per run piled up 11 of them on 2026-12-15.
+    if (!t && targets.some((x) => x.type === 'page' && x.url.includes('accounts.google.com')))
+      throw new Error('Google asks to sign in again in the dashboard browser: the person signs in there, then rerun');
     if (!t) t = await (await fetch(`http://127.0.0.1:${PORT}/json/new?${encodeURIComponent(EDIT_URL)}`, { method: 'PUT' })).json();
     const cdp = new Cdp(t.webSocketDebuggerUrl);
     await cdp.ready;
