@@ -88,6 +88,39 @@ describe('the chat list when translations make it taller', () => {
     expect(list.scrollTop).toBe(160);
   });
 
+  it('leaves a reader who scrolled up there when the lines above come back first', () => {
+    scrollTo(200);
+    height = 660;
+    scrollTo(160); // the translations go: the list is too short, the browser puts it at the end
+    resized();
+    height = 760;
+    scrollTo(260); // the lines above come back first: the browser keeps the visible ones in place
+    resized();
+    grow(1000);
+    expect(list.scrollTop).toBe(260);
+  });
+
+  it('leaves them there too when the browser moves the list before the resize is told', () => {
+    scrollTo(200);
+    height = 660;
+    scrollTo(160);
+    resized();
+    height = 760;
+    list.scrollTop = 260; // the same move made during layout: the resize comes first, then the scroll
+    resized();
+    list.dispatchEvent(new Event('scroll'));
+    grow(1000);
+    expect(list.scrollTop).toBe(260);
+  });
+
+  it('follows again when the reader jumps to the end of a list that grew meanwhile', () => {
+    scrollTo(200);
+    grow(1340);
+    scrollTo(840);
+    grow(1500);
+    expect(list.scrollTop).toBe(1000);
+  });
+
   it('follows again once the reader is back at the end', () => {
     scrollTo(200);
     scrollTo(490);
