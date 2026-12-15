@@ -1,5 +1,4 @@
-Source: https://github.com/kilworks/douyin-chat-translator, MIT, tag v{{VERSION}},
-built with no patching in between.
+Source: https://github.com/kilworks/douyin-chat-translator, MIT, tag v{{VERSION}}, unpatched.
 
 Build:
 
@@ -10,7 +9,7 @@ Build:
   npm run build:firefox
   npm run pack:firefox
 
-The archive lands in release/douyin-chat-translator-{{VERSION}}-firefox.zip.
+Output: release/douyin-chat-translator-{{VERSION}}-firefox.zip.
 
 Toolchain actually used for the submitted build: {{TOOLCHAIN}}.
 
@@ -47,8 +46,8 @@ weights of a linear classifier for on-device language identification. The
 background script loads it from the package, verifies its FNV-1a checksum and
 parses it numerically (src/shared/lid/model.ts, src/background/lid.ts).
 
-Minification: esbuild and Vite defaults through @crxjs/vite-plugin, no obfuscation.
+Minified with the esbuild and Vite defaults, no obfuscation.
 
-The source archive attached to this version is `git archive v{{VERSION}}` of that tag.
+The attached source archive is `git archive v{{VERSION}}`.
 
-The UNSAFE_VAR_ASSIGNMENT warnings: src/content/langMenu.ts:95 writes one of the fixed SVG strings of the ICONS constant declared in that file. No remote or user text reaches it. The other one is the dangerouslySetInnerHTML path inside Preact's own renderer, which this code never uses.
+Validator warnings: innerHTML gets fixed SVG strings declared in the same file (src/content/langMenu.ts:95, src/content/injector.ts:791 and :909), or is Preact's dangerouslySetInnerHTML path, unused here. new Function is zod's eval probe in a try: the default MV3 CSP makes it throw. Older Firefox ignores gecko.data_collection_permissions.
