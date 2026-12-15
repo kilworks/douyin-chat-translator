@@ -598,7 +598,7 @@ const cmd = process.argv[2];
 async function create(zip) {
   if (!zip || !fs.existsSync(zip)) throw new Error(`zip not found: ${zip}`);
   const cdp = await Cdp.open('/devconsole/');
-  const home = `https://chrome.google.com/webstore/devconsole/${PUBLISHER}`;
+  const home = `https://chrome.google.com/webstore/devconsole/${publisher()}`;
   if (!(await cdp.eval('location.href')).startsWith(home)) {
     await cdp.send('Page.navigate', { url: home });
     await sleep(6000);
@@ -624,7 +624,7 @@ async function create(zip) {
   for (let i = 0; i < 120; i++) {
     await sleep(1000);
     const here = await cdp.eval('location.href');
-    const m = new RegExp(`/devconsole/${PUBLISHER}/([a-p]{32})`).exec(here);
+    const m = new RegExp(`/devconsole/${publisher()}/([a-p]{32})`).exec(here);
     if (m) {
       console.log(`item created: ${m[1]}`);
       cdp.close();

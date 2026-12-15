@@ -17,7 +17,7 @@ describe('Douyin identity', () => {
     expect(EXT_NAME).toBe('Douyin Chat Translator');
     expect(GITHUB_REPO).toBe('kilworks/douyin-chat-translator');
     expect(FIREFOX_ADDON_ID).toBe('douyin-translator@pkkls.dev');
-    expect(CHROME_STORE_ID).toBeNull();
+    expect(CHROME_STORE_ID).toBe('djahhidpfdeeppcjcpmmbkjhfdkhjmia');
   });
 
   it('ships no usage statistics stream', () => {
