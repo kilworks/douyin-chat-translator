@@ -139,6 +139,8 @@ const rev = read('amo/reviewer-notes.txt')
   .replace('{{CHECKSUMS}}', lines.join('\n'))
   .replace('{{TOOLCHAIN}}', toolchain);
 if (/\{\{[A-Z]+\}\}/.test(rev)) fails.push(`notes relecteurs: ${rev.match(/\{\{[A-Z]+\}\}/)[0]} non rempli`);
+// AMO refuses approval_notes over 3000 characters (HTTP 400 on the version PATCH, seen 2026-12-15).
+if (rev.length > 3000) fails.push(`notes relecteurs: ${rev.length} caracteres, AMO en accepte 3000`);
 check('notes relecteurs', 'en', rev);
 
 if (fails.length) {
