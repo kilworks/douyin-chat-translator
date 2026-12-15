@@ -249,6 +249,8 @@ async function chooseLanguageOnce(cdp, lang) {
     return true;
   })()`);
   if (native !== null) return native;
+  // A listing with one language: the picker shows it and does not open.
+  if (await cdp.eval(`${is}((document.querySelector('[data-kt-cws=picker]')?.textContent ?? '').replace(/arrow_drop_\\w+|expand_\\w+/g, ' '))`)) return true;
   await click(cdp, await cdp.eval(centre('picker')));
   await sleep(800);
   if (process.env.CWS_DEBUG)
@@ -346,7 +348,9 @@ async function paste(dry) {
       failed.push(`${lang} (read-back differs)`);
       continue;
     }
-    await click(cdp, await cdp.eval(centre('save')));
+    // element.click(), not mouse input: a hidden window (covered by others) drops mouse events and
+    // the draft was never saved, while the read-back above still passed (2026-12-15).
+    await cdp.eval(`document.querySelector('[data-kt-cws=save]').click()`);
     await sleep(2500);
     done.push(lang);
   }
@@ -764,7 +768,7 @@ async function privacy(surveyOnly) {
   const click = (i) => cdp.eval(`(() => { const e = document.querySelector('[data-kt-p="${i}"]'); e.scrollIntoView({ block: 'center' }); e.click(); return e.checked; })()`);
   const remoteNo = fields.find((f) => f.type === 'radio' && /^Non\b|^No\b/i.test(f.text) && /distant|remote/i.test(f.text)) ?? fields.find((f) => f.type === 'radio' && /^Non\b|^No\b/i.test(f.text));
   if (remoteNo && !remoteNo.checked) console.log(`remote code "no": ${await click(remoteNo.i)}`);
-  for (const re of [/authentification|authentication/i, /communications personnelles|personal communications/i, /contenu du site|website content/i, /ne vends pas|not being sold|tiers/i, /sans rapport|unrelated/i, /d.terminer leur|creditworthiness/i]) {
+  for (const re of [/identifier personnellement|personally identifiable/i, /authentification|authentication/i,/communications personnelles|personal communications/i, /contenu du site|website content/i, /ne vends pas|not being sold|tiers/i, /sans rapport|unrelated/i, /d.terminer leur|creditworthiness/i]) {
     const f = find(re, 'checkbox');
     if (!f) console.log(`no checkbox for ${re}`);
     else if (!f.checked) console.log(`checked "${f.text.slice(0, 50)}": ${await click(f.i)}`);
