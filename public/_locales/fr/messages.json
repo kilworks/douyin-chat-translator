@@ -1,0 +1,10 @@
+{
+  "extName": {
+    "message": "Douyin Chat Translator by kilworks",
+    "description": "Extension and store listing name: the brand, then the query this language types. 45 character limit."
+  },
+  "extDescription": {
+    "message": "Traducteur de chat gratuit pour Douyin : lis le chat de tout stream dans ta langue. Sans compte.",
+    "description": "Store listing blurb and manifest description. 132 character limit."
+  }
+}
