@@ -119,7 +119,7 @@ export const GITHUB_REPO = 'kilworks/douyin-chat-translator';
  *
  * It held the Kick listing's id once, which would have sent the update notice to Kick's page.
  */
-export const CHROME_STORE_ID = null as string | null;
+export const CHROME_STORE_ID = 'djahhidpfdeeppcjcpmmbkjhfdkhjmia' as string | null;
 
 /** The Firefox build's id, fixed in manifest.config.ts: every AMO install carries it. */
 export const FIREFOX_ADDON_ID = 'douyin-translator@pkkls.dev';
