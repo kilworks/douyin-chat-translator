@@ -16,7 +16,7 @@ vi.mock('~/shared/settingsClient', () => ({
       enabled: true,
       targetLang: 'fr',
       rememberChannelLang: true,
-      channelLangs: { chaine: 'es' },
+      channelLangs: { '5050': 'es' },
     }),
   patchSettings: (p: Partial<Settings>) => {
     patches.push(p);
@@ -56,7 +56,7 @@ describe('remembered language per channel', () => {
     vi.stubGlobal('chrome', {
       runtime: { id: 'kt', onMessage: { addListener: () => undefined }, getURL: (p: string) => p },
     });
-    history.replaceState(null, '', '/chaine');
+    history.replaceState(null, '', '/5050');
     document.body.innerHTML = '<div id="channel-chatroom"><div class="no-scrollbar"></div></div>';
     vi.resetModules();
     await import('./index');
