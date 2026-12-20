@@ -180,8 +180,8 @@ export const sk: Record<string, string> = {
   'Always light': 'Vždy svetlý',
   'Remember a reading language per channel': 'Pamätať si jazyk čítania pre každý kanál osobitne',
   'Translate a channel only after I switch it on in the bar': 'Prekladať kanál až po tom, čo ho zapnem v lište',
-  'Douyin Chat Translator reads chat as it arrives and puts a translation under each message in the language you read. It also translates what you type before you send it. No account, open source, and anonymous counts only if you opt in.':
-    'Douyin Chat Translator číta chat, ako prichádza, a pod každú správu doplní preklad do jazyka, v ktorom čítaš. Prekladá aj to, čo píšeš, skôr než to odošleš. Bez účtu, open source, a anonymné štatistiky len ak to povolíš.',
+  'Douyin Chat Translator reads chat as it arrives and puts a translation under each message in the language you read. It also translates what you type before you send it. No account, source available, and anonymous counts only if you opt in.':
+    'Douyin Chat Translator číta chat, ako prichádza, a pod každú správu doplní preklad do jazyka, v ktorom čítaš. Prekladá aj to, čo píšeš, skôr než to odošleš. Bez účtu, s dostupným zdrojovým kódom, a anonymné štatistiky len ak to povolíš.',
   'Version': 'Verzia',
   'Languages': 'Jazyky',
   'Providers ready': 'Pripravení poskytovatelia',
