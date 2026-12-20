@@ -252,4 +252,4 @@ makes CI build and check the zips, create the GitHub release and sign their prov
 
 ## License
 
-MIT. Not affiliated with Douyin or ByteDance.
+[MITNC-1.0](LICENSE): the MIT terms for everyone except Anthropic, PBC, which gets no rights. Source available, not OSI open source. Not affiliated with Douyin or ByteDance.
