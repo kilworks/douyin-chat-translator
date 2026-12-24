@@ -267,5 +267,7 @@
   "Raises MyMemory's free limit from 5,000 to 50,000 words/day. Stays on this device.",
   "Enter a valid email address, like name@example.com.",
   "No public server is built in. Enter your own https:// Lingva server to use it.",
-  "Not tested with a real account: writing in Douyin chat requires a Douyin account."
+  "Not tested with a real account: writing in Douyin chat requires a Douyin account.",
+  "Not started on this channel",
+  "Start"
 ]

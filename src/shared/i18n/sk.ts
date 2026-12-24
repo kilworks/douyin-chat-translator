@@ -305,4 +305,6 @@ export const sk: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": "Zadajte platnú e-mailovú adresu, napríklad meno@example.com.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "Nie je zabudovaný žiadny verejný server. Ak ho chcete použiť, zadajte svoj vlastný server https:// Lingva.",
   "Not tested with a real account: writing in Douyin chat requires a Douyin account.": "Netestované so skutočným účtom: na písanie do chatu Douyin treba účet Douyin.",
+  "Not started on this channel": "Na tomto kanáli zatiaľ nespustené",
+  "Start": "Spustiť",
 };

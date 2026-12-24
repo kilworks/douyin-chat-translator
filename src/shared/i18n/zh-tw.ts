@@ -299,4 +299,6 @@ export const zh_tw: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": "輸入有效的電子郵件地址，例如 name@example.com。",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "沒有內建公共伺服器，輸入您自己的 https://Lingva 伺服器即可使用。",
   "Not tested with a real account: writing in Douyin chat requires a Douyin account.": "尚未使用真實帳號測試：在抖音聊天室發言需要抖音帳號。",
+  "Not started on this channel": "此頻道尚未開始",
+  "Start": "開始",
 };
