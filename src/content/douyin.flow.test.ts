@@ -3,10 +3,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const { sendMock } = vi.hoisted(() => ({ sendMock: vi.fn() }));
 vi.mock('~/shared/messages', () => ({ send: sendMock }));
 
+import { memCache } from './memcache';
 import { ChatObserver } from './observer';
 import { TranslationPipeline } from './pipeline';
 import { defaultSettings, type Settings } from '~/shared/settings';
-import { bottomRow, douyinChat, emoji, messageRow, roomMessage } from './douyinFixtures';
+import { bottomRow, douyinChat, emoji, mentionRow, messageRow, roomMessage } from './douyinFixtures';
 
 /**
  * The chat as the content script runs it on Douyin: the real observer hands rows to the real
@@ -184,5 +185,38 @@ describe('the same line from five masked viewers', () => {
     }
     expect(translateCalls().length - before).toBe(1);
     expect(translations().filter((t) => t === 'EN:这个游戏我也玩过的')).toHaveLength(5);
+  });
+});
+
+// The row a message was asked for can leave the page before the answer: the answer then looks for the
+// same words among the rows on screen. A row without their first word is passed over unread.
+describe('an answer whose row was drawn again meanwhile', () => {
+  const A = '今天的直播真的很好看';
+  it.each([
+    ['words alone', messageRow(A)],
+    ['words with spaces', messageRow(`gg  ${A} 666`), `gg ${A} 666`],
+    ['words before an emoji', messageRow(A, '观众甲', emoji())],
+    ['a mention before the words', mentionRow(A, '观众乙')],
+  ])('lands on the new row and reads no other one: %s', async (_shape, html, text = A) => {
+    memCache.clear();
+    let answer = (): void => undefined;
+    sendMock.mockImplementation(
+      () =>
+        new Promise((ok) => {
+          answer = () => ok({ type: 'translate.result', payload: { ok: true, result: { translatedText: `EN:${text}`, detectedLang: 'zh', provider: 'google' } } });
+        }),
+    );
+    document.body.innerHTML = douyinChat(messageRow('666', '观众乙') + html);
+    run();
+    await flush();
+    expect(translateCalls().map((c) => (c[0] as { payload: { text: string } }).payload.text)).toEqual([text]);
+    // Stopped, so the new row can only get its translation from the answer already on its way.
+    observer?.stop();
+    rowsHolder().lastElementChild!.outerHTML = html;
+    const read = vi.spyOn(document.querySelector('.webcast-chatroom___item')!, 'querySelectorAll');
+    answer();
+    await flush();
+    expect(translations()).toEqual([`EN:${text}`]);
+    expect(read).not.toHaveBeenCalled();
   });
 });
