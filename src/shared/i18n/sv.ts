@@ -456,4 +456,6 @@ export const sv: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": "Ange en giltig e-postadress, som namn@exempel.com.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "Ingen offentlig server är inbyggd. Ange din egen https:// Lingva-server för att använda den.",
   "Not tested with a real account: writing in Douyin chat requires a Douyin account.": "Inte testat med ett riktigt konto: du behöver ett Douyin-konto för att skriva i Douyin-chatten.",
+  "Not started on this channel": "Inte startad på den här kanalen",
+  "Start": "Starta",
 };

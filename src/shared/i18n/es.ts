@@ -269,4 +269,6 @@ export const es: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": "Introduce una dirección de correo válida, como nombre@ejemplo.com.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "No hay ningún servidor público integrado. Introduce tu propio servidor https:// Lingva para usarlo.",
   "Not tested with a real account: writing in Douyin chat requires a Douyin account.": "No probado con una cuenta real: para escribir en el chat de Douyin hace falta una cuenta de Douyin.",
+  "Not started on this channel": "Sin iniciar en este canal",
+  "Start": "Iniciar",
 };

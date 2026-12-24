@@ -269,4 +269,6 @@ export const bn: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": "একটি বৈধ ইমেল ঠিকানা লিখুন, যেমন name@example.com।",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "কোনো পাবলিক সার্ভার বিল্ট ইন নেই৷ এটি ব্যবহার করতে আপনার নিজস্ব https:// Lingva সার্ভার লিখুন৷",
   "Not tested with a real account: writing in Douyin chat requires a Douyin account.": "আসল অ্যাকাউন্ট দিয়ে পরীক্ষা করা হয়নি: Douyin চ্যাটে লিখতে একটি Douyin অ্যাকাউন্ট লাগে।",
+  "Not started on this channel": "এই চ্যানেলে এখনও শুরু হয়নি",
+  "Start": "শুরু করুন",
 };

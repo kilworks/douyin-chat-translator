@@ -269,4 +269,6 @@ export const ko: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": "name@example.com과 같은 유효한 이메일 주소를 입력하세요.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "공용 서버가 내장되어 있지 않습니다. 사용하려면 자신의 https:// Lingva 서버를 입력하세요.",
   "Not tested with a real account: writing in Douyin chat requires a Douyin account.": "실제 계정으로 테스트하지 않았습니다. Douyin 채팅에 글을 쓰려면 Douyin 계정이 필요합니다.",
+  "Not started on this channel": "이 채널에서는 아직 시작되지 않음",
+  "Start": "시작",
 };

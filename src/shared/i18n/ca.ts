@@ -269,4 +269,6 @@ export const ca: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": "Introduïu una adreça electrònica vàlida, com ara nom@example.com.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "No hi ha cap servidor públic integrat. Introduïu el vostre propi servidor https:// Lingva per utilitzar-lo.",
   "Not tested with a real account: writing in Douyin chat requires a Douyin account.": "No s'ha provat amb un compte real: per escriure al xat de Douyin cal un compte de Douyin.",
+  "Not started on this channel": "Encara no iniciat en aquest canal",
+  "Start": "Inicia",
 };
