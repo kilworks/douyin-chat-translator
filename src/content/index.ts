@@ -209,7 +209,14 @@ async function main(): Promise<void> {
     // la vue de la chaine quittee, elles etaient traduites sur une chaine en
     // pause : la ligne est marquee avant d'arriver ici, donc la remise a zero du
     // sondage ne la reprenait jamais. Rattraper la route d'abord.
-    if (extractChannelSlug(location.pathname) !== currentSlug) attachForRoute();
+    if (extractChannelSlug(location.pathname) !== currentSlug) {
+      attachForRoute();
+      // The channel just reached is off: hand its line back unread, for when it is resumed.
+      if (!vueLocale().enabled) {
+        msg.rowElement.removeAttribute('data-kt-id');
+        return;
+      }
+    }
     void pipeline.onDomMessage({
       rowElement: msg.rowElement,
       injectionTarget: msg.injectionTarget,
@@ -394,8 +401,12 @@ async function main(): Promise<void> {
     ensureStyles();
     refresh7TV();
     logPlatform();
-    observer.reset();
-    observer.start();
+    // Off, paused or waiting for a manual start here: nothing reads the chat. Read anyway, each line
+    // was marked as seen, so resuming or starting left everything on screen untranslated.
+    if (vue.enabled) {
+      observer.reset();
+      observer.start();
+    } else observer.stop();
     pipeline.reapplyBlocked();
     mountBar();
     // Compose preview self-gates on composeEnabled and finds the composer itself.
@@ -488,7 +499,8 @@ async function main(): Promise<void> {
     if (retried === 0) return;
     log.debug(`${why}: retrying ${retried} untranslated rows`);
     observer.reset();
-    observer.start();
+    // A row read by the reset can be the first of a paused live: it stopped the observer, which stays so.
+    if (vueLocale().enabled) observer.start();
     pipeline.reapplyBlocked();
   }
 
@@ -592,7 +604,8 @@ async function main(): Promise<void> {
     }
     log.debug(`display settings changed: re-running ${rows.length} rows`);
     observer.reset();
-    observer.start();
+    // A row read by the reset can be the first of a paused live: it stopped the observer, which stays so.
+    if (vueLocale().enabled) observer.start();
     pipeline.reapplyBlocked();
   }
 

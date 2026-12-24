@@ -45,6 +45,17 @@ describe('emotes in your own message', () => {
     expect(decideComposeAction('catJam monkaS', undefined, undefined, 'fr')).toBe('skip-empty');
   });
 
+  it('leaves a mention or a link whole when a part of it reads like an emote name', () => {
+    expect(motsPourMoteur('salut @pepeLaugh ca va')).toBe('salut @pepeLaugh ca va');
+    const link = 'regarde https://live.douyin.com/9101?from=pepeLaugh';
+    expect(motsPourMoteur(link)).toBe(link);
+    expect(remettreEmotes('hi @pepeLaugh', 'salut @pepeLaugh')).toBe('hi @pepeLaugh');
+    expect(motsPourMoteur('merci @ana.pepeLaugh hoy')).toBe('merci @ana.pepeLaugh hoy');
+    // The mention ends at the comma: what follows it is an emote again, or the engine would get its name.
+    expect(motsPourMoteur('@bob,pepeLaugh hola amigo')).toBe('@bob, hola amigo');
+    expect(motsPourMoteur('@viewer1ありがとうpepeLaugh')).toBe('@viewer1ありがとう');
+  });
+
   it('keeps two emotes in a row apart', () => {
     expect(remettreEmotes('hello', 'bonjour pepeLaugh pepeHands')).toBe('hello pepeLaugh pepeHands');
     expect(remettreEmotes('hello', 'pepeLaugh pepeHands bonjour')).toBe('pepeLaugh pepeHands hello');
