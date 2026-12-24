@@ -269,4 +269,6 @@ export const lv: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": "Ievadiet derīgu e-pasta adresi, piemēram, vārds@example.com.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "Nav iebūvēts neviens publiskais serveris. Lai to izmantotu, ievadiet savu https:// Lingva serveri.",
   "Not tested with a real account: writing in Douyin chat requires a Douyin account.": "Nav pārbaudīts ar īstu kontu: lai rakstītu Douyin tērzēšanā, vajadzīgs Douyin konts.",
+  "Not started on this channel": "Šajā kanālā vēl nav palaists",
+  "Start": "Palaist",
 };

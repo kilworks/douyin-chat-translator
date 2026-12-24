@@ -269,4 +269,6 @@ export const ro: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": "Introdu o adresă de e-mail validă, cum ar fi nume@example.com.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "Nu este încorporat niciun server public. Introduceți propriul dvs. server https:// Lingva pentru a-l folosi.",
   "Not tested with a real account: writing in Douyin chat requires a Douyin account.": "Netestat cu un cont real: pentru a scrie în chatul Douyin ai nevoie de un cont Douyin.",
+  "Not started on this channel": "Încă nepornit pe acest canal",
+  "Start": "Pornește",
 };

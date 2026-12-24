@@ -269,4 +269,6 @@ export const nl: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": "Voer een geldig e-mailadres in, zoals naam@voorbeeld.com.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "Er is geen openbare server ingebouwd. Voer uw eigen https:// Lingva-server in om deze te gebruiken.",
   "Not tested with a real account: writing in Douyin chat requires a Douyin account.": "Niet getest met een echt account: om in de Douyin-chat te schrijven heb je een Douyin-account nodig.",
+  "Not started on this channel": "Nog niet gestart op dit kanaal",
+  "Start": "Starten",
 };
