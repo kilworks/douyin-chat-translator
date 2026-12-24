@@ -269,4 +269,6 @@ export const fi: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": "Anna kelvollinen sähköpostiosoite, kuten nimi@example.com.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "Julkista palvelinta ei ole sisäänrakennettu. Käytä sitä antamalla oma https:// Lingva -palvelin.",
   "Not tested with a real account: writing in Douyin chat requires a Douyin account.": "Ei testattu oikealla tilillä: Douyinin chattiin kirjoittaminen vaatii Douyin-tilin.",
+  "Not started on this channel": "Ei vielä käynnistetty tällä kanavalla",
+  "Start": "Käynnistä",
 };

@@ -269,4 +269,6 @@ export const lt: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": "Įveskite galiojantį el. pašto adresą, pvz., vardas@example.com.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "Viešasis serveris nėra įmontuotas. Norėdami juo naudotis, įveskite savo https:// Lingva serverį.",
   "Not tested with a real account: writing in Douyin chat requires a Douyin account.": "Neišbandyta su tikra paskyra: norint rašyti „Douyin“ pokalbyje reikia „Douyin“ paskyros.",
+  "Not started on this channel": "Šiame kanale dar nepaleista",
+  "Start": "Paleisti",
 };

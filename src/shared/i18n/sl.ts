@@ -269,4 +269,6 @@ export const sl: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": "Vnesite veljaven e-poštni naslov, na primer ime@example.com.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "Vgrajen ni noben javni strežnik. Če ga želite uporabljati, vnesite svoj strežnik https:// Lingva.",
   "Not tested with a real account: writing in Douyin chat requires a Douyin account.": "Ni preizkušeno s pravim računom: za pisanje v klepet Douyin potrebuješ račun Douyin.",
+  "Not started on this channel": "Na tem kanalu še ni zagnano",
+  "Start": "Zaženi",
 };

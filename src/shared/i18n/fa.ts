@@ -269,4 +269,6 @@ export const fa: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": "یک آدرس ایمیل معتبر مانند name@example.com وارد کنید.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "هیچ سرور عمومی ساخته نشده است. برای استفاده از آن، سرور https:// Lingva خود را وارد کنید.",
   "Not tested with a real account: writing in Douyin chat requires a Douyin account.": "با حساب واقعی آزمایش نشده است: نوشتن در گفتگوی Douyin به حساب Douyin نیاز دارد.",
+  "Not started on this channel": "در این کانال هنوز شروع نشده",
+  "Start": "شروع",
 };

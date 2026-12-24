@@ -269,4 +269,6 @@ export const el: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": "Εισαγάγετε μια έγκυρη διεύθυνση ηλεκτρονικού ταχυδρομείου, όπως name@example.com.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "Δεν υπάρχει ενσωματωμένος δημόσιος διακομιστής. Εισαγάγετε τον δικό σας διακομιστή https:// Lingva για να τον χρησιμοποιήσετε.",
   "Not tested with a real account: writing in Douyin chat requires a Douyin account.": "Δεν έχει δοκιμαστεί με πραγματικό λογαριασμό: για να γράψεις στη συνομιλία του Douyin χρειάζεται λογαριασμός Douyin.",
+  "Not started on this channel": "Δεν έχει ξεκινήσει σε αυτό το κανάλι",
+  "Start": "Έναρξη",
 };
