@@ -271,4 +271,5 @@ export const lv: Record<string, string> = {
   "Not tested with a real account: writing in Douyin chat requires a Douyin account.": "Nav pārbaudīts ar īstu kontu: lai rakstītu Douyin tērzēšanā, vajadzīgs Douyin konts.",
   "Not started on this channel": "Šajā kanālā vēl nav palaists",
   "Start": "Palaist",
+  "Keep messages deleted by a moderator": "Saglabāt moderatora dzēstās ziņas",
 };

@@ -271,4 +271,5 @@ export const ta: Record<string, string> = {
   "Not tested with a real account: writing in Douyin chat requires a Douyin account.": "உண்மையான கணக்கில் சோதிக்கப்படவில்லை: Douyin அரட்டையில் எழுத Douyin கணக்கு தேவை.",
   "Not started on this channel": "இந்தச் சேனலில் இன்னும் தொடங்கப்படவில்லை",
   "Start": "தொடங்கவும்",
+  "Keep messages deleted by a moderator": "மாடரேட்டர் நீக்கிய செய்திகளை வைத்திரு",
 };

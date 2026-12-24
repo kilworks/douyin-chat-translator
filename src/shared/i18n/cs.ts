@@ -307,4 +307,5 @@ export const cs: Record<string, string> = {
   "Not tested with a real account: writing in Douyin chat requires a Douyin account.": "Netestováno se skutečným účtem: psaní do chatu Douyin vyžaduje účet Douyin.",
   "Not started on this channel": "Na tomto kanálu zatím nespuštěno",
   "Start": "Spustit",
+  "Keep messages deleted by a moderator": "Ponechat zprávy smazané moderátorem",
 };

@@ -271,4 +271,5 @@ export const lt: Record<string, string> = {
   "Not tested with a real account: writing in Douyin chat requires a Douyin account.": "Neišbandyta su tikra paskyra: norint rašyti „Douyin“ pokalbyje reikia „Douyin“ paskyros.",
   "Not started on this channel": "Šiame kanale dar nepaleista",
   "Start": "Paleisti",
+  "Keep messages deleted by a moderator": "Išsaugoti moderatoriaus ištrintus pranešimus",
 };

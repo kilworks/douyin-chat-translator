@@ -271,4 +271,5 @@ export const he: Record<string, string> = {
   "Not tested with a real account: writing in Douyin chat requires a Douyin account.": "לא נבדק עם חשבון אמיתי: כתיבה בצ'אט של Douyin דורשת חשבון Douyin.",
   "Not started on this channel": "עדיין לא הופעל בערוץ הזה",
   "Start": "הפעלה",
+  "Keep messages deleted by a moderator": "השאר הודעות שנמחקו על ידי מודרטור",
 };

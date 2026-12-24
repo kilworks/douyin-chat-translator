@@ -271,4 +271,5 @@ export const et: Record<string, string> = {
   "Not tested with a real account: writing in Douyin chat requires a Douyin account.": "Pole päris kontoga testitud: Douyini vestlusesse kirjutamiseks on vaja Douyini kontot.",
   "Not started on this channel": "Sellel kanalil veel käivitamata",
   "Start": "Käivita",
+  "Keep messages deleted by a moderator": "Säilita moderaatori kustutatud sõnumid",
 };

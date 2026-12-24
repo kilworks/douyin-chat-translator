@@ -155,12 +155,22 @@ export function extractMessageText(row: Element): string {
  * (`Y*****`); a masked name is no name, so it reads as ''.
  */
 export function extractUsername(row: Element): string | undefined {
+  const name = shownUsername(row);
+  return name === undefined ? undefined : comparable(name);
+}
+
+/** `name` as the filters compare it, in lowercase, or '' for a masked one: it names nobody in particular. */
+export function comparable(name: string): string {
+  return name.includes('*') ? '' : name.toLowerCase();
+}
+
+/** The author as the page shows it, mask included: a line kept after its deletion must not read as the words of the viewer above. */
+export function shownUsername(row: Element): string | undefined {
   for (let el = row.querySelector(BODY_PART_SELECTOR); el && el !== row; el = el.parentElement) {
     const raw = el.previousElementSibling?.textContent?.trim();
     if (!raw || !/[：:]$/.test(raw)) continue;
     const name = raw.replace(/[：:]$/, '').trim();
-    if (!name) return undefined;
-    return name.includes('*') ? '' : name.toLowerCase();
+    return name || undefined;
   }
   return undefined;
 }

@@ -458,4 +458,5 @@ export const sv: Record<string, string> = {
   "Not tested with a real account: writing in Douyin chat requires a Douyin account.": "Inte testat med ett riktigt konto: du behöver ett Douyin-konto för att skriva i Douyin-chatten.",
   "Not started on this channel": "Inte startad på den här kanalen",
   "Start": "Starta",
+  "Keep messages deleted by a moderator": "Behåll meddelanden som en moderator har raderat",
 };

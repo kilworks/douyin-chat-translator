@@ -271,4 +271,5 @@ export const el: Record<string, string> = {
   "Not tested with a real account: writing in Douyin chat requires a Douyin account.": "Δεν έχει δοκιμαστεί με πραγματικό λογαριασμό: για να γράψεις στη συνομιλία του Douyin χρειάζεται λογαριασμός Douyin.",
   "Not started on this channel": "Δεν έχει ξεκινήσει σε αυτό το κανάλι",
   "Start": "Έναρξη",
+  "Keep messages deleted by a moderator": "Διατήρηση μηνυμάτων που διέγραψε συντονιστής",
 };

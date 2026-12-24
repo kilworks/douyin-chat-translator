@@ -22,6 +22,7 @@ import {
   type LocalChipState,
 } from './injector';
 import { ChatObserver, INSTANCE } from './observer';
+import { KeptLines, relabelKept, removeKept } from './kept';
 import { mountMetricsBridge } from './metricsBridge';
 import { ComposeController } from './compose';
 import { setUsageEnabled } from './usage';
@@ -202,6 +203,12 @@ async function main(): Promise<void> {
     return true;
   }
 
+  // Lines a moderator deleted, kept on screen only when the reader turned it on.
+  // Only on a live that is translated: a paused one, or one not started, is left alone. Off removes them all.
+  // A virtual list: a line leaves its top or its bottom when it goes out of view, not only when it is deleted.
+  const kept = new KeptLines();
+  const syncKept = (vue: Settings): void => kept.setEnabled(vue.keepDeleted && vue.enabled);
+  syncKept(vueLocale());
   const observer = new ChatObserver((msg) => {
     if (estOrphelin()) return;
     // Les lignes de la nouvelle chaine peuvent arriver avant que le sondage de
@@ -226,7 +233,7 @@ async function main(): Promise<void> {
       username: msg.usernameGuess ?? '',
       isBot: false,
     }).catch((e: unknown) => log.warn('line failed', e));
-  }, () => !settings.pauseWhenHidden);
+  }, () => !settings.pauseWhenHidden, kept);
 
   // ── On-device chip state ───────────────────────────────────────────
   function computeLocalChip(): LocalChipState {
@@ -388,10 +395,12 @@ async function main(): Promise<void> {
     const vue = vueLocale(settings, slug);
     pipeline.updateSettings(vue);
     compose.updateSettings(vue);
+    syncKept(vue);
     updateFloatingBar(vue, isWaiting());
 
     if (!slug) {
       observer.stop();
+      removeKept(document);
       unmountFloatingBar();
       compose.stop();
       compose.setChannelLang(undefined);
@@ -642,11 +651,15 @@ async function main(): Promise<void> {
     updateFloatingBar(vue, isWaiting());
     applyShowOriginal(next.showOriginal);
     applyDisplayStyle(next.displayStyle);
+    // Off, here or for this live, takes every kept line away at once.
+    const wasKept = kept.enabled;
+    syncKept(vue);
     refreshChip();
     void loadChatTable(locale).then(() => {
       if (estOrphelin()) return;
       updateFloatingBar(vueLocale(), isWaiting());
       refreshChip();
+      relabelKept(document);
     });
 
     // Ordered after updateSettings on purpose: the rows are re-run through the
@@ -658,7 +671,11 @@ async function main(): Promise<void> {
     if (vue.enabled && !wasEnabled) attachForRoute(true);
     if (!vue.enabled && wasEnabled) {
       observer.stop();
+      // Nobody watches the rows any more: a line drawn again would show another author's deleted line.
+      removeKept(document);
     }
+    // Just turned on: the lines on screen are read again, to be known. Last: one of them may take us to another live.
+    if (!wasKept && kept.enabled) observer.reset();
     if (next.showFloatingBar) mountBar();
     else unmountFloatingBar();
   };

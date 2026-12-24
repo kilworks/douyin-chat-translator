@@ -271,4 +271,5 @@ export const nl: Record<string, string> = {
   "Not tested with a real account: writing in Douyin chat requires a Douyin account.": "Niet getest met een echt account: om in de Douyin-chat te schrijven heb je een Douyin-account nodig.",
   "Not started on this channel": "Nog niet gestart op dit kanaal",
   "Start": "Starten",
+  "Keep messages deleted by a moderator": "Berichten bewaren die een moderator heeft verwijderd",
 };

@@ -271,4 +271,5 @@ export const vi: Record<string, string> = {
   "Not tested with a real account: writing in Douyin chat requires a Douyin account.": "Chưa thử với tài khoản thật: cần có tài khoản Douyin để viết trong khung chat Douyin.",
   "Not started on this channel": "Chưa bắt đầu ở kênh này",
   "Start": "Bắt đầu",
+  "Keep messages deleted by a moderator": "Giữ tin nhắn bị người kiểm duyệt xóa",
 };

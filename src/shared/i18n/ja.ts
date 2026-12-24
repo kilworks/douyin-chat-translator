@@ -271,4 +271,5 @@ export const ja: Record<string, string> = {
   "Not tested with a real account: writing in Douyin chat requires a Douyin account.": "実際のアカウントでは未検証です。Douyinのチャットに書き込むにはDouyinアカウントが必要です。",
   "Not started on this channel": "このチャンネルではまだ開始していません",
   "Start": "開始",
+  "Keep messages deleted by a moderator": "モデレーターが削除したメッセージを残す",
 };

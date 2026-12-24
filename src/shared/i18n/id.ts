@@ -271,4 +271,5 @@ export const id: Record<string, string> = {
   "Not tested with a real account: writing in Douyin chat requires a Douyin account.": "Belum diuji dengan akun asli: menulis di chat Douyin memerlukan akun Douyin.",
   "Not started on this channel": "Belum dimulai di channel ini",
   "Start": "Mulai",
+  "Keep messages deleted by a moderator": "Simpan pesan yang dihapus moderator",
 };

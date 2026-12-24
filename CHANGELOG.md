@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Options, Display: "Keep messages deleted by a moderator", off by default. On, a message a moderator deletes stays readable under the line before, marked "Deleted", with its author, its words and its translation. The oldest lines Douyin trims and a cleared chat keep nothing. Turning the option or the translation off removes every kept line.
+
 ### Changed
 
 - The "…" that marks a line waiting for its translation appears after one second instead of a quarter of a second, so it no longer flashes on lines that are translated right away. In "translate on hover" mode it still comes at once, since you asked for that line.

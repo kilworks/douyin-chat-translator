@@ -271,4 +271,5 @@ export const sl: Record<string, string> = {
   "Not tested with a real account: writing in Douyin chat requires a Douyin account.": "Ni preizkušeno s pravim računom: za pisanje v klepet Douyin potrebuješ račun Douyin.",
   "Not started on this channel": "Na tem kanalu še ni zagnano",
   "Start": "Zaženi",
+  "Keep messages deleted by a moderator": "Ohrani sporočila, ki jih je izbrisal moderator",
 };

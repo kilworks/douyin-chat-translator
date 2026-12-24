@@ -301,4 +301,5 @@ export const yue: Record<string, string> = {
   "Not tested with a real account: writing in Douyin chat requires a Douyin account.": "未用真實帳號測試過：喺抖音聊天室打字要有抖音帳號。",
   "Not started on this channel": "呢個頻道仲未開始",
   "Start": "開始",
+  "Keep messages deleted by a moderator": "保留版主刪除的訊息",
 };

@@ -271,4 +271,5 @@ export const bg: Record<string, string> = {
   "Not tested with a real account: writing in Douyin chat requires a Douyin account.": "Не е тествано с истински акаунт: писането в чата на Douyin изисква акаунт в Douyin.",
   "Not started on this channel": "Още не е стартирано в този канал",
   "Start": "Стартиране",
+  "Keep messages deleted by a moderator": "Запазване на съобщенията, изтрити от модератор",
 };

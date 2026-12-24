@@ -271,4 +271,5 @@ export const uk: Record<string, string> = {
   "Not tested with a real account: writing in Douyin chat requires a Douyin account.": "Не перевірено зі справжнім акаунтом: щоб писати в чат Douyin, потрібен акаунт Douyin.",
   "Not started on this channel": "Ще не запущено на цьому каналі",
   "Start": "Запустити",
+  "Keep messages deleted by a moderator": "Зберігати повідомлення, видалені модератором",
 };

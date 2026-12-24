@@ -301,4 +301,5 @@ export const zh_tw: Record<string, string> = {
   "Not tested with a real account: writing in Douyin chat requires a Douyin account.": "尚未使用真實帳號測試：在抖音聊天室發言需要抖音帳號。",
   "Not started on this channel": "此頻道尚未開始",
   "Start": "開始",
+  "Keep messages deleted by a moderator": "保留版主刪除的訊息",
 };

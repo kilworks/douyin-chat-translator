@@ -271,4 +271,5 @@ export const pt_pt: Record<string, string> = {
   "Not tested with a real account: writing in Douyin chat requires a Douyin account.": "Não testado com uma conta real: para escrever no chat do Douyin é preciso ter uma conta Douyin.",
   "Not started on this channel": "Ainda não iniciado neste canal",
   "Start": "Iniciar",
+  "Keep messages deleted by a moderator": "Manter as mensagens apagadas por um moderador",
 };

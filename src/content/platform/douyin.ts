@@ -12,10 +12,12 @@ export const PLATFORM_NAME = 'Douyin';
 export const LIST_SELECTORS = ['.webcast-chatroom___list'] as const;
 
 /**
- * A viewer's message. The like and arrival notices carry the same item class plus
- * `___bottom_message` and are left out: they are Douyin's own words, not a viewer's.
+ * A viewer's message: the `[data-index]` block the virtual list places, removes and draws again,
+ * so rows are siblings and a deleted one can be told from its neighbours. The like and arrival
+ * notices carry the same item class but sit outside the list, under no `[data-index]`: they are
+ * Douyin's own words, not a viewer's.
  */
-export const ROW_SELECTOR = '.webcast-chatroom___item:not(.webcast-chatroom___bottom_message)';
+export const ROW_SELECTOR = '[data-index]:has(> .webcast-chatroom___item:not(.webcast-chatroom___bottom_message))';
 
 /** Douyin live has no replay chat. */
 export const REPLAY_ROW_SELECTOR = ':not(*)';
