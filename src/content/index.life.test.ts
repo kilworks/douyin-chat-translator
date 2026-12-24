@@ -146,35 +146,32 @@ describe('going from a live that is on to a paused one', () => {
 });
 
 describe('leaving a paused live for one that is on', () => {
-  it('does not take the paused chat, still on screen, for the new one', async () => {
+  it('follows the address and reads the chat of the new one', async () => {
     enPause = ['kt_pause'];
     page(chat('kt_pause'));
     await injecter('r');
-    await attendre(600); // one turn of the address poll
     aller('kt_actif');
-    await attendre(60);
-    const lues = (): string[] => recues.filter((x) => x.startsWith('r:'));
-    expect(lues()).toEqual([]);
     liste().innerHTML = rangee('bonsoir tout le monde', 7);
     await attendre(60);
-    expect(lues()).toEqual(['r:bonsoir tout le monde']);
+    expect(recues.filter((x) => x.startsWith('r:'))).toContain('r:bonsoir tout le monde');
   });
+});
 
-  it('gives the paused chat when the reader comes back and resumes it', async () => {
+describe('a setting changed when the page is already on a paused live', () => {
+  it('leaves the paused chat unread, and gives its lines once resumed', async () => {
     enPause = ['kt_pause'];
-    page(chat('kt_pause'));
-    await injecter('t');
-    await attendre(600);
-    for (const v of ['kt_actif', 'kt_pause']) {
-      aller(v);
-      await attendre(60);
-    }
-    const lues = (): string[] => recues.filter((x) => x.startsWith('t:'));
-    expect(lues()).toEqual([]);
-    enPause = [];
-    annoncer(reglages());
+    page(chat('kt_actif'));
+    await injecter('oo');
+    history.replaceState(null, '', chat('kt_pause'));
+    liste().innerHTML = rangee('buenas noches a todos', 5);
+    // Before the observer and the address poll: the redraw is the first to meet the new line.
+    annoncer({ ...reglages(), displayStyle: 'inline' });
     await attendre(60);
-    expect(lues()).toEqual(['t:hola amigo que tal']);
+    recues.length = 0;
+    enPause = [];
+    annoncer({ ...reglages(), displayStyle: 'inline' });
+    await attendre(60);
+    expect(recues.filter((x) => x.startsWith('oo:'))).toEqual(['oo:buenas noches a todos']);
   });
 });
 

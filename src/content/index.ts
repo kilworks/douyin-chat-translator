@@ -29,7 +29,6 @@ import { localChipState } from './localChip';
 import {
   CHAT_PANEL_SELECTOR,
   SELECTORS,
-  findAllRows,
   findChatPanel,
   findComposer,
   pickFirst,
@@ -148,8 +147,6 @@ async function main(): Promise<void> {
   }
 
   let currentSlug: string | undefined;
-  /** Rows on screen while their channel was off, and what they held: the site reuses rows for other lines. */
-  const offRows = new WeakMap<Element, { slug: string; text: string | null }>();
 
   /**
    * Les reglages tels que CETTE chaine les voit.
@@ -219,13 +216,6 @@ async function main(): Promise<void> {
         msg.rowElement.removeAttribute('data-kt-id');
         return;
       }
-    }
-    // The address changes before the page does, so the chat of a channel that was off can still be
-    // on screen under the new one. Left unread, not marked: it is there to read if that channel comes back.
-    const off = offRows.get(msg.rowElement);
-    if (off && off.slug !== currentSlug && off.text === msg.rowElement.textContent) {
-      msg.rowElement.removeAttribute('data-kt-id');
-      return;
     }
     void pipeline.onDomMessage({
       rowElement: msg.rowElement,
@@ -467,15 +457,7 @@ async function main(): Promise<void> {
   let dernierChemin = location.pathname;
   sondage.route = setInterval(() => {
     if (estOrphelin()) return;
-    if (location.pathname === dernierChemin) {
-      if (currentSlug && !document.hidden && !vueLocale().enabled) {
-        for (const row of findAllRows(document)) {
-          // Same lines as before: still those of the channel they were first seen on.
-          if (offRows.get(row)?.text !== row.textContent) offRows.set(row, { slug: currentSlug, text: row.textContent });
-        }
-      }
-      return;
-    }
+    if (location.pathname === dernierChemin) return;
     dernierChemin = location.pathname;
     attachForRoute();
   }, ROUTE_POLL_MS);
@@ -517,7 +499,8 @@ async function main(): Promise<void> {
     if (retried === 0) return;
     log.debug(`${why}: retrying ${retried} untranslated rows`);
     observer.reset();
-    observer.start();
+    // A row read by the reset can be the first of a paused live: it stopped the observer, which stays so.
+    if (vueLocale().enabled) observer.start();
     pipeline.reapplyBlocked();
   }
 
@@ -621,7 +604,8 @@ async function main(): Promise<void> {
     }
     log.debug(`display settings changed: re-running ${rows.length} rows`);
     observer.reset();
-    observer.start();
+    // A row read by the reset can be the first of a paused live: it stopped the observer, which stays so.
+    if (vueLocale().enabled) observer.start();
     pipeline.reapplyBlocked();
   }
 
