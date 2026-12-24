@@ -269,4 +269,6 @@ export const bg: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": "Въведете валиден имейл адрес, като name@example.com.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "Няма вграден публичен сървър. Въведете свой собствен https:// Lingva сървър, за да го използвате.",
   "Not tested with a real account: writing in Douyin chat requires a Douyin account.": "Не е тествано с истински акаунт: писането в чата на Douyin изисква акаунт в Douyin.",
+  "Not started on this channel": "Още не е стартирано в този канал",
+  "Start": "Стартиране",
 };

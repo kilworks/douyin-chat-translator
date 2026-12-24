@@ -269,4 +269,6 @@ export const ta: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": "name@example.com போன்ற சரியான மின்னஞ்சல் முகவரியை உள்ளிடவும்.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "பொது சேவையகம் எதுவும் கட்டமைக்கப்படவில்லை. அதைப் பயன்படுத்த உங்கள் சொந்த https:// Lingva சேவையகத்தை உள்ளிடவும்.",
   "Not tested with a real account: writing in Douyin chat requires a Douyin account.": "உண்மையான கணக்கில் சோதிக்கப்படவில்லை: Douyin அரட்டையில் எழுத Douyin கணக்கு தேவை.",
+  "Not started on this channel": "இந்தச் சேனலில் இன்னும் தொடங்கப்படவில்லை",
+  "Start": "தொடங்கவும்",
 };

@@ -269,4 +269,6 @@ export const hu: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": "Adjon meg egy érvényes e-mail címet, például név@example.com.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "Nincs beépített nyilvános szerver. A használatához adja meg a saját https:// Lingva szerverét.",
   "Not tested with a real account: writing in Douyin chat requires a Douyin account.": "Valódi fiókkal nem teszteltük: a Douyin-chatbe íráshoz Douyin-fiók kell.",
+  "Not started on this channel": "Még nincs elindítva ezen a csatornán",
+  "Start": "Indítás",
 };

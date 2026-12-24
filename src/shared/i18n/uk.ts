@@ -269,4 +269,6 @@ export const uk: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": "Введіть дійсну електронну адресу, наприклад name@example.com.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "Загальнодоступний сервер не вбудований. Введіть власний https:// сервер Lingva, щоб використовувати його.",
   "Not tested with a real account: writing in Douyin chat requires a Douyin account.": "Не перевірено зі справжнім акаунтом: щоб писати в чат Douyin, потрібен акаунт Douyin.",
+  "Not started on this channel": "Ще не запущено на цьому каналі",
+  "Start": "Запустити",
 };
