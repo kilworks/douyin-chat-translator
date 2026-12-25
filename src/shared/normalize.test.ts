@@ -26,6 +26,53 @@ describe('normalizeForKey', () => {
     expect(cacheKey('gg 3000 viewers', 'de')).not.toBe(cacheKey('gg 300 viewers', 'de'));
   });
 
+  // "are you coming" typed, then "?": the preview kept the statement, and the message went out as one.
+  // On the reading side a question replayed the statement seen before it, and the reverse.
+  it('keeps a question apart from the same words said as a statement', () => {
+    for (const [said, asked] of [
+      ['you are coming', 'you are coming?'],
+      ['vienes', '¿vienes'],
+      ['来る', '来る？'],
+      ['ستأتي', 'ستأتي؟'],
+      ['no way', 'no way?! 😂'],
+    ] as const) {
+      expect(cacheKey(asked, 'fr'), asked).not.toBe(cacheKey(said, 'fr'));
+    }
+    expect(cacheKey('really???', 'fr')).toBe(cacheKey('Really?', 'fr'));
+    expect(cacheKey('great!!', 'fr')).toBe(cacheKey('great', 'fr'));
+    expect(cacheKey('why? because', 'fr')).toBe(cacheKey('why? because.', 'fr'));
+  });
+
+  // Every symbol at either end was stripped, so "nice 👍" and "nice 👎" shared a key, and the
+  // second line was shown the first one's translation, thumb included. Measured on the free
+  // Google endpoint (fr): each line of these pairs comes back with its own emoji, sign or unit.
+  it('keeps lines apart that differ by an emoji, a sign or a unit at either end', () => {
+    for (const [a, b] of [
+      ['nice 👍', 'nice 👎'],
+      ['I love you ❤️', 'I love you 💔'],
+      ['thanks :)', 'thanks :('],
+      ['it costs 50$', 'it costs 50€'],
+      ['we are at 10%', 'we are at 10'],
+      ['I code in C++', 'I code in C#'],
+      ['-1 hp for him', '+1 hp for him'],
+    ] as const) {
+      expect(cacheKey(a, 'fr'), `${a} / ${b}`).not.toBe(cacheKey(b, 'fr'));
+    }
+  });
+
+  it('still folds the end punctuation that changes nothing', () => {
+    for (const [a, b] of [
+      ['¿hola!', 'hola.'],
+      ['"hello"', 'hello'],
+      ['ok...', 'ok…'],
+      ['thanks~', 'thanks'],
+      ['好的。', '好的！'],
+      ['شكرا،', 'شكرا'],
+    ] as const) {
+      expect(normalizeForKey(a), `${a} / ${b}`).toBe(normalizeForKey(b));
+    }
+  });
+
   it('still folds elongation, emoji runs and punctuation runs', () => {
     expect(normalizeForKey('goooood')).toBe(normalizeForKey('goood'));
     expect(normalizeForKey('LOOOOOL')).toBe(normalizeForKey('lool'));
