@@ -42,6 +42,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - DeepL is tried again as soon as you correct its key, and Lingva as soon as you change its address. The new one had to wait for the rest of the five minutes the old one had earned.
 - One blank answer from Google among others no longer makes the extension give up on it for a while.
 - Two settings changed at the same moment are both kept.
+- Options, Providers: the state of each engine follows what you change. DeepL stayed on "Paused" after its key was saved, and an engine just added showed no state, until the page was reloaded.
 
 ## [1.0.0] - 2026-12-15
 
