@@ -24,6 +24,9 @@ function googleLangCode(code: string): string {
   return GOOGLE_CODES[code.toLowerCase()] ?? code.toLowerCase();
 }
 
+/** A 200 with no translation in it: a soft block when nothing else answers, else a fact about that line. */
+class BlankAnswer extends ProviderError {}
+
 async function tryWithClient(req: TranslationRequest, client: string, signal?: AbortSignal): Promise<ProviderResult> {
   const url = new URL(PROVIDER_ENDPOINTS.google);
   url.searchParams.set('client', client);
@@ -55,7 +58,7 @@ async function tryWithClient(req: TranslationRequest, client: string, signal?: A
 
   const segments = data[0];
   if (!Array.isArray(segments) || segments.length === 0) {
-    throw new ProviderError('google', 'rate_limit', 'Google: empty segments (soft block)');
+    throw new BlankAnswer('google', 'rate_limit', 'Google: empty segments (soft block)');
   }
 
   const translated = segments
@@ -63,7 +66,7 @@ async function tryWithClient(req: TranslationRequest, client: string, signal?: A
     .join('');
 
   if (!translated.trim()) {
-    throw new ProviderError('google', 'rate_limit', 'Google: blank translation (soft block)');
+    throw new BlankAnswer('google', 'rate_limit', 'Google: blank translation (soft block)');
   }
 
   const detected = typeof data[2] === 'string' ? data[2] : 'auto';
@@ -80,7 +83,12 @@ async function call(req: TranslationRequest, ctx: ProviderContext): Promise<Prov
     if (err instanceof ProviderError && err.code === 'rate_limit') {
       // Try the other client before giving up.
       const fallback = GOOGLE_CLIENTS.find((c) => c !== primary) ?? primary;
-      if (fallback !== primary) return tryWithClient(req, fallback, ctx.signal);
+      if (fallback !== primary) {
+        return tryWithClient(req, fallback, ctx.signal).catch((second: unknown) => {
+          // A refusal stays one, whatever blank the other client then gave.
+          throw second instanceof BlankAnswer ? err : second;
+        });
+      }
     }
     throw err;
   }
@@ -202,6 +210,7 @@ async function multiCall(reqs: TranslationRequest[], ctx: ProviderContext): Prom
  * refusal used to reject the answered lines with it. Nothing answered is a failure.
  * Throttling is reported only when every line is asked alone (`base` empty): beside
  * a group reply that just came back, one refused line says nothing about Google.
+ * A blank answer is no refusal either: all of them blank is the failure above.
  */
 async function perLine(
   reqs: TranslationRequest[],
@@ -217,7 +226,7 @@ async function perLine(
       pool.add(async () => {
         results[i] = await call(reqs[i]!, ctx).catch((err: unknown) => {
           refused = err instanceof Error ? err : new ProviderError('google', 'unknown', String(err));
-          const throttled = base.length === 0 && err instanceof ProviderError && err.code === 'rate_limit' ? err : undefined;
+          const throttled = base.length === 0 && err instanceof ProviderError && err.code === 'rate_limit' && !(err instanceof BlankAnswer) ? err : undefined;
           return { translatedText: '', detectedLang: 'auto', throttled };
         });
       }),
