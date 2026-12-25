@@ -45,6 +45,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Options, Providers: the state of each engine follows what you change. DeepL stayed on "Paused" after its key was saved, and an engine just added showed no state, until the page was reloaded.
 - Options, Providers: the DeepL allowance follows the key and the plan you enter. It kept showing the numbers of the account before, and "0 / 0" when DeepL gave no answer.
 - Options, Advanced: the numbers follow the buttons "Clear translation cache" and "Reset usage stats" at once.
+- Options, Display: a slider is saved when you let it go, not at every step. Moving one back and forth could use up the writes the browser allows in a minute, and your settings were then refused. That refusal no longer blames the length of your lists.
 
 ## [1.0.0] - 2026-12-15
 
