@@ -62,7 +62,7 @@ export function ignoredGlossaryLines(entries: string[]): string[] {
 
 // Scripts written without spaces between words keep substring matching at those edges
 // (same rule as filters.ts keywordPatterns).
-const NO_SPACE_SCRIPT = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u;
+export const NO_SPACE_SCRIPT = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u;
 const IN_WORD = /[\p{L}\p{N}\p{M}]/u;
 
 interface CompiledGlossaryRule {
@@ -111,6 +111,33 @@ export function applyUserGlossary(text: string, entries: string[]): string {
     out = out.replace(re, () => to);
   }
   return out;
+}
+
+/** A kept name or game, changed only by an entry for the whole of it ("Among Us -> AU"), never by one for a part. */
+export function applyWholeGlossary(word: string, entries: string[]): string {
+  const key = word.toLocaleLowerCase();
+  for (const entry of entries) {
+    const parsed = parseGlossaryEntry(entry);
+    if (parsed && parsed.from.toLocaleLowerCase() === key) return parsed.to;
+  }
+  return word;
+}
+
+/**
+ * The entries, each that names a kept word among others ("Among Us lobby -> salon AU") also with the mark that
+ * stands for it in the translation. `kept` pairs each word with its mark.
+ */
+export function glossaryWithMarks(entries: string[], kept: readonly (readonly [word: string, mark: string])[]): string[] {
+  return entries.flatMap((entry) => {
+    const parsed = parseGlossaryEntry(entry);
+    if (!parsed) return [];
+    const froms = [parsed.from];
+    for (const [word, mark] of kept) {
+      // The word alone is applyWholeGlossary's.
+      froms.push(...froms.map((f) => applyUserGlossary(f, [`${word}->${mark}`])).filter((f) => f !== mark && !froms.includes(f)));
+    }
+    return froms.map((from) => `${from}->${parsed.to}`);
+  });
 }
 
 /**

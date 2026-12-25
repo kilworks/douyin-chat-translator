@@ -25,7 +25,9 @@ vi.mock('./memcache', () => ({ memCache: { get: () => undefined, set: vi.fn() } 
 import { TranslationPipeline } from './pipeline';
 import { chatLength } from './filters';
 import { inject, markSkipped, showError, showThrottleIndicator } from './injector';
-import { defaultSettings } from '~/shared/settings';
+import { defaultSettings, type Settings } from '~/shared/settings';
+import { KeptLines } from './kept';
+import { memCache } from './memcache';
 import { detectLanguage, detectLanguageWithBrowser } from './langDetect';
 
 const JP = 'これはテストメッセージです';
@@ -72,6 +74,77 @@ describe('TranslationPipeline: effTarget (regression)', () => {
     await pipeline.onDomMessage(lineMsg(JP));
     await flush();
     expect(sendMock.mock.calls[0]?.[0]?.payload?.targetLang).toBe('fr');
+  });
+});
+
+describe('TranslationPipeline: a line deleted while its answer is on the way', () => {
+  it('gives the translation to what is kept of the line, and nothing to the row', async () => {
+    vi.mocked(inject).mockClear();
+    let answer: (v: unknown) => void = () => undefined;
+    sendMock.mockReset();
+    sendMock.mockReturnValue(new Promise((resolve) => { answer = resolve; }));
+    const pipeline = new TranslationPipeline({ ...defaultSettings(), enabled: true, targetLang: 'fr', pauseWhenHidden: false });
+    const line = lineMsg(JP);
+    const kept = new KeptLines();
+    kept.setEnabled(true);
+    kept.remember(line.rowElement, line.injectionTarget, JP, line.username);
+    await pipeline.onDomMessage(line);
+    await flush();
+    expect(sendMock).toHaveBeenCalledTimes(1);
+    line.injectionTarget.querySelector('span')!.remove();
+    kept.keepHere(line.rowElement, line.injectionTarget);
+    expect(line.injectionTarget.querySelector('.kt-kept-tr')).toBeNull();
+    answer({ type: 'translate.result', payload: { ok: true, result: { messageId: line.id, translatedText: 'ceci est un message', detectedLang: 'ja', provider: 'google', cached: false } } });
+    await flush();
+    await flush();
+    expect(line.injectionTarget.querySelector('.kt-kept-tr')?.textContent).toBe('ceci est un message');
+    expect(inject).not.toHaveBeenCalled();
+  });
+
+  /** A deleted line whose answer, `translatedText` said to be in `detectedLang`, comes back after it went. */
+  const keptWithAnswer = async (pipeline: TranslationPipeline, text: string, translatedText: string, detectedLang: string) => {
+    let answer: (v: unknown) => void = () => undefined;
+    sendMock.mockReset();
+    sendMock.mockReturnValue(new Promise((resolve) => { answer = resolve; }));
+    const line = lineMsg(text);
+    const kept = new KeptLines();
+    kept.setEnabled(true);
+    kept.remember(line.rowElement, line.injectionTarget, text, line.username);
+    await pipeline.onDomMessage(line);
+    await flush();
+    line.injectionTarget.querySelector('span')!.remove();
+    kept.keepHere(line.rowElement, line.injectionTarget);
+    answer({ type: 'translate.result', payload: { ok: true, result: { messageId: line.id, translatedText, detectedLang, provider: 'google', cached: false } } });
+    await flush();
+    await flush();
+    return line.injectionTarget.querySelector<HTMLElement>('.kt-kept')!;
+  };
+  const reader = (over: Partial<Settings> = {}): Settings => ({ ...defaultSettings(), enabled: true, targetLang: 'fr', pauseWhenHidden: false, ...over });
+
+  it('keeps the translation of a line the engine wrongly called English', async () => {
+    const block = await keptWithAnswer(new TranslationPipeline(reader({ targetLang: 'en' })), JP, 'this is a test message', 'en');
+    expect(block.querySelector('.kt-kept-tr')?.textContent).toBe('this is a test message');
+  });
+
+  it('hides what is kept while it holds a blocked word, and only that', async () => {
+    const pipeline = new TranslationPipeline(reader());
+    const block = await keptWithAnswer(pipeline, JP, 'ceci est un message', 'ja');
+    const other = await keptWithAnswer(pipeline, 'こんにちは世界', 'bonjour le monde', 'ja');
+    pipeline.updateSettings(reader({ blockedKeywords: ['テスト'] }));
+    expect(block.style.display).toBe('none');
+    expect(other.style.display).toBe('');
+    pipeline.updateSettings(reader());
+    expect(block.style.display).toBe('');
+  });
+
+  it('drops the translation kept in the language no longer read, not the message', async () => {
+    const pipeline = new TranslationPipeline(reader());
+    const block = await keptWithAnswer(pipeline, JP, 'ceci est un message', 'ja');
+    pipeline.updateSettings(reader({ displayStyle: 'inline' }));
+    expect(block.querySelector('.kt-kept-tr')).not.toBeNull();
+    pipeline.updateSettings(reader({ targetLang: 'de' }));
+    expect(block.querySelector('.kt-kept-tr')).toBeNull();
+    expect(block.querySelector('.kt-kept-text')?.textContent).toBe(JP);
   });
 });
 
@@ -518,6 +591,18 @@ describe('TranslationPipeline: English chat abbreviations', () => {
     expect(sentText()).toBe("I don't care about the score not gonna lie");
   });
 
+  it('says chat slang plainly', async () => {
+    await reader('fr').onDomMessage(lineMsg('he is so cooked bro he got clapped'));
+    await flush();
+    expect(sentText()).toBe('he is so doomed bro he got destroyed');
+  });
+
+  it('says it plainly beside a phrase that opens the line', async () => {
+    await reader('fr').onDomMessage(lineMsg('no cap this game is mid'));
+    await flush();
+    expect(sentText()).toBe('seriously this game is mediocre');
+  });
+
   it('leaves a Polish line alone', async () => {
     await reader('fr').onDomMessage(lineMsg('był w domu cały dzień'));
     await flush();
@@ -534,6 +619,96 @@ describe('TranslationPipeline: English chat abbreviations', () => {
     await reader('fr').onDomMessage(lineMsg('pqp lag'));
     await flush();
     expect(sentText()).toBe('pqp lag');
+  });
+
+  // Measured on Google (2026-12-24): "oh la vache" came back as "oh the cow", "sem som" as "I'm here", read as Slovak.
+  it('says a line of slang plainly, in any language, and tells the engine which', async () => {
+    const pipeline = reader('en');
+    for (const line of ['Oh la vache !', 'Boa mano']) await pipeline.onDomMessage(lineMsg(line));
+    await flush();
+    const sent = sendMock.mock.calls.map((c) => (c[0] as { payload: { text: string; sourceLangHint?: string } }).payload);
+    expect(sent.map((p) => [p.text, p.sourceLangHint])).toEqual([['oh mon Dieu !', 'fr'], ['muito bem, mano', 'pt']]);
+  });
+
+  it('sends slang as typed to a reader of its language, or beside a link', async () => {
+    await reader('fr').onDomMessage(lineMsg('oh la vache'));
+    await reader('en').onDomMessage(lineMsg('oh la vache https://example.com/a'));
+    await flush();
+    const sent = sendMock.mock.calls.map((c) => (c[0] as { payload: { text: string } }).payload.text);
+    expect(sent.filter((t) => /Dieu/.test(t))).toEqual([]);
+  });
+
+  /** A Portuguese channel, whose service answers `text` to everything. */
+  const slangAnswered = (text: string): TranslationPipeline => {
+    vi.mocked(inject).mockClear();
+    sendMock.mockResolvedValue({ type: 'translate.result', payload: { ok: true, result: { translatedText: text, detectedLang: 'pt', provider: 'google', cached: false } } });
+    const pipeline = reader('en');
+    pipeline.setChannelLang('chan', 'pt');
+    return pipeline;
+  };
+
+  it('compares the answer with the line as typed, not with the plain words sent for it', async () => {
+    // "eita" goes out as "uau", which may be the right word for the reader too.
+    await slangAnswered('uau').onDomMessage(lineMsg('eita'));
+    await flush();
+    expect(inject).toHaveBeenCalledTimes(1);
+    await slangAnswered('eita').onDomMessage(lineMsg('eita'));
+    await flush();
+    expect(inject).not.toHaveBeenCalled();
+  });
+
+  it('asks once for a line of slang said with many signs, never again without its language', async () => {
+    for (const answer of ['uau!!!!', 'eita!!!!']) {
+      sendMock.mockClear();
+      await slangAnswered(answer).onDomMessage(lineMsg('eita!!!!'));
+      await flush();
+      expect(sendMock.mock.calls.map((c) => (c[0] as { payload: { text: string; sourceLangHint?: string } }).payload).map((q) => [q.text, q.sourceLangHint])).toEqual([['uau!!!!', 'pt']]);
+    }
+  });
+
+  it('does not keep the answer for the plain words, which others type in another language', async () => {
+    const pipeline = slangAnswered('wow');
+    await pipeline.onDomMessage(lineMsg('eita'));
+    await flush();
+    await pipeline.onDomMessage(lineMsg('uau'));
+    await flush();
+    expect(sendMock).toHaveBeenCalledTimes(2);
+    expect((sendMock.mock.calls[0]![0] as { payload: { skipCacheWrite?: boolean } }).payload.skipCacheWrite).toBe(true);
+    const kept = vi.mocked(memCache).set.mock.calls.slice(-2).map((c) => c[0]);
+    expect(kept).toEqual(['pt\nuau', 'uau']);
+  });
+
+  it('asks again in the language of the slang when the reader retries', async () => {
+    vi.mocked(showError).mockClear();
+    const pipeline = reader('en');
+    pipeline.setChannelLang('chan', 'pt');
+    await pipeline.onDomMessage(lineMsg('eita'));
+    await flush();
+    vi.mocked(showError).mock.calls[0]![2]!();
+    await flush();
+    const sent = sendMock.mock.calls.map((c) => (c[0] as { payload: { text: string; sourceLangHint?: string } }).payload);
+    expect(sent.map((p) => [p.text, p.sourceLangHint])).toEqual([['uau', 'pt'], ['uau', 'pt']]);
+  });
+
+  it('sends slang as typed on a channel of another language', async () => {
+    const pipeline = slangAnswered('wow');
+    pipeline.setChannelLang('chan', 'es');
+    await pipeline.onDomMessage(lineMsg('que mito'));
+    await flush();
+    expect(sentText()).toBe('que mito');
+  });
+
+  it('leaves slang as typed in a language the reader reads', async () => {
+    const pipeline = new TranslationPipeline({ ...defaultSettings(), enabled: true, targetLang: 'en', readLangs: ['pt'], pauseWhenHidden: false });
+    await pipeline.onDomMessage(lineMsg('vlw'));
+    await flush();
+    expect(sentText()).toBe('vlw');
+  });
+
+  it('spells out French shorthand inside a sentence it is sure is French', async () => {
+    await reader('en').onDomMessage(lineMsg('mais tkt pas je suis là demain pour la suite'));
+    await flush();
+    expect(sentText()).toBe("mais ne t'inquiète pas je suis là demain pour la suite");
   });
 });
 

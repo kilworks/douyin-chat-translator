@@ -338,6 +338,8 @@ export function inject(
   result: TranslationResult,
   settings: Settings,
   onRetry?: () => void,
+  /** The chat line as written: the shared pipeline hands it for the report button of the sister sites, not on Douyin. */
+  _original?: string,
 ): void {
   removeAllArtifacts(targetEl);
   // An unknown source has no badge: cut to two letters, `auto` read as Australia.

@@ -68,6 +68,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A link, even written without https ("example.com/page"), comes out of the translation exactly as it was typed, in its place in the sentence, and your glossary leaves it alone. Words with a dot that only look like a link are kept as words.
 - Options, Filters: a filter changed while a room was paused, or translation off, applies as soon as it is back on.
 - Back on the tab, a line that arrived meanwhile is read once instead of twice, and the count of the bar takes a line that a changed setting lets through.
+- An @name inside a sentence stays in its place in the translation. "merci à @a et @b pour le raid" came back as "@a @b thanks to and for the raid". The translation service still never sees the name, not even one typed against a Chinese word ("谢谢@name"), and names that open a message stay in front.
+- The name of someone who already wrote in the chat, typed without its "@", stays as typed in the translation when it cannot be an ordinary word ("Bob_99", "BlueMoon"). Signed out, Douyin masks most names, so this only works on the names you can see.
+- English chat slang is translated by what it means: "he is cooked", "no cap", "he got clapped" or "this game is mid" came back as cooked food, a bottle cap, applause and a half. Expressions that can also be meant literally are left as they are.
+- Chat slang in French, Spanish, Portuguese, German, Italian, Turkish, Polish, Russian, Indonesian, Japanese, Korean and Arabic is translated by what it means, for about 110 expressions: "oh la vache" came back as "oh the cow", "ないす" as "Noisu". The message on screen does not change.
+- Japanese typed in Latin letters, such as "nani kore yabai", is translated with Google. It came back as it was, or was read as Italian or Slovenian.
+- A word shouted at its end ("letsGOOOO") is translated as the word it is.
+- A laugh no longer decides the language of a line: "abi ne bu kkkkk" was taken for Portuguese and "no puedo mas wkwk" for Indonesian. The words are read without it.
+- "donated 555" keeps its amount in the translation: 555 and 2333 are laughter beside Thai or Chinese only.
+- A "!command" followed by a sentence in Chinese, Japanese or Thai is translated: these languages put no space between words, so the whole sentence counted as one word.
 
 ## [1.0.0] - 2026-12-15
 

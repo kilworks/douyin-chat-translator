@@ -23,6 +23,7 @@ vi.mock('./localEngine', () => ({
 
 import { TranslationPipeline } from './pipeline';
 import { inject } from './injector';
+import { KeptLines } from './kept';
 import { memCache } from './memcache';
 import { defaultSettings } from '~/shared/settings';
 
@@ -105,5 +106,20 @@ describe('links under the user glossary and the in-tab cache', () => {
     answer((t) => t.replace('watch my new video', 'regarde ma nouvelle video'));
     expect(await read('watch my new video youtu.be/AbCdEf')).toEqual(['regarde ma nouvelle video youtu.be/AbCdEf']);
     expect(await read('watch my new video youtu.be/abcdef')).toEqual(['regarde ma nouvelle video youtu.be/abcdef']);
+  });
+
+  it('leaves the link alone in the translation kept under a deleted line too', async () => {
+    let reply: (v: unknown) => void = () => undefined;
+    sendMock.mockImplementation(() => new Promise((resolve) => (reply = resolve)));
+    const line = domMsg('the drop is on www.example.com/drop');
+    const kept = new KeptLines();
+    kept.setEnabled(true);
+    kept.remember(line.rowElement, line.injectionTarget, line.text, line.username);
+    await new TranslationPipeline({ ...defaultSettings(), enabled: true, targetLang: 'fr', pauseWhenHidden: false, localEnabled: false, glossary: ['drop -> butin'] }).onDomMessage(line);
+    expect(kept.keepHere(line.rowElement, line.injectionTarget)).toBe(true);
+    line.rowElement.remove();
+    reply({ type: 'translate.result', payload: { ok: true, result: { translatedText: 'le drop est sur \u27e62\u27e7', detectedLang: 'en', provider: 'google' } } });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(line.rowElement.querySelector('.kt-kept-tr')?.textContent).toBe('le butin est sur www.example.com/drop');
   });
 });

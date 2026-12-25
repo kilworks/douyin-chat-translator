@@ -1,3 +1,5 @@
+import { SLANG } from './glossary';
+
 /**
  * Normalize chat text so cosmetic variations collapse to the same cache key.
  * Chat repeats heavily ("WWWW"/"wwww", "loooool"/"lool", trailing punctuation).
@@ -107,14 +109,44 @@ export function nameFromAddress(entry: string): string {
   return paths.pages.has(name.toLowerCase()) ? '' : name.replace(/^@/, '');
 }
 
+/** What an emote name or a laugh starts with: "monkaSSS" and "hahaHAAA" are no words. */
+const NO_WORD_STEM =
+  'pepe|peepo|pepo|widepeepo|wide|monka|omega|cat|dog|blob|rat|duck|frog|bear|bunny|kek|lul|sadge|pog|feels|weird|okay|dank|gachi|giga|mega|hyper|gg|ez|' +
+  'xd|lo+l|lmf?ao|rofl|mdr|uwu|owo|k+|rs(?:rs)*|(?:h[aeiu]|j[aeiu]|ah|eh|hue)+[hj]?';
+
+/**
+ * Chat slang that is an emote's name, held at its end in any case: "kekwWWW", "sadKEKWWW". Not the slang
+ * that is also a word of a sentence ("nopePPP").
+ */
+const SLANG_WORDS = new Set(['based', 'cringe', 'ratio', 'ratioed', 'aware', 'unaware', 'chad', 'sheesh', 'malding', 'mald', 'clap', 'nope', 'icant', 'gyatt', 'gyat', 'rizz', 'tuff', 'aura', 'mewing', 'goon', 'goonin', 'edging', 'frfr', 'glhf', 'gget']);
+const HELD_SLANG = [...SLANG]
+  .filter((w) => /^[a-z]{4,}$/.test(w) && !SLANG_WORDS.has(w))
+  .map((w) => `${w.replace(/[a-z]/g, (c) => `[${c}${c.toUpperCase()}]`)}${w.at(-1)!.toUpperCase()}+`)
+  .join('|');
+
+/**
+ * A word whose end is held in capitals ("letsGOOOO", "noOOOO"), as a pattern without captures. It has the
+ * shape of an emote name, but one capital held to the end is a shout: taken for an emote, "noOOOO way he
+ * missed" reached a French reader as "la façon dont il a raté".
+ */
+export const SHOUTED_END = String.raw`(?!(?:${NO_WORD_STEM})[A-Z]|[a-z]*(?:${HELD_SLANG})\b)[a-z]{2,}[A-Z]*(?:${Array.from('abcdefghijklmnopqrstuvwxyz', (c) => `${c.toUpperCase()}{3,}${c}*`).join('|')})\b`;
+/** Not inside a link or a name, where the case matters. */
+const SHOUTED_END_RE = new RegExp(String.raw`(?<![/@.]\S*)\b${SHOUTED_END}`, 'g');
+
+/** Those words in lower case: Google hands "letsGOOOO" back as "laisseGOOOO" and reads "letsgoooo". */
+export function lowerShoutedEnds(text: string): string {
+  return text.replace(SHOUTED_END_RE, (word) => word.toLowerCase());
+}
+
 /**
  * A line of several words typed all in capitals, in lower case for the engine, which
  * reads capitals as titles and acronyms ("ALL U" came back as "TOUS VOUS"). Blind
  * judged on 170 real chat lines in six languages: better 104 times, worse 32. One
  * word alone stays as typed (22 against 13, a toss-up). `lang` settles the Turkish i.
+ * In any other line, only the words shouted at their end are lowered.
  */
 export function lowerShouted(text: string, lang?: string): string {
-  if (text !== text.toUpperCase() || (text.match(/\p{L}+/gu)?.length ?? 0) < 2) return text;
+  if (text !== text.toUpperCase() || (text.match(/\p{L}+/gu)?.length ?? 0) < 2) return lowerShoutedEnds(text);
   return lang === 'tr' || lang === 'az' ? text.toLocaleLowerCase(lang) : foldCase(text);
 }
 

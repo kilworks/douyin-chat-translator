@@ -248,7 +248,7 @@ live: it adds made-up rows the extension reads like real ones.
 
 ### Files shared with the sister extensions
 
-The 326 files listed in [sister.txt](sister.txt) are the same byte for byte in Twitch Chat Translator: engines, cache,
+The 346 files listed in [sister.txt](sister.txt) are the same byte for byte in Twitch Chat Translator: engines, cache,
 language detection, settings, popup, options. Never edit one here: fix it there, then copy it. The check compares the two
 (also on every pull request, `.github/workflows/sister.yml`):
 

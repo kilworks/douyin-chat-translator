@@ -4,7 +4,8 @@ import type { TextToken } from '~/shared/types';
 // Emoji drawn by Douyin are images and never reach this text (selectors.ts reads text
 // fragments only). What does reach it: @mentions and bare URLs. `[emote:<id>:<name>]` is the composer's own markup for an emote (composeLogic).
 const EMOTE_RE = /\[emote:(\d+):([^\]]+)\]/g;
-const MENTION_RE = /(^|[\s,.!?])@([a-z0-9_]{2,32})/gi;
+/** Not behind a Latin letter, a digit or an address's own signs: any other sign, or a word of a script without spaces, may touch a name. */
+const MENTION_RE = /(^|[^\p{Script=Latin}\p{M}\p{N}_+%-])@([a-z0-9_]{2,32})/giu;
 
 /**
  * An emote name typed as a word (pepeLaugh, catJam, PogChamp): a lowercase
@@ -19,11 +20,11 @@ export interface ParsedContent {
   plain: string;
   /** ONLY the human words, emotes / mentions / urls removed. What detection and the filters read. */
   realText: string;
-  /** realText with each link kept in place as a linkMark: what goes to the engine. */
+  /** realText with each of `links` kept in place as a linkMark: what goes to the engine. */
   linked: string;
-  /** The links, as typed, in the order of their marks. */
+  /** What travels as a place in the sentence, as typed, in the order of its marks: links, and the @names inside it. */
   links: string[];
-  /** The @mentions, as typed, each once. */
+  /** The @mentions that lead the line, as typed, each once: who it is for. They stay in front of the translation. */
   mentions: string[];
   tokens: TextToken[];
 }
@@ -35,9 +36,11 @@ interface Marker {
   plain: string;
 }
 
-export function parseChatContent(content: string): ParsedContent {
+/** Words of the line to keep as typed (keptWords.ts), marked like links. */
+export type KeepWords = (text: string, links: readonly string[]) => { text: string; links: string[] };
+
+export function parseChatContent(content: string, keep?: KeepWords): ParsedContent {
   const markers: Marker[] = [];
-  const mentions = new Map<string, string>();
 
   for (const match of content.matchAll(EMOTE_RE)) {
     if (match.index === undefined) continue;
@@ -70,7 +73,6 @@ export function parseChatContent(content: string): ParsedContent {
     const absStart = match.index + lead.length;
     const absEnd = absStart + 1 + user.length; // '@' + user
     if (overlaps(markers, absStart, absEnd)) continue;
-    if (!mentions.has(user.toLowerCase())) mentions.set(user.toLowerCase(), `@${user}`);
     markers.push({
       start: absStart,
       end: absEnd,
@@ -109,24 +111,32 @@ export function parseChatContent(content: string): ParsedContent {
     .join(' ')
     .replace(/\s+/g, ' ')
     .trim();
-  const links = tokens.flatMap((t) => (t.kind === 'url' ? [t.href] : []));
-  return { plain, realText, linked: links.length > 0 ? withLinkMarks(tokens, links) : realText, links, mentions: [...mentions.values()], tokens };
-}
-
-/** The words of the line with each link kept as its mark (the same one for a link typed again). */
-function withLinkMarks(tokens: TextToken[], links: string[]): string {
-  return (
-    tokens
-      // Nothing added around a mark: what touches the link touches it in the translation too.
-      .map((t) => (t.kind === 'text' ? t.value : t.kind === 'url' ? linkMark(links.indexOf(t.href)) : ' '))
-      .join('')
-      .replace(/\s+/g, ' ')
-      .trim()
-  );
+  // "merci à @a et @b pour le raid", its names taken out, went to the engine as "merci à et pour le raid".
+  const first = tokens.findIndex((t) => t.kind === 'url' || (t.kind === 'text' && /[\p{L}\p{N}]/u.test(t.value)));
+  const typed = markers.map((m) => content.slice(m.start, m.end));
+  const mentions = new Map<string, string>();
+  const links: string[] = [];
+  let marker = 0;
+  const words = tokens.map((t, i): string => {
+    if (t.kind === 'text') return t.value;
+    const as = typed[marker++] ?? '';
+    if (t.kind === 'mention' && (first < 0 || i < first)) {
+      if (!mentions.has(t.user)) mentions.set(t.user, as);
+      return ' ';
+    }
+    if (t.kind === 'emote') return ' ';
+    links.push(as);
+    // Nothing added around a mark: what touches the link touches it in the translation too.
+    return linkMark(links.indexOf(as));
+  });
+  const joined = words.join('').replace(/\s+/g, ' ').trim();
+  const kept = keep?.(joined, links);
+  if (kept && kept.links.length > links.length) return { plain, realText, linked: kept.text, links: kept.links, mentions: [...mentions.values()], tokens };
+  return { plain, realText, linked: links.length > 0 ? joined : realText, links, mentions: [...mentions.values()], tokens };
 }
 
 /**
- * The @mentions of a line, as typed, each once. They never go to the engine
+ * The @mentions that lead a line, as typed, each once. They never go to the engine
  * (realText leaves them out), and they used to never come back either: with
  * "replace" display a reply lost who it answered. The translation now leads
  * with them.

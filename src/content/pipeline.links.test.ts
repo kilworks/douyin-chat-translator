@@ -24,6 +24,7 @@ vi.mock('./localEngine', () => ({
 vi.mock('./memcache', () => ({ memCache: { get: () => undefined, set: vi.fn() } }));
 
 import { TranslationPipeline } from './pipeline';
+import { messageRow } from './douyinFixtures';
 import { inject } from './injector';
 import { defaultSettings } from '~/shared/settings';
 
@@ -56,6 +57,13 @@ describe('TranslationPipeline, links', () => {
     await reader({ localEnabled: false }).onDomMessage(domMsg('go to www.example.com/path for the giveaway'));
     await flush();
     expect(sentText()).toBe('go to \u27e62\u27e7 for the giveaway');
+  });
+
+  it('says the slang of a sentence plainly around its link', async () => {
+    sendMock.mockResolvedValue({ type: 'translate.result', payload: { ok: true, result: { translatedText: 'x', detectedLang: 'fr', provider: 'google', cached: false } } });
+    await reader({ localEnabled: false, targetLang: 'en' }).onDomMessage(domMsg('mais osef de ce lien www.example.com/path je ne vais pas cliquer dessus'));
+    await flush();
+    expect(sentText()).toBe("mais on s'en fiche de ce lien \u27e62\u27e7 je ne vais pas cliquer dessus");
   });
 
   it('lowers an all caps line around its link', async () => {
@@ -214,6 +222,33 @@ describe('TranslationPipeline, what the reader is shown around a link', () => {
     expect(sentText()).toBe('go to \u27e62\u27e7 now');
   });
 
+  // Measured (2026-12-24): "merci à @a et @b pour le raid" came back as "@a @b thanks to and for the raid".
+  it('keeps a name in its place in the sentence', async () => {
+    const back = (t: string) => t.replace('thanks to', 'merci à').replace(' and ', ' et ').replace('for the raid', 'pour le raid');
+    expect(await shownFor('thanks to @Alice and @bob_2 for the raid', back)).toBe('merci à @Alice et @bob_2 pour le raid');
+    expect(sentText()).toBe('thanks to \u27e62\u27e7 and \u27e63\u27e7 for the raid');
+  });
+
+  it('never sends the name itself, and answers who the line is for in front', async () => {
+    expect(await shownFor('@Bob @carl i think @Alice is right about this', (t) => t.replace('i think', 'je pense que').replace('is right about this', 'a raison'))).toBe('@Bob @carl je pense que @Alice a raison');
+    expect(sentText()).toBe('i think \u27e62\u27e7 is right about this');
+  });
+
+  it('puts a name in front when its place is lost or cannot travel', async () => {
+    expect(await shownFor('i think @Alice is right about x.com/abc', () => 'elle a raison')).toBe('@Alice elle a raison x.com/abc');
+    expect(await shownFor('i think @Alice is right about \u27e6this\u27e7', () => 'elle a raison')).toBe('@Alice elle a raison');
+  });
+
+  it('puts a name in front once, however often and in whatever case it was typed', async () => {
+    expect(await shownFor('@Bob i think @bob is right and @Carl knows @carl is', () => 'il a raison')).toBe('@Bob @Carl il a raison');
+  });
+
+  it('says slang plainly beside a name, which then goes in front', async () => {
+    expect(await shownFor('oh la vache @Alice', () => 'oh my God', { targetLang: 'en' }))
+      .toBe('@Alice oh my God');
+    expect(sentText()).toBe('oh mon Dieu');
+  });
+
   it('takes no name out of an address typed after an at sign', async () => {
     expect(await shownFor('hi @mysite.com/drop come', (t) => t.replace('hi', 'salut').replace('come', 'viens'))).toBe('salut @mysite.com/drop viens');
   });
@@ -236,5 +271,129 @@ describe('TranslationPipeline, a table answer beside a name that travels as a pl
     expect(await ask('FACEIT dommage', ['fr'])).toBe(0);
     expect(await ask('FACEIT dommage x.com/a', ['fr'])).toBe(0);
     expect(await ask('FACEIT dommage', [])).toBe(1);
+  });
+});
+
+describe('TranslationPipeline, names and the game kept as typed', () => {
+  beforeEach(() => {
+    sendMock.mockReset();
+    vi.mocked(inject).mockClear();
+  });
+  const from = (username: string, line: string) => ({ ...domMsg(line), username, id: `${username}:${line}` });
+  const sent = (): string[] => sendMock.mock.calls.map((c) => (c[0] as { payload: { text: string } }).payload.text);
+
+  it('keeps the name of someone already seen in this chat, typed without its @', async () => {
+    sendMock.mockImplementation(async (m: { payload: { text: string } }) => ({
+      type: 'translate.result',
+      payload: { ok: true, result: { translatedText: `bravo ${m.payload.text.match(/\u27e6\d+\u27e7/)?.[0] ?? ''} bien joué`, detectedLang: 'en', provider: 'google', cached: false } },
+    }));
+    const p = reader({ localEnabled: false });
+    await p.onDomMessage(from('Bob_99', 'hello everyone in the chat tonight'));
+    await flush();
+    vi.mocked(inject).mockClear();
+    await p.onDomMessage(from('ana', 'gg Bob_99 that was a clean play'));
+    await flush();
+    expect(sent().at(-1)).toBe('gg \u27e62\u27e7 that was a clean play');
+    expect(shownText()).toBe('bravo Bob_99 bien joué');
+  });
+
+  it('knows a name by the capitals the row shows, which the username has lost', async () => {
+    sendMock.mockResolvedValue({ type: 'translate.result', payload: { ok: true, result: { translatedText: 'x', detectedLang: 'en', provider: 'google', cached: false } } });
+    const p = reader({ localEnabled: false });
+    const first = from('bluemoon', 'hello everyone in the chat tonight');
+    first.rowElement.innerHTML = messageRow(first.text, 'BlueMoon');
+    await p.onDomMessage(first);
+    await p.onDomMessage(from('ana', 'gg BlueMoon that was a clean play'));
+    await p.onDomMessage(from('leo', 'i think bluemoon is right about that'));
+    await flush();
+    expect(sent().slice(1)).toEqual(['gg \u27e62\u27e7 that was a clean play', 'i think \u27e62\u27e7 is right about that']);
+  });
+
+  it('keeps the name of the game being played', async () => {
+    sendMock.mockResolvedValue({ type: 'translate.result', payload: { ok: true, result: { translatedText: 'x', detectedLang: 'en', provider: 'google', cached: false } } });
+    const p = reader({ localEnabled: false });
+    p.setChannelGame('chan', 'Among Us');
+    await p.onDomMessage(from('ana', 'who wants to play Among Us after the stream'));
+    await flush();
+    expect(sent().at(-1)).toBe('who wants to play \u27e62\u27e7 after the stream');
+  });
+});
+
+describe('TranslationPipeline, a kept name on a line the chat moved to another row', () => {
+  it('still comes back as typed', async () => {
+    sendMock.mockReset();
+    vi.mocked(inject).mockClear();
+    let land: (v: unknown) => void = () => undefined;
+    sendMock.mockImplementation(() => new Promise((r) => (land = r)));
+    const p = reader({ localEnabled: false });
+    p.setChannelGame('chan', 'Among Us');
+    const line = 'who wants to play Among Us after the stream';
+    const gone = domMsg(line);
+    const now = domMsg(line);
+    vi.spyOn(p as unknown as { findRowWithText: () => unknown }, 'findRowWithText').mockReturnValue({ row: now.rowElement, target: now.injectionTarget });
+    await p.onDomMessage(gone);
+    await flush();
+    gone.rowElement.remove();
+    land({ type: 'translate.result', payload: { ok: true, result: { translatedText: 'qui veut jouer à \u27e62\u27e7 après le stream', detectedLang: 'en', provider: 'google', cached: false } } });
+    await vi.waitFor(() => expect(inject).toHaveBeenCalled());
+    expect(shownText()).toBe('qui veut jouer à Among Us après le stream');
+  });
+});
+
+describe('TranslationPipeline, kept words beside emote names and the glossary', () => {
+  beforeEach(() => {
+    sendMock.mockReset();
+    vi.mocked(inject).mockClear();
+  });
+  const from = (username: string, line: string) => ({ ...domMsg(line), username, id: `${username}:${line}` });
+  const sent = (): string[] => sendMock.mock.calls.map((c) => (c[0] as { payload: { text: string } }).payload.text);
+
+  it('keeps a name an emote stripper would take for an emote', async () => {
+    sendMock.mockResolvedValue({ type: 'translate.result', payload: { ok: true, result: { translatedText: 'x', detectedLang: 'en', provider: 'google', cached: false } } });
+    const p = reader({ localEnabled: false });
+    await p.onDomMessage(from('bobTheBuilder', 'hello everyone in the chat tonight'));
+    await p.onDomMessage(from('darknight12345', 'good evening to all of you here'));
+    await flush();
+    await p.onDomMessage(from('ana', 'gg bobTheBuilder that was clean'));
+    await p.onDomMessage(from('eve', 'darknight12345 you were right about that'));
+    await flush();
+    expect(sent()).toContain('gg \u27e62\u27e7 that was clean');
+    expect(sent()).toContain('\u27e62\u27e7 you were right about that');
+  });
+
+  it("lets the reader's glossary change a kept word", async () => {
+    sendMock.mockImplementation(async (m: { payload: { text: string } }) => ({
+      type: 'translate.result',
+      payload: { ok: true, result: { translatedText: `qui joue à ${m.payload.text.match(/\u27e6\d+\u27e7/)?.[0] ?? ''} ce soir`, detectedLang: 'en', provider: 'google', cached: false } },
+    }));
+    const p = reader({ localEnabled: false, glossary: ['Among Us -> AU'] });
+    p.setChannelGame('chan', 'Among Us');
+    await p.onDomMessage(from('ana', 'who plays Among Us tonight with me'));
+    await flush();
+    expect(shownText()).toBe('qui joue à AU ce soir');
+  });
+
+  it('still applies a glossary entry that names a kept word among others', async () => {
+    sendMock.mockImplementation(async (m: { payload: { text: string } }) => ({
+      type: 'translate.result',
+      payload: { ok: true, result: { translatedText: `rejoins ${m.payload.text.match(/\u27e6\d+\u27e7/)?.[0] ?? ''} lobby ce soir`, detectedLang: 'en', provider: 'google', cached: false } },
+    }));
+    const p = reader({ localEnabled: false, glossary: ['Among Us -> AU', 'among us lobby -> salon AU'] });
+    p.setChannelGame('chan', 'Among Us');
+    await p.onDomMessage(from('ana', 'join the Among Us lobby tonight with me'));
+    await flush();
+    expect(shownText()).toBe('rejoins salon AU ce soir');
+  });
+
+  it('leaves a kept word alone for a glossary entry that is only part of it', async () => {
+    sendMock.mockImplementation(async (m: { payload: { text: string } }) => ({
+      type: 'translate.result',
+      payload: { ok: true, result: { translatedText: `qui joue à ${m.payload.text.match(/\u27e6\d+\u27e7/)?.[0] ?? ''} ce soir`, detectedLang: 'en', provider: 'google', cached: false } },
+    }));
+    const p = reader({ localEnabled: false, glossary: ['strike -> grève'] });
+    p.setChannelGame('chan', 'Counter-Strike 2');
+    await p.onDomMessage(from('ana', 'who plays counter-strike 2 tonight with me'));
+    await flush();
+    expect(shownText()).toBe('qui joue à counter-strike 2 ce soir');
   });
 });

@@ -152,20 +152,25 @@ export function extractEmoteNames(row: Element): string[] {
 }
 
 /**
- * The author of a row: the run ending in a colon just before the message body, colon taken
- * off. Climbs from the first body part, because a message that names a viewer nests its body
+ * The author of a row, as shown: the run ending in a colon just before the message body, colon
+ * taken off. Climbs from the first body part, because a message that names a viewer nests its body
  * one level deeper with the `@name` first. Douyin masks names for anonymous viewers
  * (`Y*****`); a masked name is no name, so it reads as ''.
  */
-export function extractUsername(row: Element): string | undefined {
+export function extractDisplayName(row: Element): string | undefined {
   for (let el = row.querySelector(BODY_PART_SELECTOR); el && el !== row; el = el.parentElement) {
     const raw = el.previousElementSibling?.textContent?.trim();
     if (!raw || !/[：:]$/.test(raw)) continue;
     const name = raw.replace(/[：:]$/, '').trim();
     if (!name) return undefined;
-    return name.includes('*') ? '' : name.toLowerCase();
+    return name.includes('*') ? '' : name;
   }
   return undefined;
+}
+
+/** The author, lowercased: how names are compared. */
+export function extractUsername(row: Element): string | undefined {
+  return extractDisplayName(row)?.toLowerCase();
 }
 
 /** Where a translation goes: inside the message's own container, or the row itself. */

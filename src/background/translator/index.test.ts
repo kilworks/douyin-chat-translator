@@ -190,7 +190,7 @@ describe('the sticky provider and an engine that works', () => {
     vi.resetModules();
     const { translateGroup: fresh } = await import('./index');
     globalThis.fetch = vi.fn(async (url: string) =>
-      url.includes('deepl.com')
+      new URL(url).hostname.endsWith('.deepl.com')
         ? new Response(JSON.stringify({ translations: [{ detected_source_language: 'EN', text: 'bien joué' }] }), { status: 200 })
         : new Response(googleBody(SEMANTIC), { status: 200 }),
     ) as unknown as typeof fetch;
@@ -239,7 +239,7 @@ describe('a corrected DeepL key', () => {
     let refuseLate: () => void = () => undefined;
     let asked = 0;
     globalThis.fetch = vi.fn(async (url: string, init?: RequestInit) => {
-      if (url.includes('translate.googleapis.com')) return new Response(googleBody('google'), { status: 200 });
+      if (new URL(url).hostname === 'translate.googleapis.com') return new Response(googleBody('google'), { status: 200 });
       asked++;
       const auth = new Headers(init?.headers).get('Authorization') ?? '';
       if (auth.includes('good')) {

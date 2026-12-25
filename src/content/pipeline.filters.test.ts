@@ -12,6 +12,7 @@ vi.mock('./memcache', () => ({ memCache: { get: () => remembered, set: memSet } 
 import { douyinChat, emoji, messageRow } from './douyinFixtures';
 import { inject, markSkipped, showLangBlocked } from './injector';
 import { confidentLanguage, detectLanguage } from './langDetect';
+import { KeptLines } from './kept';
 import { TranslationPipeline } from './pipeline';
 import { CHAT_PANEL_SELECTOR, findAllRows, pickInjectionTarget } from './selectors';
 import { defaultSettings } from '~/shared/settings';
@@ -59,6 +60,22 @@ beforeEach(() => {
   answer('es');
 });
 
+// The options page says so under the switch.
+describe('"Skip messages already in target language", off', () => {
+  it('still leaves a line clearly in the language read, and shows the answer for a doubtful one', async () => {
+    const p = new TranslationPipeline(settings({ targetLang: 'ja', ignoreEnglish: false }));
+    await p.onDomMessage(line('これはテストメッセージです'));
+    expect(asked()).toBe(0);
+    answer('ja');
+    for (const ignoreEnglish of [false, true]) {
+      vi.mocked(inject).mockClear();
+      await new TranslationPipeline(settings({ targetLang: 'ja', ignoreEnglish })).onDomMessage(line('arigatou gozaimashita minna'));
+      await flush();
+      expect(vi.mocked(inject).mock.calls.length, String(ignoreEnglish)).toBe(ignoreEnglish ? 0 : 1);
+    }
+  });
+});
+
 describe('hiding the messages of blocked users', () => {
   const off = settings({ blacklistUsers: ['eve'] });
   const on = { ...off, hideBlockedUsers: true };
@@ -83,16 +100,18 @@ describe('hiding the messages of blocked users', () => {
     const p = new TranslationPipeline(off);
     const eve = line('hola a todos', 'eve');
     const ana = line('hola a todos', 'ana');
-    const seen = () => [shown(eve), shown(ana)];
+    document.body.insertAdjacentHTML('beforeend', '<div class="kt-kept" data-kt-kept="gone" data-kt-kept-by="eve"><span class="kt-kept-text">adios</span></div>');
+    const kept = document.querySelector<HTMLElement>('.kt-kept')!;
+    const seen = () => [shown(eve), shown(ana), kept.style.display !== 'none'];
     p.updateSettings(on);
-    expect(seen()).toEqual([false, true]);
+    expect(seen()).toEqual([false, true, false]);
     p.updateSettings({ ...on, enabled: false });
-    expect(seen()).toEqual([true, true]);
+    expect(seen()).toEqual([true, true, true]);
     p.updateSettings(on);
     p.updateSettings({ ...on, blacklistUsers: ['ana'] });
-    expect(seen()).toEqual([true, false]);
+    expect(seen()).toEqual([true, false, true]);
     p.updateSettings(off);
-    expect(seen()).toEqual([true, true]);
+    expect(seen()).toEqual([true, true, true]);
   });
 
   it('hides a row without words too, and leaves a deleted line as it was', () => {
@@ -239,6 +258,27 @@ describe('a filter changed while an answer is on its way', () => {
     await done;
     await flush();
     expect(asked()).toBe(0);
+  });
+
+  it.each([
+    ['the glossary', { glossary: ['bonjour -> salut'] }, 'salut à tous'],
+    ['its author, now blocked', { blacklistUsers: ['eve'] }, undefined],
+  ])('still translates a deleted line kept on screen, unless the filter is about it: %s', async (_name, after, expected) => {
+    let land: (r: unknown) => void = () => undefined;
+    sendMock.mockImplementation(() => new Promise((r) => (land = r)));
+    const p = new TranslationPipeline(settings({}));
+    const m = line('hola a todos amigos', 'eve');
+    const kept = new KeptLines();
+    kept.setEnabled(true);
+    kept.remember(m.rowElement, m.injectionTarget, m.text, m.username);
+    await p.onDomMessage(m);
+    await flush();
+    kept.keepHere(m.rowElement, m.injectionTarget, 'eve');
+    words(m.rowElement).textContent = '';
+    p.updateSettings(settings(after));
+    land({ type: 'translate.result', payload: good });
+    await flush();
+    expect(m.injectionTarget.querySelector('.kt-kept-tr')?.textContent).toBe(expected);
   });
 
   it('draws it when only something else changed', async () => {
