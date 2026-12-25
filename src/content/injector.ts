@@ -694,8 +694,10 @@ export function mountFloatingBar(container: Element, settings: Settings, h: Floa
 
   const count = document.createElement('span');
   count.className = 'kt-float-count';
-  count.dataset.n = '0';
-  count.style.display = 'none';
+  // The site threw the last bar away on the same channel: the lines counted there still count.
+  count.dataset.n = String(tally && tally.channel === extractChannelSlug(location.pathname) ? tally.n : 0);
+  if (count.dataset.n === '0') count.style.display = 'none';
+  else paintCount(count);
   bar.appendChild(count);
 
   const localChip = document.createElement('button');
@@ -939,6 +941,9 @@ export function updateActiveProvider(provider: string): void {
   label.title = msg('barVia', '$BASE$ · via $PROVIDER$', [base, provider]);
 }
 
+/** What the counter reached and on which channel, for the bar mounted after this one. */
+let tally: { channel: string; n: number } | undefined;
+
 /** Bump the session translation counter shown in the floating bar. */
 let countFrame: number | undefined;
 
@@ -948,21 +953,28 @@ export function incrementFloatingCount(): void {
   if (!bar || !count) return;
   // The number is kept at once, the five DOM writes it costs once per frame: the bar carries a
   // backdrop-filter, so each write restyles it, and a fast chat counted a line every few ms.
-  const n = Number(count.dataset.n ?? '0') + 1;
+  // From the tally: just after a channel change the bar still up is the last channel's.
+  const channel = extractChannelSlug(location.pathname);
+  const before = !channel ? Number(count.dataset.n ?? '0') : tally?.channel === channel ? tally.n : 0;
+  const n = before + 1;
+  tally = channel ? { channel, n } : undefined;
   count.dataset.n = String(n);
   if (usageAnswer && n >= USAGE_ASK_AFTER) showUsageAsk(bar);
   if (countFrame !== undefined) return;
   countFrame = requestAnimationFrame(() => {
     countFrame = undefined;
     const live = findBar()?.querySelector<HTMLElement>('.kt-float-count');
-    if (!live) return;
-    const n = live.dataset.n ?? '0';
-    live.textContent = `· ${n}`;
-    const label = msg('barCount', 'Translated on this page: $N$', [n]);
-    live.title = label;
-    live.setAttribute('aria-label', label);
-    live.style.display = '';
+    if (live) paintCount(live);
   });
+}
+
+function paintCount(count: HTMLElement): void {
+  const n = count.dataset.n ?? '0';
+  count.textContent = `· ${n}`;
+  const label = msg('barCount', 'Translated on this page: $N$', [n]);
+  count.title = label;
+  count.setAttribute('aria-label', label);
+  count.style.display = '';
 }
 
 export function updateLocalChip(state: LocalChipState): void {

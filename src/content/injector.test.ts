@@ -1241,3 +1241,39 @@ describe('the stats question under the bar', () => {
     expect(ask()).toBeNull();
   });
 });
+
+describe('the counter when the site drops the bar', () => {
+  const mount = (): void => {
+    document.body.innerHTML = '<div id="channel-chatroom"><div data-index="0"></div><div id="hote"></div></div>';
+    const handlers = { onToggle: vi.fn(), onTargetLang: vi.fn(), onOpenOptions: vi.fn(), onEnableLocal: vi.fn() };
+    mountFloatingBar(document.querySelector('#hote')!, { ...defaultSettings(), enabled: true }, handlers);
+  };
+  const count = (): HTMLElement => document.querySelector<HTMLElement>('.kt-float-count')!;
+
+  afterEach(() => {
+    unmountFloatingBar();
+    document.body.innerHTML = '';
+    history.replaceState(null, '', '/');
+  });
+
+  it('goes on from where it was on the same channel, and from zero on another', () => {
+    history.replaceState(null, '', '/kt_count_a');
+    mount();
+    for (let i = 0; i < 5; i++) incrementFloatingCount();
+    mount();
+    expect(count().title).toBe('Translated on this page: 5');
+    expect(count().style.display).toBe('');
+    incrementFloatingCount();
+    expect(count().dataset.n).toBe('6');
+
+    history.replaceState(null, '', '/kt_count_c');
+    incrementFloatingCount(); // a line of the new channel, before its own bar is up
+    mount();
+    expect(count().dataset.n).toBe('1');
+
+    history.replaceState(null, '', '/kt_count_b');
+    mount();
+    expect(count().dataset.n).toBe('0');
+    expect(count().style.display).toBe('none');
+  });
+});
