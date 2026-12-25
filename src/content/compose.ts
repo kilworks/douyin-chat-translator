@@ -19,6 +19,7 @@ import { send } from '~/shared/messages';
 import { confidentLanguage, detectLanguageWithBrowser } from './langDetect';
 import { findComposer } from './selectors';
 import type { ChipHandlers, ChipState } from './langChip';
+import { imeHasKey } from './langMenu';
 import { mountLangChip, unmountLangChip, updateLangChip } from './langChip';
 import type { MemEntry } from './memcache';
 import {
@@ -561,10 +562,14 @@ export class ComposeController {
    * Tab as navigation at all times sets composeInsertKey to 'ctrl-enter'.
    */
   private handleKeydown(e: KeyboardEvent): void {
-    // Tab and Escape belong to the input method while it composes.
-    if (e.isComposing) return;
     if (!isComposePreviewVisible()) return;
     if (!(e.target instanceof Node) || !this.composer?.contains(e.target)) return;
+    if (imeHasKey(e)) {
+      // The site blurs the box on Escape (below): dropping a suggestion must not cost the caret either.
+      // Nor may the insert key reach it: Ctrl+Enter there sends the line untranslated.
+      if (e.key === 'Escape' || toucheEchange(e, this.settings.composeInsertKey)) e.stopPropagation();
+      return;
+    }
     // Tab finishes an open completion list, not ours.
     if (e.key === 'Tab' && isSuggestionOpen()) return;
     // 7TV and BTTV complete a word into an emote on Tab ("Kap" + Tab gives
