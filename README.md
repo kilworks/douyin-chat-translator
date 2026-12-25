@@ -228,7 +228,7 @@ npm run icons            # the PNG icons, from the SVG
 
 Stack: Manifest V3, Vite 8, TypeScript 7, Preact 11, Tailwind 4, built on Node 26.
 
-Beyond the unit tests, 43 offline gates load the built extension into a real browser, drive it and assert what it does, with
+Beyond the unit tests, 44 offline gates load the built extension into a real browser, drive it and assert what it does, with
 a Douyin page and the translation engine both answered locally (`test/e2e/douyin-dom.mjs`, cut from the recon). They need
 Playwright, which is deliberately not a dependency: point `UX_KIT` at a folder whose `node_modules` holds it, or run
 `npm i -D playwright`.

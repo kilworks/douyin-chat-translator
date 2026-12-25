@@ -49,6 +49,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Options, Activity: the languages seen in chat have their names in the language you chose for the interface, not in the language of the browser.
 - The counter of the bar no longer falls back to zero when the site redraws the chat.
 - When the browser's on-device translation stops or stalls, the next line starts it again. Every line of that language used to fail until the page was reloaded.
+- A message made only of emoji is never sent to be translated. Those built from several signs (a heart on fire, a flag with a symbol, a keycap digit) were taken for words: under emoji spam they used up requests meant for real sentences.
+- Emoji spam and fast chats cost the page less: the language of a line is looked up once instead of three times, and a translation that comes back for a line that changed finds its place faster.
 
 ## [1.0.0] - 2026-12-15
 
