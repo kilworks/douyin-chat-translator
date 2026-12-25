@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - In the writing preview, an @mention or a link that holds something shaped like an emote name ("@pepeLaugh") is kept whole instead of being cut.
 - A writing preview asked before you changed its language no longer lands over the one in the new language.
 - In "translate on hover" mode, a reused chat row no longer keeps the "…" of the message it held before.
+- The waiting mark "…" no longer stays on a line that was replaced by another, and a translation that fails late no longer puts its error on the wrong message, nor wipes that message's own translation.
 
 ## [1.0.0] - 2026-12-15
 

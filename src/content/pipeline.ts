@@ -112,6 +112,8 @@ export class TranslationPipeline {
   private readonly prior = new StreamPrior();
   /** The reading language each message was asked in: an answer for another one is stale. */
   private readonly askedIn = new WeakMap<IncomingDomMessage, string>();
+  /** The last message asked for each place a translation goes: the "…" there is its own. */
+  private readonly lastAsk = new WeakMap<Element, IncomingDomMessage>();
   private priorChannel: string | undefined;
   /**
    * The last few calls this made, so the Debug tab can show them. Memory only,
@@ -283,7 +285,7 @@ export class TranslationPipeline {
     const dedupKey = meta.username.toLowerCase();
     if (dedupKey && !isReplayRow(meta.rowElement)) {
       const last = this.userDedup.get(dedupKey)?.deref();
-      if (last?.isConnected && last !== meta.rowElement && extractMessageText(last) === rawText) {
+      if (last?.isConnected && !isDeletedRow(last) && last !== meta.rowElement && extractMessageText(last) === rawText) {
         return leave(localised('skipDuplicate', 'the same user just sent this'), 'skip_filter');
       }
       this.userDedup.set(dedupKey, new WeakRef(meta.rowElement));
@@ -390,7 +392,7 @@ export class TranslationPipeline {
     if (sameRow) this.skip(msg, '');
     const { real, detected, hint } = prepared;
     const target = this.effTarget;
-    this.askedIn.set(msg, target);
+    this.noteAsk(msg);
 
     // ── 0. In-tab memory cache: instant, zero round-trip ──
     const mem = memCache.get(real, target);
@@ -479,7 +481,7 @@ export class TranslationPipeline {
   private async translateAndApply(msg: IncomingDomMessage, real: string, sourceLang?: string, hint?: string): Promise<void> {
     // Set again here: a line armed for hover can be asked long after it was read.
     const target = this.effTarget;
-    this.askedIn.set(msg, target);
+    this.noteAsk(msg);
     // Put on at once, "…" flashed on every line over the channel budget, whose
     // refusal comes back in milliseconds: two layouts a line for nothing.
     // Not on a row that no longer holds this message (deleted, redrawn): no answer would take it off.
@@ -498,11 +500,13 @@ export class TranslationPipeline {
     // shown while saying something else.
     const outcome = await this.requestCloud(real, target, msg.channel, false, hint);
     clearTimeout(loading);
-    // The reader changed language meanwhile: the row was re-run, neither this answer nor its error is for it.
-    if (target !== this.effTarget) return;
+    // The reader changed language meanwhile: neither this answer nor its error is for this row any more.
+    if (target !== this.effTarget) return this.leaveStale(msg);
     if ((!outcome || (!outcome.ok && outcome.error.code !== 'channel_budget')) && (await this.answerOnDevice(msg, real, sourceLang, hint))) return;
+    // Again: the model took its time too.
+    if (target !== this.effTarget) return this.leaveStale(msg);
     if (!outcome) {
-      showError(msg.injectionTarget, localised('errTranslateFailed', 'Translation failed'), () => void this.forceRetranslate(msg, real));
+      this.showFailure(msg, real);
       return;
     }
     if (!outcome.ok) {
@@ -519,7 +523,7 @@ export class TranslationPipeline {
         // taking the hourglass off while the next refusal put it back.
         clearTimeout(this.throttleTimer);
         this.throttleTimer = setTimeout(() => showThrottleIndicator(false), THROTTLE_HOLD_MS);
-        removeAllArtifacts(msg.injectionTarget);
+        this.clearRow(msg);
         return;
       }
       if (code === 'saturated') {
@@ -528,7 +532,7 @@ export class TranslationPipeline {
         // request, so the scroll-stop and tab-return sweeps hand it back once the
         // cooldown is over, instead of a red marker that nothing ever re-runs.
         this.maybeToast(localised('toastAllDown', 'Every translation provider is down. Retrying shortly.'));
-        removeAllArtifacts(msg.injectionTarget);
+        this.clearRow(msg);
         return;
       }
       if (code === 'no_provider') {
@@ -540,7 +544,7 @@ export class TranslationPipeline {
           ]),
         );
       }
-      showError(msg.injectionTarget, localised('errTranslateFailed', 'Translation failed'), () => void this.forceRetranslate(msg, real));
+      this.showFailure(msg, real);
       return;
     }
     this.applyTranslation(msg, real, outcome.result, { store: true });
@@ -574,9 +578,12 @@ export class TranslationPipeline {
    * and `normalized` so a second refusal ends as a skip instead of looping.
    */
   private async retryNormalized(msg: IncomingDomMessage, flat: string): Promise<void> {
+    const target = this.effTarget;
     await ensureLid(flat);
-    const outcome = await this.requestCloud(flat, this.effTarget, msg.channel, true, confidentLanguage(flat));
+    const outcome = await this.requestCloud(flat, target, msg.channel, true, confidentLanguage(flat));
+    if (target !== this.effTarget) return this.leaveStale(msg);
     if (!outcome?.ok) {
+      if (this.leaveRecycled(msg)) return;
       this.skip(msg, localised('skipSame', 'the translation came back the same as the original'), 'skip_engine_same');
       removeAllArtifacts(msg.injectionTarget);
       return;
@@ -611,11 +618,13 @@ export class TranslationPipeline {
   /** ⟳ button: re-translate ignoring caches (and skip the same-lang guard). */
   private async forceRetranslate(msg: IncomingDomMessage, real: string): Promise<void> {
     showLoading(msg.injectionTarget);
-    this.askedIn.set(msg, this.effTarget);
-    const outcome = await this.requestCloud(real, this.effTarget, msg.channel, true);
+    const target = this.effTarget;
+    this.noteAsk(msg);
+    const outcome = await this.requestCloud(real, target, msg.channel, true);
+    if (target !== this.effTarget) return this.leaveStale(msg);
     if (!outcome || !outcome.ok) {
       // A failed retry must not delete the button that started it.
-      showError(msg.injectionTarget, localised('errTranslateFailed', 'Translation failed'), () => void this.forceRetranslate(msg, real));
+      this.showFailure(msg, real);
       return;
     }
     this.applyTranslation(msg, real, outcome.result, { store: true, force: true });
@@ -658,6 +667,19 @@ export class TranslationPipeline {
     }
   }
 
+  private noteAsk(msg: IncomingDomMessage): void {
+    this.askedIn.set(msg, this.effTarget);
+    this.lastAsk.set(msg.injectionTarget, msg);
+  }
+
+  /**
+   * An answer for a language no longer read. A change made while translation is paused re-runs no
+   * row: the "…" goes here, or the sweeps would take the line for one still waiting.
+   */
+  private leaveStale(msg: IncomingDomMessage): void {
+    if (this.lastAsk.get(msg.injectionTarget) === msg) msg.injectionTarget.querySelector('.kt-loading')?.remove();
+  }
+
   private applyTranslation(
     msg: IncomingDomMessage,
     real: string,
@@ -685,7 +707,7 @@ export class TranslationPipeline {
     // Asked before the reader changed language: showing or caching it would put the old language
     // on a row the change is re-running, and under the new language's cache key.
     const asked = this.askedIn.get(msg);
-    if (asked !== undefined && asked !== this.effTarget) return;
+    if (asked !== undefined && asked !== this.effTarget) return this.leaveStale(msg);
     // If the original row was recycled by virtual scroll, try to find another
     // visible row that still holds the same text and inject there instead of
     // silently dropping the translation we just paid for.
@@ -699,6 +721,7 @@ export class TranslationPipeline {
         return;
       }
       msg = { ...msg, rowElement: rescued.row, injectionTarget: rescued.target };
+      this.noteAsk(msg);
     }
     // Every caller reaches here, the tab cache and the service worker cache included, so a
     // bad `en` verdict that was stored earlier is dropped on the way back in.
@@ -799,6 +822,24 @@ export class TranslationPipeline {
   private rowRecycled(msg: IncomingDomMessage): boolean {
     // A deleted row can keep its words on screen (7TV), so the text check alone would let the translation land.
     return !msg.rowElement.isConnected || extractMessageText(msg.rowElement) !== msg.text || isDeletedRow(msg.rowElement);
+  }
+
+  /** The error and its retry, unless the row went to another message while the answer was on its way. */
+  private showFailure(msg: IncomingDomMessage, real: string): void {
+    if (this.leaveRecycled(msg)) return;
+    showError(msg.injectionTarget, localised('errTranslateFailed', 'Translation failed'), () => void this.forceRetranslate(msg, real));
+  }
+
+  /** Leave the line bare, under the same rule: what a recycled row shows belongs to its new message. */
+  private clearRow(msg: IncomingDomMessage): void {
+    if (!this.leaveRecycled(msg)) removeAllArtifacts(msg.injectionTarget);
+  }
+
+  /** True when the row holds another message by now. Only our own "…" is taken back, unless the new message asked since: it is waiting under its own. */
+  private leaveRecycled(msg: IncomingDomMessage): boolean {
+    if (!this.rowRecycled(msg)) return false;
+    this.leaveStale(msg);
+    return true;
   }
 
   /** Scan visible rows for one that still holds the given text (recycled-row rescue). */
