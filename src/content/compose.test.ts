@@ -17,14 +17,15 @@ const net = vi.hoisted(() => ({ asked: [] as string[], last: undefined as unknow
 vi.mock('./composeUi', () => ({
   insertIntoComposer: (_el: HTMLElement, text: string) => void ui.inserted.push(text),
   isComposePreviewMounted: () => true,
-  isComposePreviewVisible: () => ui.state === 'ready',
+  isComposePreviewVisible: () => ui.state !== 'hidden',
   isSuggestionOpen: () => false,
   mountComposePreview: (_el: HTMLElement, _lang: string, h: { onInsert: () => void }) => void (ui.onInsert = h.onInsert),
   readComposerText: (el: HTMLElement) => (ui.reads++, el.textContent ?? ''),
   setComposeTargetLang: () => undefined,
   setComposeThrottle: () => undefined,
   unmountComposePreview: () => void (ui.state = 'hidden'),
-  updateComposePreview: (s: { kind: string }) => void (ui.state = s.kind),
+  // As the panel does: a first translation on its way has nothing to show yet.
+  updateComposePreview: (s: { kind: string }) => void (ui.state = s.kind === 'loading' && ui.state === 'hidden' ? 'hidden' : s.kind),
   setComposeInsertKey: () => undefined,
   noteComposeInserted: () => undefined,
 }));
@@ -123,6 +124,57 @@ describe('accepting the compose preview', () => {
     pressTab(el);
     expect(ui.inserted).toHaveLength(1);
     expect(ui.inserted[0]).toContain('que tal la partida de hoy');
+  });
+});
+
+// The older translation stays up, pulsing, while the one for the newer text is on its way.
+describe('a key pressed while the preview is being refreshed', () => {
+  const refresh = async (from: string, to: string): Promise<() => Promise<void>> => {
+    await previewFor(composer(), from);
+    let answer = (): void => undefined;
+    net.hold = new Promise<void>((ok) => (answer = ok));
+    typeInto(composer(), to);
+    await vi.advanceTimersByTimeAsync(COMPOSE_DEBOUNCE_MS + 10);
+    expect(ui.state).toBe('loading');
+    return async () => {
+      answer();
+      await vi.advanceTimersByTimeAsync(0);
+    };
+  };
+
+  it('Escape closes it for good: the answer does not bring it back', async () => {
+    const answer = await refresh('gracias a todos por venir', 'gracias a todos por venir hoy');
+    composer().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    expect(ui.state).toBe('hidden');
+    await answer();
+    expect(ui.state).toBe('hidden');
+  });
+
+  it('Tab stays in the box, inserts nothing old and asks nothing twice', async () => {
+    const answer = await refresh('hoy empezamos un poco tarde', 'hoy empezamos un poco tarde amigos');
+    const tab = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true });
+    composer().dispatchEvent(tab);
+    composer().dispatchEvent(new KeyboardEvent('keyup', { key: 'Tab', bubbles: true }));
+    await vi.advanceTimersByTimeAsync(COMPOSE_DEBOUNCE_MS + 10);
+    expect(tab.defaultPrevented).toBe(true);
+    expect(ui.inserted).toEqual([]);
+    expect(net.asked).toHaveLength(2);
+    await answer();
+    pressTab(composer());
+    expect(ui.inserted).toEqual(['EN[hoy empezamos un poco tarde amigos]']);
+  });
+
+  it('switched off and on again in another language, it asks again and drops the old answer', async () => {
+    const answer = await refresh('esta noche jugamos todos juntos', 'esta noche jugamos todos juntos amigos');
+    const base = { ...defaultSettings(), showComposerChip: false };
+    controller!.updateSettings({ ...base, composeEnabled: false, composeTargetLang: 'en' });
+    controller!.updateSettings({ ...base, composeEnabled: false, composeTargetLang: 'fr' });
+    controller!.updateSettings({ ...base, composeEnabled: true, composeTargetLang: 'fr' });
+    await vi.advanceTimersByTimeAsync(COMPOSE_DEBOUNCE_MS + 10);
+    await answer();
+    expect(net.asked).toHaveLength(3);
+    pressTab(composer());
+    expect(ui.inserted).toEqual(['FR[esta noche jugamos todos juntos amigos]']);
   });
 });
 
@@ -239,7 +291,8 @@ describe('when the preview is off', () => {
     net.hold = new Promise<void>((r) => (answer = r));
     typeInto(composer(), 'nos vemos en la proxima partida');
     await vi.advanceTimersByTimeAsync(COMPOSE_DEBOUNCE_MS + 10);
-    expect(ui.state).toBe('loading');
+    // On its way: the panel shows nothing yet for a first translation.
+    expect(net.asked).toEqual(['nos vemos en la proxima partida']);
     controller!.updateSettings({ ...base, enabled: false });
     answer();
     await vi.advanceTimersByTimeAsync(0);
