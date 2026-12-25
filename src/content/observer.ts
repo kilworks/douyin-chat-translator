@@ -69,13 +69,16 @@ export class ChatObserver {
   /** True while a hidden tab should still be translated: "pause when hidden" is off. */
   private attachWhenHidden: () => boolean;
 
-  /** A row no message is handed on for: nothing to translate (a lone emoji, a room notice), or read again unchanged. */
-  private onUntold: ((row: Element, deleted: boolean) => void) | undefined;
+  /**
+   * A row no message is handed on for: nothing to translate (a lone emoji, a room notice), or read
+   * again unchanged. True back: read it as a new message all the same.
+   */
+  private onUntold: ((row: Element, deleted: boolean) => boolean | void) | undefined;
 
   constructor(
     cb: Callback,
     attachWhenHidden: () => boolean = () => false,
-    onUntold?: (row: Element, deleted: boolean) => void,
+    onUntold?: (row: Element, deleted: boolean) => boolean | void,
   ) {
     this.cb = cb;
     this.attachWhenHidden = attachWhenHidden;
@@ -262,8 +265,11 @@ export class ChatObserver {
     // No mark is a row drawn in a new node, another mark a row that now holds another message:
     // both are delivered, even with a text seen before.
     if (prev === mark) {
-      // Its emoji are not in the mark: one drawn after the words may be blocked.
-      this.onUntold?.(row, false);
+      // Its emoji are not in the mark: one drawn after the words may be blocked. Hidden for one that
+      // is gone, the same words were never translated: they go as a new message.
+      if (this.onUntold?.(row, false) === true) {
+        this.cb({ rowElement: row, injectionTarget: pickInjectionTarget(row), id, text, usernameGuess: username || undefined });
+      }
       return;
     }
     if (prev !== null) this.clearLine(row);

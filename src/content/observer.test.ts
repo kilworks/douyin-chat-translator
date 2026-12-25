@@ -336,7 +336,7 @@ describe('a row with nothing to translate', () => {
     const lone = holder.querySelector('.webcast-chatroom___item')!;
     list.append(holder.firstElementChild!);
     const told: [Element, boolean][] = [];
-    const obs = new ChatObserver(() => {}, () => false, (row, deleted) => told.push([row, deleted]));
+    const obs = new ChatObserver(() => {}, () => false, (row, deleted) => void told.push([row, deleted]));
     obs.start();
     expect(told).toEqual([[lone, false]]);
     obs.stop();
