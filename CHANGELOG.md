@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The waiting mark "…" no longer stays on a line that was replaced by another, and a translation that fails late no longer puts its error on the wrong message, nor wipes that message's own translation.
 - Two messages that differ only by an emoji, a sign or a unit at one end ("nice 👍" and "nice 👎", "50$" and "50€") each get their own translation. The second one was shown the translation of the first.
 - A question is no longer given the translation remembered for the same words without the question mark.
+- The writing preview keeps the emoji, the "!" and the capitals you add. After a pause, "hola" then "hola 😂" still offered the translation of "hola", and Tab took the emoji out of your message.
 
 ## [1.0.0] - 2026-12-15
 

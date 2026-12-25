@@ -20,7 +20,7 @@ import { confidentLanguage, detectLanguageWithBrowser } from './langDetect';
 import { findComposer } from './selectors';
 import type { ChipHandlers, ChipState } from './langChip';
 import { mountLangChip, unmountLangChip, updateLangChip } from './langChip';
-import { memCache } from './memcache';
+import type { MemEntry } from './memcache';
 import {
   COMPOSE_DEBOUNCE_MS,
   COMPOSE_MAX_PER_MIN,
@@ -53,6 +53,9 @@ import {
 const log = rootLogger.child('compose');
 const metrics = createMetrics('content');
 
+/** Drafts whose translation is kept, so going back to one asks nothing. */
+const DRAFTS_MAX = 100;
+
 export class ComposeController {
   private settings: Settings;
   private composer: HTMLElement | undefined;
@@ -82,6 +85,12 @@ export class ComposeController {
   private guardTimer: ReturnType<typeof setTimeout> | undefined;
   private readonly seq = new Sequencer();
   private readonly limiter = new RateLimiter(COMPOSE_MAX_PER_MIN, 60_000);
+  /**
+   * Translations of this page's drafts, by their exact words. The caches of the chat fold case and the
+   * punctuation or emoji at the ends: from them, "hola 😂" was answered with the translation of "hola",
+   * and Tab took the emoji out of the box.
+   */
+  private readonly drafts = new Map<string, MemEntry>();
   /** Source text we last produced a preview for, drives dedup. */
   private lastSource: string | undefined;
   /** Last translation shown, what a click inserts. */
@@ -372,7 +381,7 @@ export class ComposeController {
     }
 
     // Instant path: in-tab cache hit, zero network, no spinner.
-    const cached = memCache.get(trimmed, target);
+    const cached = this.drafts.get(`${target}\n${trimmed}`);
     if (cached && rienAEchanger(trimmed, cached.translatedText)) {
       this.lastSource = trimmed;
       updateComposePreview({ kind: 'hidden' });
@@ -405,6 +414,8 @@ export class ComposeController {
     // and send the words without the emotes (see motsPourMoteur).
     const { masked, tokens } = maskProtected(motsPourMoteur(trimmed));
     updateComposePreview({ kind: 'loading' });
+    // The panel no longer shows the last text: coming back to it must bring its preview back, not read as unchanged.
+    this.lastSource = undefined;
     try {
       const res = await send({
         type: 'translate',
@@ -421,6 +432,9 @@ export class ComposeController {
           sourceLangHint: confident,
           // Outgoing message -> prefer the polite register where supported (keigo for JA).
           formal: true,
+          // These very words, not a look-alike line of the chat (see drafts).
+          noCache: true,
+          skipCacheWrite: true,
         },
       });
       // Drop stale responses (user kept typing) or ones for text that's since changed.
@@ -431,7 +445,8 @@ export class ComposeController {
         const r = res.payload.result;
         const finalText = remettreEmotes(unmaskProtected(r.translatedText, tokens), trimmed);
         setComposeThrottle(false);
-        memCache.set(trimmed, target, {
+        if (this.drafts.size >= DRAFTS_MAX) this.drafts.delete(this.drafts.keys().next().value!);
+        this.drafts.set(`${target}\n${trimmed}`, {
           translatedText: finalText,
           detectedLang: r.detectedLang,
           provider: r.provider,
