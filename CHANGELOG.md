@@ -39,6 +39,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A message you write that Google translates no longer puts Google ahead of a working DeepL for the next minute of reading.
 - Your glossary writes "$" signs exactly as you typed them.
 - When a group of messages hangs at one service, the next service is asked in its place. A timer one millisecond late used to leave these lines untranslated.
+- DeepL is tried again as soon as you correct its key, and Lingva as soon as you change its address. The new one had to wait for the rest of the five minutes the old one had earned.
 
 ## [1.0.0] - 2026-12-15
 
