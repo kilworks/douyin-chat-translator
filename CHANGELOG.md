@@ -48,6 +48,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Options, Display: a slider is saved when you let it go, not at every step. Moving one back and forth could use up the writes the browser allows in a minute, and your settings were then refused. That refusal no longer blames the length of your lists.
 - Options, Activity: the languages seen in chat have their names in the language you chose for the interface, not in the language of the browser.
 - The counter of the bar no longer falls back to zero when the site redraws the chat.
+- When the browser's on-device translation stops or stalls, the next line starts it again. Every line of that language used to fail until the page was reloaded.
 
 ## [1.0.0] - 2026-12-15
 
