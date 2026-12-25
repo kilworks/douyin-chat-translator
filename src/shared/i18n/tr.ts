@@ -271,4 +271,8 @@ export const tr: Record<string, string> = {
   "Not tested with a real account: writing in Douyin chat requires a Douyin account.": "Gerçek bir hesapla test edilmedi: Douyin sohbetine yazmak için Douyin hesabı gerekir.",
   "Not started on this channel": "Bu kanalda henüz başlatılmadı",
   "Start": "Başlat",
+  "Hide messages from blocked users": "Engellenen kullanıcıların mesajlarını gizle",
+  "Languages I already read": "Zaten okuduğum diller",
+  "Messages in these languages stay as they are. Everything else is translated.": "Bu dillerdeki mesajlar olduğu gibi kalır. Diğer her şey çevrilir.",
+  "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "f1sh ve fiiish gibi yazımları da yakalar. Sondaki yıldız, aynı şekilde başlayan her kelimeyi yakalar: viewbot*",
 };

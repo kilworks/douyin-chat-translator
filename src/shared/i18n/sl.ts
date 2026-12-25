@@ -271,4 +271,8 @@ export const sl: Record<string, string> = {
   "Not tested with a real account: writing in Douyin chat requires a Douyin account.": "Ni preizkušeno s pravim računom: za pisanje v klepet Douyin potrebuješ račun Douyin.",
   "Not started on this channel": "Na tem kanalu še ni zagnano",
   "Start": "Zaženi",
+  "Hide messages from blocked users": "Skrij sporočila blokiranih uporabnikov",
+  "Languages I already read": "Jeziki, ki jih že razumem",
+  "Messages in these languages stay as they are. Everything else is translated.": "Sporočila v teh jezikih ostanejo, kot so. Vse drugo se prevede.",
+  "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Najde tudi f1sh in fiiish. Zvezdica na koncu najde vse besede z enakim začetkom: viewbot*",
 };

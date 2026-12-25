@@ -44,8 +44,8 @@ The settings also say it was not tested.
   `https://` server)
 - **On-device translation** in Chrome and Edge where the browser offers it: no network, no quota, and
   the text never leaves your computer
-- **Filters**: mute users or rooms, hide lines containing a word, translate only the languages you pick, a glossary for
-  names the engines mangle
+- **Filters**: mute users or rooms, hide a muted user's messages, hide lines holding a blocked word, leave the languages
+  you already read as they are, translate only the languages you pick, a glossary for names the engines mangle
 - **Four display styles**: under the message, on the same line, in place of it, or only on hover
 - **Pause one room** from the chat bar without stopping the others. Changing rooms or updating the extension keeps open
   tabs translating, no reload
@@ -156,7 +156,8 @@ Click the gear on the chat bar, or right-click the extension icon and choose Opt
   default), on-device first, or on-device only (the compose preview is then off, it only knows the cloud engines)
 - **Display**: target language, display style, original text and language badge, text size, line spacing, typeface, accent
   colour, chat theme, the compose preview (with its "not tested" note), and whether rooms start on their own or on demand
-- **Filters**: bots, users, rooms, keywords (matched as whole words), source languages, and a glossary of replacements
+- **Filters**: bots, the languages you already read, muted users and a switch to hide their messages, rooms, blocked words,
+  source languages, and a glossary of replacements
 - **Advanced**: cache size and lifetime, concurrent requests, a per-room rate limit, backup and restore (the file never
   holds your DeepL key, your MyMemory email or your Lingva server)
 - **Activity**: messages translated, cache hits, every language seen in chat, and why each of the last 50 lines was
@@ -176,7 +177,7 @@ English · French · Spanish · Portuguese · Portuguese (Brazil) · German · I
 ## Known limits
 
 - Writing in the chat is untested on the real site (above).
-- Signed out, Douyin masks viewers' names, so muting a user only works on the names you can see.
+- Signed out, Douyin masks viewers' names, so muting a user or hiding their messages only works on the names you can see.
 - The notices Douyin draws exactly like a message are recognised by their text. A new wording would be translated until
   it is added to `NOTICE_TEXT`.
 - No deletion mark was seen on Douyin: if a message is removed from the list, its translation goes with the row, but a
@@ -188,6 +189,21 @@ English · French · Spanish · Portuguese · Portuguese (Brazil) · German · I
 50 lines and says why each one was translated or left alone. Most skipped lines are skipped on purpose: repeats, single
 characters, only emoji or laughter, or already in your reading language. If the tab shows nothing at all, the extension is
 not seeing the chat: run the live tool above, or open an issue.
+
+**What does a blocked word catch?** The whole word, in any case: `rat` does not hide `congrats`. A word in Chinese characters
+is found anywhere in a line, since Chinese puts no space between words. A letter held three times or more still counts
+(`fiiish`). From four letters on, so do digits and signs used as letters (`f1sh`, `c@sino`), accents you did not type and
+digits stuck to the end (`casino777`), as long as one real letter is left. End a word with `*` to catch everything that
+starts the same: `viewbot*` hides `viewbots` and `viewbotting`. Several stars are taken as typed: `bit**` does not hide
+`bits`. In a name after `@`, only the exact word counts: `king` does not hide `@king99`.
+
+**A line in a language I did not allow was sent to the translation service.** When the extension cannot tell a line's
+language by itself, it asks the service instead of dropping the line. If the service answers with a language outside your
+allowlist, the line is left as it is.
+
+**A line in a language I already read was still translated.** The extension leaves a line before translating it only when it
+is sure of the language, and otherwise follows the translation service's answer. With on-device only, no service answers, so
+a line whose language is only guessed is still translated.
 
 **The chat bar says "Not translated here".** Your room lists leave this room out. The popup has a button to Filters.
 

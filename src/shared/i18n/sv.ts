@@ -458,4 +458,8 @@ export const sv: Record<string, string> = {
   "Not tested with a real account: writing in Douyin chat requires a Douyin account.": "Inte testat med ett riktigt konto: du behöver ett Douyin-konto för att skriva i Douyin-chatten.",
   "Not started on this channel": "Inte startad på den här kanalen",
   "Start": "Starta",
+  "Hide messages from blocked users": "Dölj meddelanden från blockerade användare",
+  "Languages I already read": "Språk jag redan läser",
+  "Messages in these languages stay as they are. Everything else is translated.": "Meddelanden på de här språken lämnas som de är. Allt annat översätts.",
+  "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Hittar även f1sh och fiiish. En stjärna i slutet hittar alla ord som börjar likadant: viewbot*",
 };

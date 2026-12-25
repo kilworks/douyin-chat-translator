@@ -271,4 +271,8 @@ export const hi: Record<string, string> = {
   "Not tested with a real account: writing in Douyin chat requires a Douyin account.": "असली खाते से जाँचा नहीं गया: Douyin चैट में लिखने के लिए Douyin खाता चाहिए।",
   "Not started on this channel": "इस चैनल पर अभी शुरू नहीं हुआ है",
   "Start": "शुरू करें",
+  "Hide messages from blocked users": "ब्लॉक किए गए यूज़र के मैसेज छिपाएँ",
+  "Languages I already read": "भाषाएँ जो मुझे पहले से आती हैं",
+  "Messages in these languages stay as they are. Everything else is translated.": "इन भाषाओं के मैसेज जैसे हैं वैसे ही रहते हैं। बाकी सब का अनुवाद होता है।",
+  "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "f1sh और fiiish भी पकड़ता है। अंत में तारा लगाने पर वैसे ही शुरू होने वाला हर शब्द पकड़ा जाता है: viewbot*",
 };

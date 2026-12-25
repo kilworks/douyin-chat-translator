@@ -86,3 +86,12 @@ export function channelFromPath(pathname: string): string | undefined {
   const room = parts.length === 1 ? parts[0] : undefined;
   return room && /^\w+$/.test(room) && !NOT_A_ROOM.has(room) ? room : undefined;
 }
+
+/**
+ * The room in a list entry, which a reader often pastes as an address: `https://live.douyin.com/1?x=1`
+ * gives `1`. Anything else comes back as it is, and the address of a page that is no room comes back empty.
+ */
+export function roomFromAddress(entry: string): string {
+  const path = /^(?:https?:\/\/)?live\.douyin\.com(\/[^?#]*)/i.exec(entry)?.[1];
+  return path === undefined ? entry : (channelFromPath(path) ?? '');
+}

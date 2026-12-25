@@ -271,4 +271,8 @@ export const nl: Record<string, string> = {
   "Not tested with a real account: writing in Douyin chat requires a Douyin account.": "Niet getest met een echt account: om in de Douyin-chat te schrijven heb je een Douyin-account nodig.",
   "Not started on this channel": "Nog niet gestart op dit kanaal",
   "Start": "Starten",
+  "Hide messages from blocked users": "Berichten van geblokkeerde gebruikers verbergen",
+  "Languages I already read": "Talen die ik al lees",
+  "Messages in these languages stay as they are. Everything else is translated.": "Berichten in deze talen blijven zoals ze zijn. Al het andere wordt vertaald.",
+  "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Vindt ook f1sh en fiiish. Een sterretje aan het einde vindt elk woord dat hetzelfde begint: viewbot*",
 };

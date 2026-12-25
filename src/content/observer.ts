@@ -69,9 +69,17 @@ export class ChatObserver {
   /** True while a hidden tab should still be translated: "pause when hidden" is off. */
   private attachWhenHidden: () => boolean;
 
-  constructor(cb: Callback, attachWhenHidden: () => boolean = () => false) {
+  /** A row with nothing to translate (a lone emoji, a room notice): no message is handed on for it. */
+  private onWordless: ((row: Element, deleted: boolean) => void) | undefined;
+
+  constructor(
+    cb: Callback,
+    attachWhenHidden: () => boolean = () => false,
+    onWordless?: (row: Element, deleted: boolean) => void,
+  ) {
     this.cb = cb;
     this.attachWhenHidden = attachWhenHidden;
+    this.onWordless = onWordless;
   }
 
   start(): void {
@@ -226,6 +234,7 @@ export class ChatObserver {
     if (isDeletedRow(row)) {
       removeAllArtifacts(pickInjectionTarget(row));
       row.setAttribute(PROCESSED_MARK, `${INSTANCE}:deleted`);
+      this.onWordless?.(row, true);
       return;
     }
     this.watchDeletion(row);
@@ -241,6 +250,7 @@ export class ChatObserver {
       // toward dom.row.seen means the message selectors stopped matching, which
       // is exactly what a Kick markup change looks like from in here.
       if (__KT_METRICS__) metrics.count('dom.row.textEmpty');
+      this.onWordless?.(row, false);
       return;
     }
     const username = extractUsername(row) ?? '';

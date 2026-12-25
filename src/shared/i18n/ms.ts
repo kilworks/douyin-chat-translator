@@ -271,4 +271,8 @@ export const ms: Record<string, string> = {
   "Not tested with a real account: writing in Douyin chat requires a Douyin account.": "Belum diuji dengan akaun sebenar: menulis dalam sembang Douyin memerlukan akaun Douyin.",
   "Not started on this channel": "Belum dimulakan pada saluran ini",
   "Start": "Mulakan",
+  "Hide messages from blocked users": "Sembunyikan mesej daripada pengguna yang disekat",
+  "Languages I already read": "Bahasa yang sudah saya fahami",
+  "Messages in these languages stay as they are. Everything else is translated.": "Mesej dalam bahasa ini dibiarkan seperti sedia ada. Yang lain diterjemahkan.",
+  "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Turut mengesan f1sh dan fiiish. Tanda bintang di hujung mengesan semua perkataan yang bermula sama: viewbot*",
 };

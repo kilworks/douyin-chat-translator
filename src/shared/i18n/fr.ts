@@ -271,4 +271,8 @@ export const fr: Record<string, string> = {
   "Not tested with a real account: writing in Douyin chat requires a Douyin account.": "Non testé avec un vrai compte : écrire dans le chat Douyin demande un compte Douyin.",
   "Not started on this channel": "Pas encore lancé sur cette chaîne",
   "Start": "Lancer",
+  "Hide messages from blocked users": "Masquer les messages des utilisateurs bloqués",
+  "Languages I already read": "Langues que je lis déjà",
+  "Messages in these languages stay as they are. Everything else is translated.": "Les messages dans ces langues restent tels quels. Tout le reste est traduit.",
+  "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Prend aussi f1sh et fiiish. Une étoile à la fin prend tous les mots qui commencent pareil : viewbot*",
 };

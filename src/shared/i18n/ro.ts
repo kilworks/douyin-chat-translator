@@ -271,4 +271,8 @@ export const ro: Record<string, string> = {
   "Not tested with a real account: writing in Douyin chat requires a Douyin account.": "Netestat cu un cont real: pentru a scrie în chatul Douyin ai nevoie de un cont Douyin.",
   "Not started on this channel": "Încă nepornit pe acest canal",
   "Start": "Pornește",
+  "Hide messages from blocked users": "Ascunde mesajele utilizatorilor blocați",
+  "Languages I already read": "Limbi pe care le citesc deja",
+  "Messages in these languages stay as they are. Everything else is translated.": "Mesajele în aceste limbi rămân așa cum sunt. Tot restul se traduce.",
+  "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Prinde și f1sh și fiiish. Un asterisc la final prinde toate cuvintele care încep la fel: viewbot*",
 };
