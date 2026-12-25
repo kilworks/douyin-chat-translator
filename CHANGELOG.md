@@ -37,6 +37,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Options, Filters: picking one variant of a language in the allowlist takes the others too. "Portuguese (Brazil)" alone let no Portuguese message through.
 - Options, Filters: an address pasted in a list, such as "live.douyin.com/123", counts as the room. It matched nothing, and in the channel allowlist it stopped every translation.
 - A message you write that Google translates no longer puts Google ahead of a working DeepL for the next minute of reading.
+- Your glossary writes "$" signs exactly as you typed them.
 
 ## [1.0.0] - 2026-12-15
 
