@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   buildSyntheticId,
+  extractEmoteNames,
   extractMessageText,
   extractUsername,
   findAllRows,
@@ -223,5 +224,32 @@ describe('isShown', () => {
     const rects = vi.spyOn(el, 'getClientRects').mockReturnValue([{}] as unknown as DOMRectList);
     expect(isShown(el)).toBe(true);
     expect(rects).toHaveBeenCalledTimes(1);
+  });
+});
+
+// Chat add-ons put a character nobody sees at the end of a message, so that the same words can be sent twice.
+describe('characters nobody sees', () => {
+  const read = (text: string): string => extractMessageText(mount(messageRow(text)));
+
+  it('are not part of the message', () => {
+    for (const mark of ['\u{E0000}', '\u034F', '\u200B', '\u2060', '\u00AD']) {
+      expect(read(`九万 ${mark}`)).toBe('九万');
+      expect(read(`ca${mark}sino`)).toBe('casino');
+      expect(read(mark)).toBe('');
+    }
+  });
+
+  it('stay where they make an emoji or a Persian word', () => {
+    for (const text of ['🏳️‍🌈', '🏴\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F}', 'می\u200Cخوام']) expect(read(text)).toBe(text);
+  });
+});
+
+describe('extractEmoteNames', () => {
+  it('names the emoji of the message, not the badge beside the author', () => {
+    expect(extractEmoteNames(mount(messageRow('主播好', '观众甲', emoji('[赞]') + emoji('[比心]'))))).toEqual(['[赞]', '[比心]']);
+    expect(extractEmoteNames(mount(messageRow('', '观众甲', emoji('[捂脸]'))))).toEqual(['[捂脸]']);
+    const row = mount(messageRow('主播好'));
+    row.querySelector('img')!.setAttribute('alt', '管理员');
+    expect(extractEmoteNames(row)).toEqual([]);
   });
 });

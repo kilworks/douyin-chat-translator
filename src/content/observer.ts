@@ -69,17 +69,17 @@ export class ChatObserver {
   /** True while a hidden tab should still be translated: "pause when hidden" is off. */
   private attachWhenHidden: () => boolean;
 
-  /** A row with nothing to translate (a lone emoji, a room notice): no message is handed on for it. */
-  private onWordless: ((row: Element, deleted: boolean) => void) | undefined;
+  /** A row no message is handed on for: nothing to translate (a lone emoji, a room notice), or read again unchanged. */
+  private onUntold: ((row: Element, deleted: boolean) => void) | undefined;
 
   constructor(
     cb: Callback,
     attachWhenHidden: () => boolean = () => false,
-    onWordless?: (row: Element, deleted: boolean) => void,
+    onUntold?: (row: Element, deleted: boolean) => void,
   ) {
     this.cb = cb;
     this.attachWhenHidden = attachWhenHidden;
-    this.onWordless = onWordless;
+    this.onUntold = onUntold;
   }
 
   start(): void {
@@ -234,7 +234,7 @@ export class ChatObserver {
     if (isDeletedRow(row)) {
       removeAllArtifacts(pickInjectionTarget(row));
       row.setAttribute(PROCESSED_MARK, `${INSTANCE}:deleted`);
-      this.onWordless?.(row, true);
+      this.onUntold?.(row, true);
       return;
     }
     this.watchDeletion(row);
@@ -250,7 +250,7 @@ export class ChatObserver {
       // toward dom.row.seen means the message selectors stopped matching, which
       // is exactly what a Kick markup change looks like from in here.
       if (__KT_METRICS__) metrics.count('dom.row.textEmpty');
-      this.onWordless?.(row, false);
+      this.onUntold?.(row, false);
       return;
     }
     const username = extractUsername(row) ?? '';
@@ -261,7 +261,11 @@ export class ChatObserver {
     const mark = `${INSTANCE}:${id}`;
     // No mark is a row drawn in a new node, another mark a row that now holds another message:
     // both are delivered, even with a text seen before.
-    if (prev === mark) return;
+    if (prev === mark) {
+      // Its emoji are not in the mark: one drawn after the words may be blocked.
+      this.onUntold?.(row, false);
+      return;
+    }
     if (prev !== null) this.clearLine(row);
     row.setAttribute(PROCESSED_MARK, mark);
 

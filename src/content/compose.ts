@@ -175,6 +175,7 @@ export class ComposeController {
     const wasEnabled = this.settings.composeEnabled;
     const prevTarget = this.settings.composeTargetLang;
     const wasOff = this.previewOff();
+    const hadChip = this.settings.showComposerChip;
     this.settings = next;
     // Avant les sorties anticipees qui suivent : le marqueur doit suivre le
     // reglage meme quand l'apercu est simplement rallume ou eteint.
@@ -195,6 +196,10 @@ export class ComposeController {
       this.seq.next(); // an answer on its way is in the language left behind
       this.asking = undefined;
       void this.evaluate();
+    }
+    if (this.composer && next.showComposerChip !== hadChip) {
+      if (next.showComposerChip) mountLangChip(this.composer, this.chipState(), this.chipHandlers());
+      else unmountLangChip();
     }
     this.syncChip();
   }
@@ -387,10 +392,9 @@ export class ComposeController {
       // 'skip-unchanged' → the panel already shows the right thing, leave it.
       if (action !== 'skip-unchanged') {
         updateComposePreview({ kind: 'hidden' });
-        if (action === 'skip-empty') {
-          this.lastSource = undefined;
-          this.sessionCounted = false;
-        }
+        // The last text may come back, once a word is typed again: it must not read as unchanged.
+        this.lastSource = undefined;
+        if (action === 'skip-empty') this.sessionCounted = false;
       }
       return;
     }

@@ -23,6 +23,9 @@ export const REPLAY_ROW_SELECTOR = ':not(*)';
 /** The text runs of a message body; emoji are images beside them and stay out. */
 export const TEXT_SELECTOR = '.webcast-chatroom___content-with-emoji-text, [data-a-target="chat-message-text"]';
 
+/** The emoji of a message, one block each: the badges before the name are pictures too. `alt` is the name, `[赞]`. */
+export const EMOTE_SELECTOR = '.webcast-chatroom___content-with-emoji-emoji img[alt]';
+
 /**
  * Notices Douyin draws exactly like a viewer's message (recon2: a follow), so only the whole
  * text tells them apart. 来了 ("arrived") is left out: viewers type it themselves. A gift

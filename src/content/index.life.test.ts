@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { defaultSettings, type Settings } from '~/shared/settings';
 import { douyinChat, messageRow } from './douyinFixtures';
+import { pickInjectionTarget } from './selectors';
 
 /**
  * What the content script does with a tab nobody is looking at, a copy that was
@@ -214,5 +215,26 @@ describe('a page with no chat', () => {
     page('/kt_style');
     await injecter('chaine');
     expect(document.querySelector('style#kt-inject-style')).not.toBeNull();
+  });
+});
+
+describe('a word taken off the blocked list', () => {
+  it('gives the lines it hid to be translated, not only to be seen', async () => {
+    const mots = (blockedKeywords: string[]): void => annoncer({ ...reglages(), pauseWhenHidden: false, blockedKeywords });
+    page('/chaine');
+    await injecter('a');
+    mots(['hola']);
+    await attendre(20);
+    recues.length = 0;
+    mots(['autre']);
+    mots([]);
+    await attendre(20);
+    expect(recues).toEqual(['a:hola amigo que tal', 'a:hola amigo que tal']);
+    // A line that has its answer is not asked again.
+    recues.length = 0;
+    pickInjectionTarget(document.querySelector('[data-kt-id]')!).setAttribute('title', 'why');
+    mots(['autre']);
+    await attendre(20);
+    expect(recues).toEqual([]);
   });
 });

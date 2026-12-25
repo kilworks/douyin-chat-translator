@@ -568,3 +568,62 @@ describe('language lists and variants', () => {
     expect(isReadLang('es', defaultSettings())).toBe(false);
   });
 });
+
+describe('hasBlockedKeyword, the same letters written otherwise', () => {
+  const hides = (word: string, text: string) => hasBlockedKeyword(text, { ...defaultSettings(), blockedKeywords: [word] });
+
+  it('finds in capitals a word whose capitals are other letters', () => {
+    expect(hides('scheiße', 'SO EINE SCHEISSE')).toBe(true);
+    expect(hides('sıkıcı', 'BU ÇOK SIKICI')).toBe(true);
+    expect(hides('spaß', 'SPASS*')).toBe(true);
+  });
+
+  it('still takes small letters for what they are', () => {
+    expect(hides('scheiße', 'so eine scheisse')).toBe(false);
+    expect(hides('sık', 'sik')).toBe(false);
+    expect(hides('sikici', 'BU ÇOK SIKICI')).toBe(true);
+  });
+
+  it('finds a word in the bold or wide letters spammers paste', () => {
+    expect(hides('casino', 'best 𝗖𝗮𝘀𝗶𝗻𝗼 here')).toBe(true);
+    expect(hides('casino', 'best ｃａｓｉｎｏ here')).toBe(true);
+    expect(hides('バカ', 'ﾊﾞｶ')).toBe(true);
+    expect(hides('casino', 'best 𝗽𝗶𝘇𝘇𝗮 here')).toBe(false);
+  });
+
+  it('takes a sign beside a word for a sign, not for letters', () => {
+    for (const line of ['casino™', '´casino´', '¨casino¨']) expect(hides('casino', line)).toBe(true);
+  });
+
+  it('leaves the names after an at sign as they are', () => {
+    for (const line of ['@KING_SIKICI hi', '@SIKICI_99 hi']) expect(hides('sıkıcı', line)).toBe(false);
+    for (const line of ['@SPASS_99 hi', '@MISS_SPASS hi']) expect(hides('spaß', line)).toBe(false);
+  });
+
+  it('forgets the characters nobody sees in a word copied from the chat', () => {
+    expect(hides('ca\u00ADsino\u200B', 'best casino')).toBe(true);
+  });
+});
+
+describe('hasBlockedKeyword, several words on one line', () => {
+  const hides = (entry: string, text: string) => hasBlockedKeyword(text, { ...defaultSettings(), blockedKeywords: [entry] });
+
+  it('takes each side of a comma as a word of its own', () => {
+    for (const entry of ['fish, spam', 'fish,spam', ' fish , , spam,', 'fish، spam', 'fish，spam', 'fish、spam']) {
+      expect(hides(entry, 'go fish now'), entry).toBe(true);
+      expect(hides(entry, 'this is spam'), entry).toBe(true);
+      expect(hides(entry, 'hello, you'), entry).toBe(false);
+    }
+    expect(hides('good game, viewbot*', 'viewbots here')).toBe(true);
+    expect(hides('good game, viewbot*', 'good luck')).toBe(false);
+  });
+
+  it('keeps the comma of a number', () => {
+    expect(hides('10,000 viewers', 'get 10,000 viewers')).toBe(true);
+    expect(hides('10,000 viewers', 'top 10')).toBe(false);
+  });
+
+  it('hides nothing for a line of commas alone', () => {
+    expect(hides(' , ,', 'hello, you')).toBe(false);
+  });
+});

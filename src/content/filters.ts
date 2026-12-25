@@ -1,10 +1,33 @@
 import { COMMAND } from './botCommand';
 import { COMMON_BOTS } from '~/shared/bots';
 import { isSupportedLang } from '~/shared/languages';
-import { foldCase, nameFromAddress } from '~/shared/normalize';
+import { asRead, foldCase, nameFromAddress, splitWords } from '~/shared/normalize';
 import { NON_LATIN_TARGETS } from '~/shared/languages';
 import type { Settings } from '~/shared/settings';
 import { familyOf, type Family } from './streamPrior';
+
+/**
+ * The settings of the Filters tab that decide whether a line is translated, and what its translation
+ * says. Changed, they are asked again about what is on screen. Those that hide a line are apart
+ * (`TranslationPipeline.updateSettings`): they need no line read again.
+ */
+export const FILTER_KEYS = [
+  'ignoreEnglish',
+  'ignoreBots',
+  'extraBots',
+  'minTextLength',
+  'readLangs',
+  'sourceLangAllowlist',
+  'whitelistChannels',
+  'blacklistChannels',
+  'blacklistUsers',
+  'glossary',
+] as const satisfies readonly (keyof Settings)[];
+
+/** Whether one of `keys` differs. By content: read again from the storage, a list is never the same object. */
+export function settingsDiffer(a: Settings, b: Settings, keys: readonly (keyof Settings)[]): boolean {
+  return keys.some((k) => JSON.stringify(a[k]) !== JSON.stringify(b[k]));
+}
 
 export interface MessageMeta {
   username: string;
@@ -94,6 +117,19 @@ for (let c = 0xc0; c < 0x1f00; c++) {
   if (/[a-z]/.test(base)) ACCENTED.set(base, (ACCENTED.get(base) ?? base) + ch);
 }
 
+/** Bold or wide letters as the plain ones, and an accent typed as a character of its own with its letter. Signs stay: "™" is not "TM". */
+const plainLetters = (text: string): string => text.normalize('NFC').replace(/[\p{L}\p{N}]+/gu, (word) => word.normalize('NFKC'));
+
+/**
+ * Letters whose capital is the capital of another one: lowercased, "SCHEISSE" is not "scheiße"
+ * nor "SIKICI" "sıkıcı". Such a word is looked for a second time, its capitals read as its own.
+ * Not in a name after an at sign, which has neither letter.
+ */
+const CAPITALS: { letter: string; inCapitals: RegExp; small: (text: string) => string }[] = [
+  { letter: 'ß', inCapitals: /SS/, small: (text) => text.replace(/@\w+|SS/g, (m) => (m === 'SS' ? 'ß' : m)) },
+  { letter: 'ı', inCapitals: /I/, small: (text) => text.replace(/@\w+|I/g, (m) => (m === 'I' ? 'ı' : m)) },
+];
+
 const escaped = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const lettersIn = (text: string): number => text.match(/\p{L}/gu)?.length ?? 0;
 const isLong = (word: string): boolean => lettersIn(word) >= DISGUISE_MIN;
@@ -128,13 +164,13 @@ function wordPattern(word: string): string {
   return out;
 }
 
-/** One pattern per blocked entry: whole word where the entry has a letter at its edge. */
+/** One pattern per blocked word or phrase, several where a comma separates them on one line: whole word where the entry has a letter at its edge. */
 function keywordPatterns(list: string[]): KeywordPattern[] {
   let res = compiled.get(list);
   if (res) return res;
   res = [];
-  for (const k of list) {
-    const typed = foldCase(k).normalize('NFC');
+  for (const k of list.flatMap(splitWords)) {
+    const typed = foldCase(plainLetters(asRead(k)));
     // One star is a joker. Several are a word its reader masked: "bit**" is not in "100 bits".
     const stem = typed.replace(/(?<!\*)\*$/, '');
     const starWord = stem.split(' ').at(-1)!;
@@ -166,10 +202,19 @@ const NAME = /(?<![\p{L}\p{N}\p{M}_$!|@])@[a-z0-9_]+/gu;
  * Compiled once per list, not per line.
  */
 export function hasBlockedKeyword(text: string, settings: Settings): boolean {
-  // An accent may come as a character of its own.
-  const t = foldCase(text).normalize('NFC');
   const patterns = keywordPatterns(settings.blockedKeywords);
   if (patterns.length === 0) return false;
+  const plain = plainLetters(text);
+  return (
+    holdsKeyword(foldCase(plain), patterns) ||
+    CAPITALS.some(({ letter, inCapitals, small }) => {
+      const those = inCapitals.test(plain) ? patterns.filter((p) => p.exact.some((w) => w.includes(letter))) : [];
+      return those.length > 0 && holdsKeyword(foldCase(small(plain)), those);
+    })
+  );
+}
+
+function holdsKeyword(t: string, patterns: KeywordPattern[]): boolean {
   const names = [...t.matchAll(NAME)].map((m) => ({ start: m.index, end: m.index + m[0].length }));
   return patterns.some(({ re, exact, starredName, disguised }) =>
     [...t.matchAll(re)].some((match) => {
