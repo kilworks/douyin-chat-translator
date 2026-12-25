@@ -36,6 +36,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - When someone writes a message, then another, then the first one again, the first line keeps its translation after you change the reading language or the display, or scroll back up to it. It was taken for a repeat of the later one and stayed untranslated.
 - Options, Filters: picking one variant of a language in the allowlist takes the others too. "Portuguese (Brazil)" alone let no Portuguese message through.
 - Options, Filters: an address pasted in a list, such as "live.douyin.com/123", counts as the room. It matched nothing, and in the channel allowlist it stopped every translation.
+- A message you write that Google translates no longer puts Google ahead of a working DeepL for the next minute of reading.
 
 ## [1.0.0] - 2026-12-15
 
