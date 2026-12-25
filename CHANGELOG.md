@@ -43,6 +43,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - One blank answer from Google among others no longer makes the extension give up on it for a while.
 - Two settings changed at the same moment are both kept.
 - Options, Providers: the state of each engine follows what you change. DeepL stayed on "Paused" after its key was saved, and an engine just added showed no state, until the page was reloaded.
+- Options, Providers: the DeepL allowance follows the key and the plan you enter. It kept showing the numbers of the account before, and "0 / 0" when DeepL gave no answer.
 
 ## [1.0.0] - 2026-12-15
 
