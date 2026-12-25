@@ -24,6 +24,15 @@ function googleLangCode(code: string): string {
   return GOOGLE_CODES[code.toLowerCase()] ?? code.toLowerCase();
 }
 
+/**
+ * Google's bare `pt` writes Brazilian ("ônibus", "banheiro", "gol"), and our `pt` is Portugal.
+ * Measured on both endpoints and both clients: `pt-PT` answers "autocarro", "casa de banho",
+ * "golo", and only in that case: `pt-pt` answers Brazilian. As a source, `pt` reads both.
+ */
+function googleTargetCode(code: string): string {
+  return code.toLowerCase() === 'pt' ? 'pt-PT' : googleLangCode(code);
+}
+
 /** A 200 with no translation in it: a soft block when nothing else answers, else a fact about that line. */
 class BlankAnswer extends ProviderError {}
 
@@ -31,7 +40,7 @@ async function tryWithClient(req: TranslationRequest, client: string, signal?: A
   const url = new URL(PROVIDER_ENDPOINTS.google);
   url.searchParams.set('client', client);
   url.searchParams.set('sl', req.sourceLangHint ? googleLangCode(req.sourceLangHint) : 'auto');
-  url.searchParams.set('tl', googleLangCode(req.targetLang));
+  url.searchParams.set('tl', googleTargetCode(req.targetLang));
   url.searchParams.set('dt', 't');
   url.searchParams.set('q', req.text);
 
@@ -138,7 +147,7 @@ async function multiWithClient(reqs: TranslationRequest[], client: string, signa
   const url = new URL(GOOGLE_MULTI_ENDPOINT);
   url.searchParams.set('client', client);
   url.searchParams.set('sl', sl ? googleLangCode(sl) : 'auto');
-  url.searchParams.set('tl', googleLangCode(first.targetLang));
+  url.searchParams.set('tl', googleTargetCode(first.targetLang));
   // POST: forty lines of non-Latin chat percent-encode past what a URL carries.
   const body = new URLSearchParams();
   for (const r of reqs) body.append('q', r.text);
