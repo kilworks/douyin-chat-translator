@@ -65,6 +65,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The language button in the message box comes and goes with its setting, without reloading the page.
 - Options, Filters: every filter now applies to the messages already on screen, not only to the next ones: languages, rooms, users, bots, minimum length and glossary. Taken off, it gives the translations back.
 - Reading in Portuguese (Portugal) gives the Portuguese of Portugal with Google: "autocarro" and "casa de banho", no longer the Brazilian "ônibus" and "banheiro". Messages already translated change within three days.
+- A link, even written without https ("example.com/page"), comes out of the translation exactly as it was typed, in its place in the sentence, and your glossary leaves it alone. Words with a dot that only look like a link are kept as words.
 
 ## [1.0.0] - 2026-12-15
 

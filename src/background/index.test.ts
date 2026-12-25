@@ -412,6 +412,35 @@ describe('a message that wakes the worker', () => {
   });
 });
 
+describe('an expression the extension answers itself', () => {
+  // The link travels in the line now: it hid the expression from the table, and the line went to an engine.
+  it('is found beside a link, which keeps its place', async () => {
+    const { ask } = await loadWorker({}, {});
+    await settle();
+    for (const [text, shown] of [
+      ['merci', 'ありがとう'],
+      ['merci youtu.be/AbC', 'ありがとう youtu.be/AbC'],
+      ['youtu.be/AbC merci', 'youtu.be/AbC ありがとう'],
+      ['youtu.be/a youtu.be/b merci !', 'youtu.be/a youtu.be/b ありがとう !'],
+    ]) {
+      const res = await ask({ type: 'translate', payload: { messageId: 'm', text: text!, targetLang: 'ja' } }, DOUYIN_TAB);
+      expect(res, text).toMatchObject({ payload: { ok: true, result: { translatedText: shown, provider: 'local' } } });
+    }
+  });
+});
+
+describe('an expression with a sign or words after its link', () => {
+  // The link was moved behind them: "ありがとう ! youtu.be/AbC".
+  it('is left to the engines, which keep the place of the link', async () => {
+    for (const text of ['merci youtu.be/AbC!', 'good youtu.be/AbC morning']) {
+      const { ask } = await loadWorker({}, {});
+      await settle();
+      const res = await ask({ type: 'translate', payload: { messageId: 'm', text, targetLang: 'ja' } }, DOUYIN_TAB);
+      expect(res, text).not.toMatchObject({ payload: { ok: true, result: { provider: 'local' } } });
+    }
+  });
+});
+
 // "On-device only" is a promise about the network: the draft went to Google, then to MyMemory.
 describe('on-device only', () => {
   it('sends neither a chat line nor a draft to an engine', async () => {

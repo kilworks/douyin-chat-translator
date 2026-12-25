@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { placeholders } from '~/shared/links';
 import { mentionsOf, parseChatContent } from './emoteParser';
 
 describe('realText (what we actually translate)', () => {
@@ -124,6 +125,22 @@ describe('mentionsOf', () => {
   it('returns each @mention once, as typed', () => {
     expect(mentionsOf('@Bob merci @alice et @bob')).toEqual(['@Bob', '@alice']);
     expect(mentionsOf('mail me at a@b.com')).toEqual([]);
+    expect(mentionsOf('hi @mysite.com/drop come')).toEqual([]);
+    expect(mentionsOf('hi @mysite come')).toEqual(['@mysite']);
     expect(mentionsOf('no mention here')).toEqual([]);
+  });
+});
+
+describe('links', () => {
+  it('leaves the end of a site name with its @', () => {
+    expect(parseChatContent('hola @stream.tv que tal').realText).toBe('hola que tal');
+  });
+
+  it('keeps each link where it was typed, beside the words that are read', () => {
+    const line = '主播看example.com/a，还有 https://example.com/b 谢谢';
+    const read = parseChatContent(line);
+    expect(read.links).toEqual(['example.com/a', 'https://example.com/b']);
+    expect(read.realText).toBe('主播看 ，还有 谢谢');
+    expect(placeholders(read.linked)).toBe('主播看⟦2⟧，还有 ⟦3⟧ 谢谢');
   });
 });
