@@ -168,9 +168,18 @@ export function extractDisplayName(row: Element): string | undefined {
   return undefined;
 }
 
-/** The author, lowercased: how names are compared. */
+/**
+ * A name as the filters compare it: lowercased, its "-" carried as another hyphen. filters.ts, shared with
+ * sites where no name holds a "-", reads that sign as "_"; Douyin's names are free text and hold both.
+ */
+export function comparable(name: string): string {
+  return name.toLowerCase().replaceAll('-', '\u2010');
+}
+
+/** The author, as names are compared. */
 export function extractUsername(row: Element): string | undefined {
-  return extractDisplayName(row)?.toLowerCase();
+  const name = extractDisplayName(row);
+  return name === undefined ? undefined : comparable(name);
 }
 
 /** Where a translation goes: inside the message's own container, or the row itself. */

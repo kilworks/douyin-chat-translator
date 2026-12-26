@@ -29,6 +29,7 @@ import { localChipState } from './localChip';
 import {
   CHAT_PANEL_SELECTOR,
   SELECTORS,
+  comparable,
   findChatPanel,
   findComposer,
   pickFirst,
@@ -166,7 +167,9 @@ async function main(): Promise<void> {
   // Manual start: this tab's channel is held back until the reader switches it on.
   const isWaiting = (): boolean => settings.startMode === 'manual' && !!currentSlug && !started.has(currentSlug);
   function vueLocale(base: Settings = settings, slug = currentSlug): Settings {
-    return vueDeChaine(base, slug, started);
+    const vue = vueDeChaine(base, slug, started);
+    // The names of the lists are read as those of the rows are (extractUsername).
+    return { ...vue, blacklistUsers: vue.blacklistUsers.map(comparable), extraBots: vue.extraBots.map(comparable) };
   }
 
   const pipeline = new TranslationPipeline(vueLocale());

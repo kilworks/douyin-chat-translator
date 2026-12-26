@@ -81,6 +81,21 @@ it.each<[string, Partial<Settings>, boolean[]]>([
   expect(asked).toBe(2);
 });
 
+// Douyin's names are free text: "-" and "_" are two signs there, and two viewers.
+it.each([
+  ['小_明', '小-明'],
+  ['小-明', '小_明'],
+])('hides and leaves alone %s, not %s', async (listed, other) => {
+  document.body.innerHTML = chat(row(listed, 'hola a todos mis amigos'), row(other, 'mañana jugamos otra vez con ustedes'));
+  await wait(80);
+  await change({ blacklistUsers: [listed] });
+  expect(drawn()).toEqual([false, true]);
+  await change({ ignoreBots: true, extraBots: [listed] });
+  expect(drawn()).toEqual([false, true]);
+  await change({ blacklistUsers: [listed], hideBlockedUsers: true });
+  expect(rowsOf().map((r) => (r as HTMLElement).style.display)).toEqual(['none', '']);
+});
+
 it('writes the glossary into the translations on screen', async () => {
   await change({ glossary: ['traduit -> rendu'] });
   expect(rowsOf().map((r) => /rendu \d/.test(r.textContent ?? ''))).toEqual([true, true]);
