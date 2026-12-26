@@ -258,6 +258,30 @@ describe('maskProtected / unmaskProtected', () => {
     expect(maskProtected('hola@bob que tal, c@sino').tokens).toEqual(['hola@bob', 'c@sino']);
     expect(through('hola@bob que tal', (a) => `${a} how are you`)).toBe('hola@bob how are you');
   });
+  // Most names on Douyin are Chinese: an engine rewrote them, and the message no longer named anybody.
+  it('keeps a name in another script, wherever it is typed', () => {
+    for (const [typed, name] of [
+      ['merci @小明 pour le cadeau', '@小明'],
+      ["@小明 merci d'être venu", '@小明'],
+      ['thanks @小明, see you', '@小明'],
+      // Beside words that are not Chinese, a name in Chinese ends where its letters end.
+      ['merci@爱吃鱼的猫! à demain', '@爱吃鱼的猫'],
+      ['привет @Александр! как дела', '@Александр'],
+      ['고마워 @하늘별 내일 봐', '@하늘별'],
+      ['merci @Zoë pour le raid', '@Zoë'],
+    ] as const) {
+      expect(maskProtected(typed).tokens, typed).toEqual([name]);
+      expect(motsPourMoteur(typed), typed).toBe(typed);
+    }
+    expect(through('merci @小明 pour le cadeau', (a) => `谢谢${a}的礼物`)).toBe('谢谢@小明的礼物');
+    expect(isLinkOrMentionOnly('@小明 @小红')).toBe(true);
+  });
+  it('sends a name whole with the sentence glued to it, where nothing tells them apart', () => {
+    expect(maskProtected('@小明ありがとう！また来てね').tokens).toEqual([]);
+    expect(decideComposeAction('@小明ありがとう', undefined, 'ja', 'zh')).toBe('translate');
+    // An at sign in the place of a letter.
+    expect(maskProtected('бл@ть ну и игра').tokens).toEqual([]);
+  });
   it('is a no-op when there is nothing to protect', () => {
     const { masked, tokens } = maskProtected('bonjour tout le monde');
     expect(masked).toBe('bonjour tout le monde');

@@ -286,6 +286,11 @@ describe('what an engine must not touch', () => {
     expect(await inserted(typed, (asked) => answer(number(asked)))).toBe(wanted);
   });
 
+  it('sends no name in Chinese either, and puts it back as typed', async () => {
+    expect(await inserted('gracias @小明 por venir hoy', (asked) => asked.replace('gracias', 'thanks').replace('por venir hoy', 'for coming today'))).toBe('thanks @小明 for coming today');
+    expect(net.asked.at(-1)).not.toContain('小明');
+  });
+
   it('keeps FACEIT, which an engine translates', async () => {
     controller!.updateSettings({ ...defaultSettings(), composeEnabled: true, composeTargetLang: 'pt', showComposerChip: false });
     const engine = (asked: string): string => asked.replace('i hate', 'odeio').replace('so much', 'tanto').replace(/faceit/i, 'encarar');

@@ -121,6 +121,52 @@ describe('names and brands survive', () => {
   });
 });
 
+// Most names on Douyin are Chinese: "谢谢@小明 你来玩" sent the name to be translated.
+describe('a mention in the script of the viewer', () => {
+  it('stays out of the engine and comes back whole', () => {
+    for (const [said, words, names] of [
+      ['谢谢@小明 你来玩', '谢谢 你来玩', ['@小明']],
+      ['@小明 你好', '你好', ['@小明']],
+      ['@小明，你来玩！', '，你来玩！', ['@小明']],
+      ['谢谢@小明', '谢谢', ['@小明']],
+      ['谢谢@爱吃鱼的猫 你来玩', '谢谢 你来玩', ['@爱吃鱼的猫']],
+      ['@小明@小红 快来', '快来', ['@小明', '@小红']],
+      // No address nor word has an at sign before such a letter.
+      ['666@小明 太牛了', '666 太牛了', ['@小明']],
+      ['@하늘별 안녕하세요', '안녕하세요', ['@하늘별']],
+      ['ありがとう @さくら', 'ありがとう', ['@さくら']],
+      ['@小明, 你好 @bob', ', 你好', ['@小明', '@bob']],
+      ['merci @爱吃鱼的猫!', 'merci !', ['@爱吃鱼的猫']],
+      ['merci @Zoë pour le raid', 'merci pour le raid', ['@Zoë']],
+    ] as const) {
+      expect(parseChatContent(said).realText, said).toBe(words);
+      const { mentions, links } = parseChatContent(said);
+      expect([...mentions, ...links], said).toEqual(names);
+    }
+  });
+
+  it('is not guessed when the whole line is one run of letters', () => {
+    expect(parseChatContent('@小明你好').realText).toBe('@小明你好');
+    expect(parseChatContent('@bobさん').realText).toBe('さん');
+    expect(parseChatContent('@小明你好!').realText).toBe('@小明你好!');
+    expect(parseChatContent('@bobありがとう！').realText).toBe('ありがとう！');
+  });
+
+  // Chinese puts no space behind the name: what it says to them would have stayed untranslated with it.
+  it.each(['谢谢@小明的礼物', '欢迎@小明来到直播间！', '666@小明你太牛了', '哈哈哈@小明你看', '@小明你看 这个好看'])('is not guessed among Chinese words with its sentence glued to it: %s', (line) => {
+    expect(parseChatContent(line).realText).toBe(line);
+  });
+
+  it.each(['有事@我一下', '刚才@你了', '谁@他们了', '我@了半天', '帮我@一下小明', '怎么@不了人', '@所有人 开播了', '@大家 晚上好', '@主播 唱首歌'])('is nobody where the at sign is a verb: %s', (line) => {
+    expect(parseChatContent(line).realText).toBe(line);
+  });
+
+  it('ends a Latin name where the Latin ends, and keeps the words glued to it', () => {
+    expect(parseChatContent('@bobこれ見て すごい').realText).toBe('これ見て すごい');
+    expect(mentionsOf('@bob안녕 뭐해')).toEqual(['@bob']);
+  });
+});
+
 describe('mentionsOf', () => {
   it('returns each @mention that leads the line once, as typed', () => {
     expect(mentionsOf('@Bob @alice, merci @carl et @bob')).toEqual(['@Bob', '@alice']);
@@ -141,6 +187,7 @@ describe('mentionsOf', () => {
   it('keeps the place of a name inside a sentence, glued to its words or not', () => {
     expect(placeholders(parseChatContent('谢谢@bob的礼物').linked)).toBe('谢谢⟦2⟧的礼物');
     expect(placeholders(parseChatContent('@bob 谢谢 @alice 的礼物').linked)).toBe('谢谢 ⟦2⟧ 的礼物');
+    expect(placeholders(parseChatContent('谢谢@小明 你来玩').linked)).toBe('谢谢⟦2⟧ 你来玩');
   });
 });
 

@@ -178,6 +178,9 @@ English · French · Spanish · Portuguese · Portuguese (Brazil) · German · I
 
 - Writing in the chat is untested on the real site (above).
 - Signed out, Douyin masks viewers' names, so muting a user or hiding their messages only works on the names you can see.
+- In a Chinese sentence, a name typed in Chinese after `@` stays out of what is translated when a space follows it, or when
+  it is four characters or fewer before a sign or the end of the line. Typed right against the rest of its sentence
+  (`谢谢@小明的礼物`), it cannot be told from it, and is sent with it. A mention Douyin draws apart from the words is never sent.
 - The notices Douyin draws exactly like a message are recognised by their text. A new wording would be translated until
   it is added to `NOTICE_TEXT`.
 - No deletion mark was seen on Douyin: if a message is removed from the list, its translation goes with the row, but a
