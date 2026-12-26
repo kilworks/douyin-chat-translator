@@ -1,4 +1,4 @@
-import { GLUED, LINK_RE } from '~/shared/links';
+import { GLUED, linksIn } from '~/shared/links';
 
 /**
  * The @names typed by hand in another script than plain Latin, as most are on Douyin (a mention Douyin draws stands
@@ -46,6 +46,7 @@ const EMOTE_RE = /\[emote:[^\]]+\]/g;
 export function localNameRe(text: string, draft = false): RegExp {
   if (!text.includes('@')) return /(?!)/g;
   if (!draft || ONE_RUN_RE.test(text)) return NAME_RE;
-  const around = text.replace(EMOTE_RE, ' ').replace(LINK_RE, ' ').replace(ANY_NAME_RE, ' ');
+  const words = text.replace(EMOTE_RE, ' ');
+  const around = linksIn(words).reduceRight((rest, l) => `${rest.slice(0, l.index)} ${rest.slice(l.index + l[0].length)}`, words).replace(ANY_NAME_RE, ' ');
   return !/\p{L}/u.test(around) || GLUED_RE.test(around) ? NAME_RE : IN_SPACED_DRAFT_RE;
 }

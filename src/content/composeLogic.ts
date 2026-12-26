@@ -7,7 +7,7 @@
  */
 import { chatLength, isNoise, isSameLanguageAsTarget } from './filters';
 import { isSlangOnly, protectNames, restoreNames } from '~/shared/glossary';
-import { hasBrackets, LINK_RE, linkMark, placeholders, placeLinks, trimLink, withoutMarks, wordsAlone } from '~/shared/links';
+import { hasBrackets, LINK_RE, linkMark, linksIn, placeholders, placeLinks, trimLink, withoutMarks, wordsAlone } from '~/shared/links';
 import { lowerShoutedEnds } from '~/shared/normalize';
 import { EMOTE_NAME_RE } from './emoteParser';
 import { localNameRe } from './localNames';
@@ -73,7 +73,7 @@ function markKept(text: string): { marked: string; kept: string[] } {
   const names = new RegExp(`${localNameRe(text, true).source}|${NAME_RE.source}`, 'gu');
   let marked = '';
   let from = 0;
-  for (const m of text.matchAll(TYPED_LINK_RE)) {
+  for (const m of linksIn(text, TYPED_LINK_RE)) {
     // An emote picked right behind a link is no part of it.
     const link = trimLink(m[0].replace(/\[emote:.*/, ''));
     marked += text.slice(from, m.index).replace(names, mark) + mark(link);
