@@ -277,4 +277,5 @@ export const ta: Record<string, string> = {
   "Start": "தொடங்கவும்",
   "When off, lines clearly in your language are still skipped. Only the doubtful ones may be translated.": "முடக்கினாலும், தெளிவாக உங்கள் மொழியில் உள்ள வரிகள் தவிர்க்கப்படும். சந்தேகமானவை மட்டுமே மொழிபெயர்க்கப்படலாம்.",
   "This browser cannot translate on your computer: with this strategy, incoming chat is not translated.": "இந்த உலாவியால் உங்கள் கணினியில் மொழிபெயர்க்க முடியாது: இந்த உத்தியில் வரும் அரட்டை மொழிபெயர்க்கப்படாது.",
+  "Keep messages deleted by a moderator": "மாடரேட்டர் நீக்கிய செய்திகளை வைத்திரு",
 };

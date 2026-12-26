@@ -277,4 +277,5 @@ export const et: Record<string, string> = {
   "Start": "Käivita",
   "When off, lines clearly in your language are still skipped. Only the doubtful ones may be translated.": "Kui see on väljas, jäetakse selgelt sinu keeles read ikka vahele. Tõlkida võidakse ainult kahtlasi.",
   "This browser cannot translate on your computer: with this strategy, incoming chat is not translated.": "See brauser ei saa sinu arvutis tõlkida: selle strateegiaga saabuvat vestlust ei tõlgita.",
+  "Keep messages deleted by a moderator": "Säilita moderaatori kustutatud sõnumid",
 };

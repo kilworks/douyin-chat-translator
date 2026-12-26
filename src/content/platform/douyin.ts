@@ -12,16 +12,21 @@ export const PLATFORM_NAME = 'Douyin';
 export const LIST_SELECTORS = ['.webcast-chatroom___list'] as const;
 
 /**
- * A viewer's message. The like and arrival notices carry the same item class plus
- * `___bottom_message` and are left out: they are Douyin's own words, not a viewer's.
+ * A viewer's message: the `[data-index]` block the virtual list places, removes and draws again,
+ * so rows are siblings and a deleted one can be told from its neighbours. The like and arrival
+ * notices carry the same item class but sit outside the list, under no `[data-index]`: they are
+ * Douyin's own words, not a viewer's.
  */
-export const ROW_SELECTOR = '.webcast-chatroom___item:not(.webcast-chatroom___bottom_message)';
+export const ROW_SELECTOR = '[data-index]:has(> .webcast-chatroom___item:not(.webcast-chatroom___bottom_message))';
 
 /** Douyin live has no replay chat. */
 export const REPLAY_ROW_SELECTOR = ':not(*)';
 
 /** The text runs of a message body; emoji are images beside them and stay out. */
 export const TEXT_SELECTOR = '.webcast-chatroom___content-with-emoji-text, [data-a-target="chat-message-text"]';
+
+/** The viewer a message answers, drawn before its text runs (live capture, 2026-12-14). Not a hashed class. */
+export const MENTION_SELECTOR = '.hts-live-text-user';
 
 /** The emoji of a message, one block each: the badges before the name are pictures too. `alt` is the name, `[赞]`. */
 export const EMOTE_SELECTOR = '.webcast-chatroom___content-with-emoji-emoji img[alt]';

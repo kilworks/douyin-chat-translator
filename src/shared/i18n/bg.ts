@@ -277,4 +277,5 @@ export const bg: Record<string, string> = {
   "Start": "Стартиране",
   "When off, lines clearly in your language are still skipped. Only the doubtful ones may be translated.": "Когато е изключено, редовете, които явно са на вашия език, пак се пропускат. Само съмнителните може да бъдат преведени.",
   "This browser cannot translate on your computer: with this strategy, incoming chat is not translated.": "Този браузър не може да превежда на вашия компютър: с тази стратегия входящият чат не се превежда.",
+  "Keep messages deleted by a moderator": "Запазване на съобщенията, изтрити от модератор",
 };

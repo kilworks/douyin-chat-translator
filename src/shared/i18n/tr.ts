@@ -277,4 +277,5 @@ export const tr: Record<string, string> = {
   "Start": "Başlat",
   "When off, lines clearly in your language are still skipped. Only the doubtful ones may be translated.": "Kapalıyken de açıkça senin dilinde olan satırlar atlanır. Yalnızca şüpheli olanlar çevrilebilir.",
   "This browser cannot translate on your computer: with this strategy, incoming chat is not translated.": "Bu tarayıcı bilgisayarında çeviri yapamıyor: bu stratejiyle gelen sohbet çevrilmez.",
+  "Keep messages deleted by a moderator": "Moderatörün sildiği mesajları sakla",
 };

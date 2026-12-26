@@ -22,6 +22,7 @@ import {
   type LocalChipState,
 } from './injector';
 import { ChatObserver, INSTANCE } from './observer';
+import { KeptLines, relabelKept } from './kept';
 import { mountMetricsBridge } from './metricsBridge';
 import { ComposeController } from './compose';
 import { setUsageEnabled } from './usage';
@@ -205,6 +206,11 @@ async function main(): Promise<void> {
     return true;
   }
 
+  // Lines a moderator deleted, kept on screen only when the reader turned it on, and only on a live
+  // that is translated: a paused one, or one not started, is left alone. Off removes them all.
+  const kept = new KeptLines();
+  const syncKept = (vue: Settings): void => kept.setEnabled(vue.keepDeleted && vue.enabled);
+  syncKept(vueLocale());
   const observer = new ChatObserver((msg) => {
     if (estOrphelin()) return;
     // Les lignes de la nouvelle chaine peuvent arriver avant que le sondage de
@@ -229,7 +235,7 @@ async function main(): Promise<void> {
       username: msg.usernameGuess ?? '',
       isBot: false,
     }).catch((e: unknown) => log.warn('line failed', e));
-  }, () => !settings.pauseWhenHidden, (row, deleted) => {
+  }, () => !settings.pauseWhenHidden, kept, (row, deleted) => {
     return !estOrphelin() && pipeline.onWordlessRow(row, deleted);
   });
 
@@ -383,7 +389,11 @@ async function main(): Promise<void> {
     // The language allowlist's count belongs to the channel it was seen on.
     // Reset on the route itself: waiting for the next line kept the old count
     // on a page with no chat, or on a quiet channel, for as long as it lasted.
-    if (slug !== currentSlug) pipeline.resetLangBlocked(slug ?? '');
+    if (slug !== currentSlug) {
+      pipeline.resetLangBlocked(slug ?? '');
+      // What was deleted in the live just left has no place in the next one, whose lines may fill the same rows.
+      if (currentSlug) kept.setEnabled(false);
+    }
     currentSlug = slug;
     log.debug('route change, channel slug:', slug);
 
@@ -393,10 +403,12 @@ async function main(): Promise<void> {
     const vue = vueLocale(settings, slug);
     pipeline.updateSettings(vue);
     compose.updateSettings(vue);
+    syncKept(vue);
     updateFloatingBar(vue, isWaiting());
 
     if (!slug) {
       observer.stop();
+      kept.setEnabled(false);
       unmountFloatingBar();
       compose.stop();
       compose.setChannelLang(undefined);
@@ -671,11 +683,15 @@ async function main(): Promise<void> {
     updateFloatingBar(vue, isWaiting());
     applyShowOriginal(next.showOriginal);
     applyDisplayStyle(next.displayStyle);
+    // Off, here or for this live, takes every kept line away at once.
+    const wasKept = kept.enabled;
+    syncKept(vue);
     refreshChip();
     void loadChatTable(locale).then(() => {
       if (estOrphelin()) return;
       updateFloatingBar(vueLocale(), isWaiting());
       refreshChip();
+      relabelKept(document);
     });
 
     // Ordered after updateSettings on purpose: the rows are re-run through the
@@ -697,6 +713,8 @@ async function main(): Promise<void> {
     if (!vue.enabled && wasEnabled) {
       observer.stop();
     }
+    // Just turned on: the lines on screen are read again, to be known. Last: one of them may take us to another live.
+    if (!wasKept && kept.enabled) observer.reset();
     if (next.showFloatingBar) mountBar();
     else unmountFloatingBar();
   };

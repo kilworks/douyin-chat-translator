@@ -277,4 +277,5 @@ export const ru: Record<string, string> = {
   "Start": "Запустить",
   "When off, lines clearly in your language are still skipped. Only the doubtful ones may be translated.": "Если выключить, строки, явно написанные на вашем языке, всё равно пропускаются. Перевестись могут только сомнительные.",
   "This browser cannot translate on your computer: with this strategy, incoming chat is not translated.": "Этот браузер не умеет переводить на вашем компьютере: с этой стратегией входящий чат не переводится.",
+  "Keep messages deleted by a moderator": "Сохранять сообщения, удаленные модератором",
 };

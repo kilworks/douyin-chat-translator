@@ -277,4 +277,5 @@ export const ms: Record<string, string> = {
   "Start": "Mulakan",
   "When off, lines clearly in your language are still skipped. Only the doubtful ones may be translated.": "Apabila dimatikan, baris yang jelas dalam bahasa anda tetap dilangkau. Hanya yang meragukan mungkin diterjemah.",
   "This browser cannot translate on your computer: with this strategy, incoming chat is not translated.": "Pelayar ini tidak boleh menterjemah pada komputer anda: dengan strategi ini, sembang masuk tidak diterjemah.",
+  "Keep messages deleted by a moderator": "Simpan mesej yang dipadam oleh moderator",
 };

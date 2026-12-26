@@ -277,4 +277,5 @@ export const hu: Record<string, string> = {
   "Start": "Indítás",
   "When off, lines clearly in your language are still skipped. Only the doubtful ones may be translated.": "Kikapcsolva is kimaradnak azok a sorok, amelyek egyértelműen a te nyelveden vannak. Csak a kétségesek kerülhetnek fordításra.",
   "This browser cannot translate on your computer: with this strategy, incoming chat is not translated.": "Ez a böngésző nem tud a számítógépeden fordítani: ezzel a stratégiával a beérkező csevegés nem lesz lefordítva.",
+  "Keep messages deleted by a moderator": "A moderátor által törölt üzenetek megtartása",
 };

@@ -132,7 +132,7 @@ async function etat(texte) {
  */
 async function copies(texte) {
   return page.evaluate(({ texte, selTexte }) => {
-    const r = [...document.querySelectorAll('.webcast-chatroom___item')].find(
+    const r = [...document.querySelectorAll('.webcast-chatroom [data-index]')].find(
       (x) => (x.querySelector(selTexte)?.textContent ?? '') === texte,
     );
     return new Set((r?.__ktMarques ?? []).map((m) => m.split(':')[0])).size;
@@ -161,7 +161,7 @@ async function poser(texte, index) {
 const avant = await etat('主播今天唱什么歌');
 const diagMuette = await page.evaluate(() => ({
   vis: document.visibilityState,
-  marque: document.querySelector('.webcast-chatroom___item')?.getAttribute('data-kt-id') ?? null,
+  marque: document.querySelector('.webcast-chatroom [data-index]')?.getAttribute('data-kt-id') ?? null,
   instance: document.documentElement.getAttribute('data-kt-instance'),
   bar: !!document.querySelector('#kt-floating-bar'),
 }));

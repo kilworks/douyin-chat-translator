@@ -463,4 +463,5 @@ export const sv: Record<string, string> = {
   "Start": "Starta",
   "When off, lines clearly in your language are still skipped. Only the doubtful ones may be translated.": "När detta är av hoppas rader som tydligt är på ditt språk fortfarande över. Bara de osäkra kan översättas.",
   "This browser cannot translate on your computer: with this strategy, incoming chat is not translated.": "Den här webbläsaren kan inte översätta på din dator: med den här strategin översätts inte inkommande chatt.",
+  "Keep messages deleted by a moderator": "Behåll meddelanden som en moderator har raderat",
 };

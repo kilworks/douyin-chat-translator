@@ -277,4 +277,5 @@ export const bn: Record<string, string> = {
   "Start": "শুরু করুন",
   "When off, lines clearly in your language are still skipped. Only the doubtful ones may be translated.": "বন্ধ থাকলেও যে লাইন স্পষ্টতই আপনার ভাষায়, তা বাদ যায়। শুধু সন্দেহজনক লাইনগুলো অনুবাদ হতে পারে।",
   "This browser cannot translate on your computer: with this strategy, incoming chat is not translated.": "এই ব্রাউজার আপনার কম্পিউটারে অনুবাদ করতে পারে না: এই কৌশলে আসা চ্যাট অনুবাদ হয় না।",
+  "Keep messages deleted by a moderator": "মডারেটরের মুছে ফেলা বার্তা রাখুন",
 };

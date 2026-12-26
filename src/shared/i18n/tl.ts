@@ -277,4 +277,5 @@ export const tl: Record<string, string> = {
   "Start": "Simulan",
   "When off, lines clearly in your language are still skipped. Only the doubtful ones may be translated.": "Kapag naka-off, nilalaktawan pa rin ang mga linyang malinaw na nasa wika mo. Ang mga alanganin lang ang maaaring isalin.",
   "This browser cannot translate on your computer: with this strategy, incoming chat is not translated.": "Hindi makapagsalin ang browser na ito sa computer mo: sa paraang ito, hindi isinasalin ang papasok na chat.",
+  "Keep messages deleted by a moderator": "Panatilihin ang mga mensaheng binura ng moderator",
 };

@@ -277,4 +277,5 @@ export const he: Record<string, string> = {
   "Start": "הפעלה",
   "When off, lines clearly in your language are still skipped. Only the doubtful ones may be translated.": "כשזה כבוי, שורות שהן בבירור בשפה שלך עדיין מדולגות. רק שורות שיש בהן ספק עשויות להיות מתורגמות.",
   "This browser cannot translate on your computer: with this strategy, incoming chat is not translated.": "הדפדפן הזה לא יכול לתרגם במחשב שלך: עם האסטרטגיה הזו הצ'אט הנכנס לא מתורגם.",
+  "Keep messages deleted by a moderator": "השאר הודעות שנמחקו על ידי מודרטור",
 };

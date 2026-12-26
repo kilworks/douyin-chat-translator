@@ -277,4 +277,5 @@ export const no: Record<string, string> = {
   "Start": "Start",
   "When off, lines clearly in your language are still skipped. Only the doubtful ones may be translated.": "Når dette er av, hoppes linjer som tydelig er på språket ditt, fortsatt over. Bare de usikre kan bli oversatt.",
   "This browser cannot translate on your computer: with this strategy, incoming chat is not translated.": "Denne nettleseren kan ikke oversette på datamaskinen din: med denne strategien blir ikke innkommende chat oversatt.",
+  "Keep messages deleted by a moderator": "Behold meldinger slettet av en moderator",
 };

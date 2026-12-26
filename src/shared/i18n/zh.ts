@@ -306,4 +306,5 @@ export const zh: Record<string, string> = {
   "Start": "开始",
   "When off, lines clearly in your language are still skipped. Only the doubtful ones may be translated.": "关闭后，明显是你的语言的消息仍会跳过。只有不确定的消息才可能被翻译。",
   "This browser cannot translate on your computer: with this strategy, incoming chat is not translated.": "此浏览器无法在你的电脑上翻译：使用此策略时，收到的聊天不会被翻译。",
+  "Keep messages deleted by a moderator": "保留由版主删除的消息",
 };

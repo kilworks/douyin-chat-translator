@@ -102,7 +102,7 @@ describe('a translated row whose text is replaced where it stands', () => {
     document.body.innerHTML = douyinChat(messageRow(A, '观众甲'));
     run({ blockedKeywords: ['直播'] });
     await flush();
-    const row = document.querySelector<HTMLElement>('.webcast-chatroom___item')!;
+    const row = document.querySelector<HTMLElement>('[data-index]')!;
     expect(row.style.display).toBe('none');
     body().textContent = '关注了';
     await flush();

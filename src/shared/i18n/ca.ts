@@ -277,4 +277,5 @@ export const ca: Record<string, string> = {
   "Start": "Inicia",
   "When off, lines clearly in your language are still skipped. Only the doubtful ones may be translated.": "Si està desactivat, les línies que són clarament en el teu idioma s'ometen igualment. Només les dubtoses es poden traduir.",
   "This browser cannot translate on your computer: with this strategy, incoming chat is not translated.": "Aquest navegador no pot traduir al teu ordinador: amb aquesta estratègia, el xat entrant no es tradueix.",
+  "Keep messages deleted by a moderator": "Conserva els missatges suprimits per un moderador",
 };

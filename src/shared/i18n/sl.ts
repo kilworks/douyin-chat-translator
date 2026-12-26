@@ -277,4 +277,5 @@ export const sl: Record<string, string> = {
   "Start": "Zaženi",
   "When off, lines clearly in your language are still skipped. Only the doubtful ones may be translated.": "Ko je izklopljeno, se vrstice, ki so očitno v vašem jeziku, še vedno preskočijo. Prevedejo se lahko samo dvomljive.",
   "This browser cannot translate on your computer: with this strategy, incoming chat is not translated.": "Ta brskalnik ne more prevajati v vašem računalniku: s to strategijo se dohodni klepet ne prevaja.",
+  "Keep messages deleted by a moderator": "Ohrani sporočila, ki jih je izbrisal moderator",
 };

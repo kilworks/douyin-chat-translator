@@ -277,4 +277,5 @@ export const lv: Record<string, string> = {
   "Start": "Palaist",
   "When off, lines clearly in your language are still skipped. Only the doubtful ones may be translated.": "Ja tas ir izslēgts, rindas, kas skaidri ir tavā valodā, tik un tā tiek izlaistas. Tulkotas var tikt tikai šaubīgās.",
   "This browser cannot translate on your computer: with this strategy, incoming chat is not translated.": "Šis pārlūks nevar tulkot tavā datorā: ar šo stratēģiju ienākošais čats netiek tulkots.",
+  "Keep messages deleted by a moderator": "Saglabāt moderatora dzēstās ziņas",
 };

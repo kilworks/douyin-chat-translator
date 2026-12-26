@@ -277,4 +277,5 @@ export const fa: Record<string, string> = {
   "Start": "شروع",
   "When off, lines clearly in your language are still skipped. Only the doubtful ones may be translated.": "اگر خاموش باشد، خط‌هایی که به‌روشنی به زبان شما هستند باز هم رد می‌شوند. فقط موارد مشکوک ممکن است ترجمه شوند.",
   "This browser cannot translate on your computer: with this strategy, incoming chat is not translated.": "این مرورگر نمی‌تواند روی رایانه شما ترجمه کند: با این روش چت ورودی ترجمه نمی‌شود.",
+  "Keep messages deleted by a moderator": "نگه داشتن پیام‌هایی که ناظر حذف کرده است",
 };

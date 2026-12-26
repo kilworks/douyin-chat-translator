@@ -277,4 +277,5 @@ export const vi: Record<string, string> = {
   "Start": "Bắt đầu",
   "When off, lines clearly in your language are still skipped. Only the doubtful ones may be translated.": "Khi tắt, những dòng rõ ràng bằng ngôn ngữ của bạn vẫn bị bỏ qua. Chỉ những dòng chưa chắc chắn mới có thể được dịch.",
   "This browser cannot translate on your computer: with this strategy, incoming chat is not translated.": "Trình duyệt này không dịch được trên máy bạn: với lựa chọn này, chat đến không được dịch.",
+  "Keep messages deleted by a moderator": "Giữ tin nhắn bị người kiểm duyệt xóa",
 };

@@ -312,4 +312,5 @@ export const pl: Record<string, string> = {
   "Start": "Uruchom",
   "When off, lines clearly in your language are still skipped. Only the doubtful ones may be translated.": "Gdy to wyłączysz, linie wyraźnie w twoim języku nadal są pomijane. Przetłumaczone mogą zostać tylko te niepewne.",
   "This browser cannot translate on your computer: with this strategy, incoming chat is not translated.": "Ta przeglądarka nie potrafi tłumaczyć na komputerze: przy tej strategii przychodzący czat nie jest tłumaczony.",
+  "Keep messages deleted by a moderator": "Zachowaj wiadomości usunięte przez moderatora",
 };

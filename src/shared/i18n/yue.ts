@@ -306,4 +306,5 @@ export const yue: Record<string, string> = {
   "Start": "開始",
   "When off, lines clearly in your language are still skipped. Only the doubtful ones may be translated.": "熄咗之後，明顯係你語言嘅訊息仍然會略過。只有唔肯定嘅先有可能翻譯。",
   "This browser cannot translate on your computer: with this strategy, incoming chat is not translated.": "呢個瀏覽器冇辦法喺你部電腦上翻譯：用呢個策略，收到嘅聊天唔會翻譯。",
+  "Keep messages deleted by a moderator": "保留版主刪除的訊息",
 };

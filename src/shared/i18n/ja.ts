@@ -277,4 +277,5 @@ export const ja: Record<string, string> = {
   "Start": "開始",
   "When off, lines clearly in your language are still skipped. Only the doubtful ones may be translated.": "オフにしても、明らかにあなたの言語で書かれた行はスキップされます。翻訳されることがあるのは、判断がつかない行だけです。",
   "This browser cannot translate on your computer: with this strategy, incoming chat is not translated.": "このブラウザでは端末上で翻訳できません。この翻訳方法では、受信チャットは翻訳されません。",
+  "Keep messages deleted by a moderator": "モデレーターが削除したメッセージを残す",
 };

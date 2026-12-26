@@ -277,4 +277,5 @@ export const fi: Record<string, string> = {
   "Start": "Käynnistä",
   "When off, lines clearly in your language are still skipped. Only the doubtful ones may be translated.": "Kun tämä on pois päältä, selvästi omalla kielelläsi olevat rivit ohitetaan silti. Vain epäselvät voidaan kääntää.",
   "This browser cannot translate on your computer: with this strategy, incoming chat is not translated.": "Tämä selain ei voi kääntää tietokoneellasi: tällä strategialla saapuvaa chattia ei käännetä.",
+  "Keep messages deleted by a moderator": "Säilytä moderaattorin poistamat viestit",
 };

@@ -277,4 +277,5 @@ export const nl: Record<string, string> = {
   "Start": "Starten",
   "When off, lines clearly in your language are still skipped. Only the doubtful ones may be translated.": "Als dit uit staat, worden regels die duidelijk in jouw taal zijn nog steeds overgeslagen. Alleen twijfelgevallen kunnen worden vertaald.",
   "This browser cannot translate on your computer: with this strategy, incoming chat is not translated.": "Deze browser kan niet op je computer vertalen: met deze strategie wordt de binnenkomende chat niet vertaald.",
+  "Keep messages deleted by a moderator": "Berichten bewaren die een moderator heeft verwijderd",
 };

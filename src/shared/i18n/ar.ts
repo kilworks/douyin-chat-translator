@@ -277,4 +277,5 @@ export const ar: Record<string, string> = {
   "Start": "بدء",
   "When off, lines clearly in your language are still skipped. Only the doubtful ones may be translated.": "عند الإيقاف، يستمر تخطي الأسطر التي هي بلغتك بوضوح. الأسطر المشكوك فيها وحدها قد تُترجم.",
   "This browser cannot translate on your computer: with this strategy, incoming chat is not translated.": "لا يستطيع هذا المتصفح الترجمة على جهازك: مع هذا الأسلوب لا تُترجم الدردشة الواردة.",
+  "Keep messages deleted by a moderator": "الاحتفاظ بالرسائل التي حذفها مشرف",
 };

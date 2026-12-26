@@ -14,6 +14,7 @@ import {
   EMOTE_SELECTOR,
   INJECTION_TARGETS,
   LIST_SELECTORS,
+  MENTION_SELECTOR,
   NOTICE_TEXT,
   REPLAY_ROW_SELECTOR,
   ROW_SELECTOR,
@@ -154,18 +155,35 @@ export function extractEmoteNames(row: Element): string[] {
 /**
  * The author of a row, as shown: the run ending in a colon just before the message body, colon
  * taken off. Climbs from the first body part, because a message that names a viewer nests its body
- * one level deeper with the `@name` first. Douyin masks names for anonymous viewers
- * (`Y*****`); a masked name is no name, so it reads as ''.
+ * one level deeper with the `@name` first.
  */
-export function extractDisplayName(row: Element): string | undefined {
+function readName(row: Element): string | undefined {
   for (let el = row.querySelector(BODY_PART_SELECTOR); el && el !== row; el = el.parentElement) {
     const raw = el.previousElementSibling?.textContent?.trim();
     if (!raw || !/[：:]$/.test(raw)) continue;
     const name = raw.replace(/[：:]$/, '').trim();
-    if (!name) return undefined;
-    return name.includes('*') ? '' : name;
+    return name || undefined;
   }
   return undefined;
+}
+
+/** The author as shown. Douyin masks names for anonymous viewers (`Y*****`); a masked name is no name, so it reads as ''. */
+export function extractDisplayName(row: Element): string | undefined {
+  const name = readName(row);
+  return name?.includes('*') ? '' : name;
+}
+
+/**
+ * The author written on a line kept after its deletion, mask included, or the line would read as
+ * the words of the viewer above. Its "-" is carried as in `comparable`: the filters read this name too.
+ */
+export function shownUsername(row: Element): string {
+  return withHyphen(readName(row) ?? '');
+}
+
+/** Whom the message answers, `@name` as the page draws it: apart from the words, so extractMessageText leaves it out. */
+export function extractMention(row: Element): string {
+  return Array.from(row.querySelectorAll(MENTION_SELECTOR), (el) => el.textContent?.trim() ?? '').filter(Boolean).join(' ');
 }
 
 /**
@@ -173,8 +191,10 @@ export function extractDisplayName(row: Element): string | undefined {
  * sites where no name holds a "-", reads that sign as "_"; Douyin's names are free text and hold both.
  */
 export function comparable(name: string): string {
-  return name.toLowerCase().replaceAll('-', '\u2010');
+  return withHyphen(name.toLowerCase());
 }
+
+const withHyphen = (name: string): string => name.replaceAll('-', '\u2010');
 
 /** The author, as names are compared. */
 export function extractUsername(row: Element): string | undefined {

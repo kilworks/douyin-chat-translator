@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Options, Display: "Keep messages deleted by a moderator", off by default. On, a message a moderator deletes stays readable under the line before, marked "Deleted", with its author, whom it answers, its words and its translation. The oldest lines Douyin trims and a cleared chat keep nothing, and going to another room empties them all. Turning the option or the translation off removes every kept line.
 - Options, Filters: "Languages I already read". Messages in the languages you tick stay as they are, everything else is translated.
 - Options, Filters: "Hide messages from blocked users", off by default. On, their messages leave the chat, those already on screen included. Turning it off brings them back. Signed out, Douyin masks most names, so this only works on the names you can see.
 

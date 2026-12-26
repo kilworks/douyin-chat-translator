@@ -312,4 +312,5 @@ export const cs: Record<string, string> = {
   "Start": "Spustit",
   "When off, lines clearly in your language are still skipped. Only the doubtful ones may be translated.": "Když je vypnuto, řádky zjevně ve tvém jazyce se přeskakují dál. Přeložit se mohou jen ty nejisté.",
   "This browser cannot translate on your computer: with this strategy, incoming chat is not translated.": "Tento prohlížeč neumí překládat v počítači: s touto strategií se příchozí chat nepřekládá.",
+  "Keep messages deleted by a moderator": "Ponechat zprávy smazané moderátorem",
 };

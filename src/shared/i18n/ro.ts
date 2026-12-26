@@ -277,4 +277,5 @@ export const ro: Record<string, string> = {
   "Start": "Pornește",
   "When off, lines clearly in your language are still skipped. Only the doubtful ones may be translated.": "Când e dezactivat, rândurile care sunt clar în limba ta sunt ignorate în continuare. Doar cele îndoielnice pot fi traduse.",
   "This browser cannot translate on your computer: with this strategy, incoming chat is not translated.": "Acest browser nu poate traduce pe computerul tău: cu această strategie, chatul primit nu este tradus.",
+  "Keep messages deleted by a moderator": "Păstrează mesajele șterse de un moderator",
 };

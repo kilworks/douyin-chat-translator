@@ -51,6 +51,8 @@ yet. If the box refuses the translation, it is copied instead, ready for Ctrl+V.
   tabs translating, no reload
 - **Start on demand**: an option leaves every new room untranslated until you switch it on from the chat bar or the
   toolbar popup
+- **Keep messages deleted by a moderator** (off by default, in Display): the line stays readable, marked "Deleted", with
+  its words and their translation
 - **Chrome, Brave, Edge and Firefox**
 
 | Chat, translated as it scrolls | The toolbar popup |
@@ -100,7 +102,7 @@ reads the stable `webcast-chatroom*` classes and the structure.
 | What | How it is found |
 |---|---|
 | The list | `.webcast-chatroom___list`, a virtual list that keeps about twenty rows, each placed under a `[data-index]` |
-| A message | `.webcast-chatroom___item`, except the like and arrival strip, which carries `___bottom_message` |
+| A message | the `[data-index]` block that holds a `.webcast-chatroom___item`. The like and arrival strip carries `___bottom_message` and has no `[data-index]` |
 | Its text | the `___content-with-emoji-text` runs; emoji are images beside them and stay out |
 | Its author | the run ending in a full-width colon just before the body. Signed out, Douyin masks names (`Y*****`): a masked name is read as no name |
 | Notices drawn as messages | the whole text: `关注了`, `为主播点赞了`, or a gift with its count (`送出了 1 个…`, `送出… x10`) |
@@ -154,8 +156,9 @@ Click the gear on the chat bar, or right-click the extension icon and choose Opt
 
 - **Providers**: engine order, your DeepL key, the MyMemory contact email, a Lingva server, and the mode: cloud first (the
   default), on-device first, or on-device only (the compose preview is then off, it only knows the cloud engines)
-- **Display**: target language, display style, original text and language badge, text size, line spacing, typeface, accent
-  colour, chat theme, the compose preview (with its "not tested" note), and whether rooms start on their own or on demand
+- **Display**: target language, display style, original text and language badge, keeping messages deleted by a
+  moderator (off by default), text size, line spacing, typeface, accent colour, chat theme, the compose preview (with
+  its "not tested" note), and whether rooms start on their own or on demand
 - **Filters**: bots, the languages you already read, muted users and a switch to hide their messages, rooms, blocked words,
   source languages, and a glossary of replacements
 - **Advanced**: cache size and lifetime, concurrent requests, a per-room rate limit, backup and restore (the file never
@@ -188,8 +191,17 @@ English · French · Spanish · Portuguese · Portuguese (Brazil) · German · I
   are the same in both is asked again after a reload or in another tab, instead of taken from the saved translations.
 - The notices Douyin draws exactly like a message are recognised by their text. A new wording would be translated until
   it is added to `NOTICE_TEXT`.
-- No deletion mark was seen on Douyin: if a message is removed from the list, its translation goes with the row, but a
-  message only marked as deleted would keep it.
+- No deletion mark was seen on Douyin: if a message is removed from the list, its translation goes with the row, unless
+  "Keep messages deleted by a moderator" is on. A message only marked as deleted would keep its translation.
+- "Keep messages deleted by a moderator" keeps only lines read while the option was on, or on screen when it was
+  turned on. A line Douyin takes off the page is kept under the line before, a notice of the room included, with its
+  author's name as the page shows it (masked when you are signed out) and the `@name` it answers. Nothing is kept for
+  the oldest lines trimmed from the top, for a cleared chat, or for a line right after a gift, if Douyin draws gifts
+  otherwise than as a message (none was seen). A kept line goes when the line it hangs under leaves the page, and all of
+  them when you go to another room. Douyin keeps about twenty lines on the page and draws a line again when you scroll,
+  so the last line of the list is not kept either: its removal looks the same as a scroll. Turning the option or the
+  translation off removes every kept line. No real deletion was seen on Douyin yet: this is checked on copies of its
+  page only.
 
 ## FAQ
 

@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ChatObserver } from './observer';
-import { douyinChat, emoji, messageRow } from './douyinFixtures';
+import { KeptLines, translateKept } from './kept';
+import { mentionRow, douyinChat, emoji, messageRow } from './douyinFixtures';
 import { findAllRows } from './selectors';
 
 /** The list holding rows: the one the observer binds. */
@@ -251,7 +252,7 @@ describe('class changes', () => {
     const liste = boundList();
     const rec = created.find((r) => r.target === liste)!;
     expect(rec.options[0]).toEqual({ childList: true, characterData: true, subtree: true });
-    const row = liste.querySelector('.webcast-chatroom___item')!;
+    const row = liste.querySelector('[data-index]')!;
     expect(rec.targets).toEqual([liste, row]);
     expect(rec.options.slice(1).every((o) => (o as { subtree?: boolean }).subtree !== true)).toBe(true);
     obs.stop();
@@ -337,9 +338,151 @@ describe('a row with nothing to translate', () => {
     const lone = findAllRows(holder)[0]!;
     list.append(holder.firstElementChild!);
     const told: [Element, boolean][] = [];
-    const obs = new ChatObserver(() => {}, () => false, (row, deleted) => void told.push([row, deleted]));
+    const obs = new ChatObserver(() => {}, () => false, undefined, (row, deleted) => void told.push([row, deleted]));
     obs.start();
     expect(told).toEqual([[lone, false]]);
     obs.stop();
+  });
+});
+
+// Off by default. On, a line the site takes off the page from between two others keeps its words, its
+// author and its translation, under the line before it.
+describe('keeping a deleted message', () => {
+  let list: Element;
+  const fire = (recs: Partial<MutationRecord>[]) =>
+    created.filter((r) => r.target === list).at(-1)!.cb!(
+      recs.map((rec) => ({ type: 'childList', addedNodes: [], removedNodes: [], ...rec })) as unknown as MutationRecord[],
+      {} as MutationObserver,
+    );
+  const translate = (m: { injectionTarget: Element; text: string }) => {
+    const tr = document.createElement('div');
+    tr.className = 'kt-translation';
+    const words = tr.appendChild(document.createElement('span'));
+    words.dir = 'auto';
+    words.textContent = `EN ${m.text}`;
+    m.injectionTarget.appendChild(tr);
+  };
+  const rowsNow = () => [...document.querySelectorAll<HTMLElement>('[data-index]')];
+  const start = (on: boolean) => {
+    document.body.innerHTML = douyinChat(['uno', 'hola amigos', 'tres', 'cuatro'].map((t, i) => messageRow(t, `user${i}`)).join(''));
+    list = boundList();
+    const kept = new KeptLines();
+    kept.setEnabled(on);
+    const obs = new ChatObserver(translate, () => false, kept);
+    obs.start();
+    return { obs, kept, rows: rowsNow() };
+  };
+  const takeOff = (...rows: Element[]) => {
+    const recs = rows.map((row) => {
+      const rec = { target: row.parentElement!, removedNodes: [row] as unknown as NodeList, previousSibling: row.previousSibling, nextSibling: row.nextSibling };
+      row.remove();
+      return rec;
+    });
+    fire(recs);
+  };
+  const blocks = () => [...document.querySelectorAll<HTMLElement>('.kt-kept')];
+
+  it('keeps a line taken off the page under the one before, with its author and its translation', () => {
+    const { obs, rows } = start(true);
+    takeOff(rows[1]!);
+    obs.stop();
+    expect(blocks()).toHaveLength(1);
+    const [b] = blocks();
+    expect(b?.closest('[data-index]')).toBe(rows[0]);
+    expect(b?.querySelector('.kt-kept-mark')?.textContent).toBe('Deleted');
+    expect(b?.querySelector('.kt-kept-user')?.textContent).toBe('user1');
+    expect(b?.querySelector('.kt-kept-text')?.textContent).toBe('hola amigos');
+    expect(b?.querySelector('.kt-kept-tr')?.textContent).toBe('EN hola amigos');
+  });
+
+  it('names the author as the page shows it, masked too, so the line does not read as the words of the one above', () => {
+    const { obs } = start(true);
+    obs.stop();
+    document.body.innerHTML = douyinChat(['A*****', 'B*****', 'C*****'].map((u, i) => messageRow(`linea ${i}`, u)).join(''));
+    list = boundList();
+    obs.start();
+    takeOff(rowsNow()[1]!);
+    obs.stop();
+    expect(blocks().map((b) => b.querySelector('.kt-kept-user')?.textContent)).toEqual(['B*****']);
+  });
+
+  it('keeps every line taken off in one go, in the order they were said', () => {
+    const { obs, rows } = start(true);
+    takeOff(rows[2]!, rows[1]!);
+    obs.stop();
+    expect(blocks().map((b) => b.querySelector('.kt-kept-text')?.textContent)).toEqual(['hola amigos', 'tres']);
+  });
+
+  it('keeps nothing when the oldest lines leave the top, or the chat is cleared', () => {
+    const { obs, rows } = start(true);
+    takeOff(rows[0]!, rows[1]!);
+    expect(blocks()).toHaveLength(0);
+    takeOff(rows[2]!, rows[3]!);
+    obs.stop();
+    expect(blocks()).toHaveLength(0);
+  });
+
+  it('still keeps the lines on screen after translation was paused and resumed', () => {
+    const { obs, kept, rows } = start(true);
+    // What a pause does: the reader's choice off, nothing watched, everything forgotten.
+    obs.stop();
+    kept.setEnabled(false);
+    kept.setEnabled(true);
+    obs.start();
+    takeOff(rows[1]!);
+    obs.stop();
+    expect(blocks().map((b) => b.querySelector('.kt-kept-text')?.textContent)).toEqual(['hola amigos']);
+  });
+
+  /** `rows` on screen, read with the option on. */
+  const read = (rows: string, handle: typeof translate = translate) => {
+    document.body.innerHTML = douyinChat(rows);
+    list = boundList();
+    const kept = new KeptLines();
+    kept.setEnabled(true);
+    const obs = new ChatObserver(handle, () => false, kept);
+    obs.start();
+    return obs;
+  };
+  const line = (b: Element | undefined, part: string) => b?.querySelector(`.kt-kept-${part}`)?.textContent;
+
+  it('keeps whom a reply answers, before its words and before their translation', () => {
+    const obs = read(messageRow('uno', 'aaa') + mentionRow('你说得对', 'bbb', 'ccc') + messageRow('tres', 'ddd'));
+    takeOff(rowsNow()[1]!);
+    obs.stop();
+    expect(blocks().map((b) => b.textContent)).toEqual(['Deletedccc@bbb 你说得对@bbb EN 你说得对']);
+    // The words alone, for the filters and a late translation.
+    expect(line(blocks()[0], 'text')).toBe('你说得对');
+  });
+
+  it('names them too on a translation that comes back after the deletion', () => {
+    const obs = read(messageRow('uno', 'aaa') + mentionRow('你说得对', 'bbb', 'ccc') + messageRow('tres', 'ddd'), () => undefined);
+    const row = rowsNow()[1]!;
+    takeOff(row);
+    expect(line(blocks()[0], 'tr')).toBeUndefined();
+    translateKept(row, '你说得对', 'you are right');
+    const tr = blocks()[0]!.querySelector('.kt-kept-tr')!;
+    const late = { target: blocks()[0]!, addedNodes: [tr] as unknown as NodeList };
+    fire([late]);
+    fire([late]);
+    obs.stop();
+    expect(tr.textContent).toBe('@bbb you are right');
+  });
+
+  it('gives each of two equal replies its own name, and none to a line that had none', () => {
+    const obs = read(
+      messageRow('uno', 'aaa') + mentionRow('对', 'bbb', 'ccc') + messageRow('对', 'ccc') + mentionRow('对', 'eee', 'ccc') + messageRow('fin', 'ddd'),
+    );
+    const rows = rowsNow();
+    takeOff(rows[3]!, rows[1]!, rows[2]!);
+    obs.stop();
+    expect(blocks().map((b) => b.textContent)).toEqual(['Deletedccc@bbb 对@bbb EN 对', 'Deletedccc对EN 对', 'Deletedccc@eee 对@eee EN 对']);
+  });
+
+  it('off, keeps nothing', () => {
+    const { obs, rows } = start(false);
+    takeOff(rows[1]!);
+    obs.stop();
+    expect(blocks()).toHaveLength(0);
   });
 });

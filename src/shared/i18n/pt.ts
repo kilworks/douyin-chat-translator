@@ -277,4 +277,5 @@ export const pt: Record<string, string> = {
   "Start": "Iniciar",
   "When off, lines clearly in your language are still skipped. Only the doubtful ones may be translated.": "Desativado, as linhas claramente no seu idioma continuam sendo ignoradas. Só as duvidosas podem ser traduzidas.",
   "This browser cannot translate on your computer: with this strategy, incoming chat is not translated.": "Este navegador não consegue traduzir no seu computador: com esta estratégia, o chat recebido não é traduzido.",
+  "Keep messages deleted by a moderator": "Manter as mensagens excluídas por um moderador",
 };

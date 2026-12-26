@@ -277,4 +277,5 @@ export const el: Record<string, string> = {
   "Start": "Έναρξη",
   "When off, lines clearly in your language are still skipped. Only the doubtful ones may be translated.": "Όταν είναι ανενεργό, οι γραμμές που είναι σαφώς στη γλώσσα σου παραλείπονται και πάλι. Μόνο οι αμφίβολες μπορεί να μεταφραστούν.",
   "This browser cannot translate on your computer: with this strategy, incoming chat is not translated.": "Αυτό το πρόγραμμα περιήγησης δεν μπορεί να μεταφράσει στον υπολογιστή σου: με αυτή τη στρατηγική η εισερχόμενη συνομιλία δεν μεταφράζεται.",
+  "Keep messages deleted by a moderator": "Διατήρηση μηνυμάτων που διέγραψε συντονιστής",
 };

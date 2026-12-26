@@ -277,4 +277,5 @@ export const lt: Record<string, string> = {
   "Start": "Paleisti",
   "When off, lines clearly in your language are still skipped. Only the doubtful ones may be translated.": "Išjungus, eilutės, kurios aiškiai yra tavo kalba, vis tiek praleidžiamos. Verčiamos gali būti tik abejotinos.",
   "This browser cannot translate on your computer: with this strategy, incoming chat is not translated.": "Ši naršyklė negali versti tavo kompiuteryje: su šia strategija gaunamas pokalbis neverčiamas.",
+  "Keep messages deleted by a moderator": "Išsaugoti moderatoriaus ištrintus pranešimus",
 };
