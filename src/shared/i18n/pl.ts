@@ -56,8 +56,7 @@ export const pl: Record<string, string> = {
   'Show source language badge': 'Pokazuj plakietkę języka źródłowego',
   'Show which provider was used': 'Pokazuj, którego dostawcy użyto',
   'Enable compose preview': 'Włącz podgląd pisanej wiadomości',
-  'Translate what you type before sending. A live preview appears above the chat box; click it to drop the translation in. Uses the same engine and providers as incoming chat.':
-    'Tłumacz to, co piszesz, przed wysłaniem. Nad polem czatu pojawia się podgląd na żywo; kliknij go, by wstawić tłumaczenie. Używa tego samego silnika i dostawców co przychodzący czat.',
+  "Translate what you type before sending. A live preview appears above the chat box; click it to drop the translation in.": 'Tłumacz to, co piszesz, przed wysłaniem. Nad polem czatu pojawia się podgląd na żywo; kliknij go, by wstawić tłumaczenie.',
   'Engine': 'Silnik',
   'Strategy': 'Strategia',
   'Enable on-device translation': 'Włącz tłumaczenie na urządzeniu',
@@ -267,7 +266,7 @@ export const pl: Record<string, string> = {
   'Paused': 'Wstrzymano',
   'Show key': 'Pokaż klucz',
   'Save DeepL for European languages': 'Oszczędzaj DeepL na języki europejskie',
-  'DeepL is used only for European languages, where it is best. Other languages (Japanese, Arabic, Hindi...) use the free engines first, so your DeepL allowance lasts longer.': 'DeepL jest używany tylko dla języków europejskich, w których jest najlepszy. Pozostałe (japoński, arabski, hindi...) najpierw używają darmowych silników, więc limit DeepL starcza na dłużej.',
+  "What counts is the language you translate into. Into most European languages, DeepL keeps its place in the order above. Into any other (Japanese, Arabic, Hindi...), the free engines go first, so your DeepL allowance lasts longer.": "Liczy się język, na który tłumaczysz. Na większość języków europejskich DeepL zachowuje swoje miejsce w kolejności powyżej. Na każdy inny (japoński, arabski, hindi...) najpierw idą darmowe silniki, więc limit DeepL starcza na dłużej.",
   'Show the floating bar at the top of chat': 'Pokaż pływający pasek u góry czatu',
   'Clicking the preview': 'Kliknięcie podglądu',
   'Puts it in the chat box': 'Wstawia go do pola czatu',
@@ -311,4 +310,6 @@ export const pl: Record<string, string> = {
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Wykrywa też f1sh i fiiish. Gwiazdka na końcu wykrywa każde słowo o takim samym początku: viewbot*",
   "Not started on this channel": "Jeszcze nie uruchomiono na tym kanale",
   "Start": "Uruchom",
+  "When off, lines clearly in your language are still skipped. Only the doubtful ones may be translated.": "Gdy to wyłączysz, linie wyraźnie w twoim języku nadal są pomijane. Przetłumaczone mogą zostać tylko te niepewne.",
+  "This browser cannot translate on your computer: with this strategy, incoming chat is not translated.": "Ta przeglądarka nie potrafi tłumaczyć na komputerze: przy tej strategii przychodzący czat nie jest tłumaczony.",
 };

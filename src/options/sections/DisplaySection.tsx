@@ -240,7 +240,7 @@ export function DisplaySection({ settings, onPatch }: Props) {
         <h2 class="kt-section">{t('Compose preview')}</h2>
         <p class="text-[12px] text-kick-muted">
           {t(
-            'Translate what you type before sending. A live preview appears above the chat box; click it to drop the translation in. Uses the same engine and providers as incoming chat.',
+            'Translate what you type before sending. A live preview appears above the chat box; click it to drop the translation in.',
           )}
         </p>
         <p id="compose-untested" class="text-[12px] text-kick-muted">

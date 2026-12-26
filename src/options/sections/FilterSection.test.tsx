@@ -286,3 +286,9 @@ describe('a pasted address', () => {
     }
   });
 });
+
+describe('skipping my own language', () => {
+  it('says what turning it off does not change', () => {
+    expect(mount().textContent).toContain('When off, lines clearly in your language are still skipped.');
+  });
+});

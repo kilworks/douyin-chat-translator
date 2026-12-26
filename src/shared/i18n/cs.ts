@@ -56,8 +56,7 @@ export const cs: Record<string, string> = {
   'Show source language badge': 'Zobrazit odznak zdrojového jazyka',
   'Show which provider was used': 'Zobrazit, který poskytovatel byl použit',
   'Enable compose preview': 'Zapnout náhled psané zprávy',
-  'Translate what you type before sending. A live preview appears above the chat box; click it to drop the translation in. Uses the same engine and providers as incoming chat.':
-    'Překládej, co píšeš, ještě před odesláním. Nad polem chatu se zobrazí živý náhled; kliknutím do něj vložíš překlad. Používá stejný překladač a poskytovatele jako příchozí chat.',
+  "Translate what you type before sending. A live preview appears above the chat box; click it to drop the translation in.": 'Překládej, co píšeš, ještě před odesláním. Nad polem chatu se zobrazí živý náhled; kliknutím do něj vložíš překlad.',
   'Engine': 'Překladač',
   'Strategy': 'Strategie',
   'Enable on-device translation': 'Zapnout překlad v zařízení',
@@ -267,7 +266,7 @@ export const cs: Record<string, string> = {
   'Paused': 'Pozastaveno',
   'Show key': 'Zobrazit klíč',
   'Save DeepL for European languages': 'Šetřit DeepL pro evropské jazyky',
-  'DeepL is used only for European languages, where it is best. Other languages (Japanese, Arabic, Hindi...) use the free engines first, so your DeepL allowance lasts longer.': 'DeepL se používá jen pro evropské jazyky, ve kterých je nejlepší. U ostatních (japonština, arabština, hindština...) jdou první bezplatné překladače, takže ti kvóta DeepL vydrží déle.',
+  "What counts is the language you translate into. Into most European languages, DeepL keeps its place in the order above. Into any other (Japanese, Arabic, Hindi...), the free engines go first, so your DeepL allowance lasts longer.": "Rozhoduje jazyk, do kterého překládáš. Do většiny evropských jazyků si DeepL drží své místo v pořadí výše. Do ostatních (japonština, arabština, hindština...) jdou první bezplatné překladače, takže ti kvóta DeepL vydrží déle.",
   'Show the floating bar at the top of chat': 'Zobrazit plovoucí lištu nahoře v chatu',
   'Clicking the preview': 'Kliknutí na náhled',
   'Puts it in the chat box': 'Vloží ho do pole chatu',
@@ -311,4 +310,6 @@ export const cs: Record<string, string> = {
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Zachytí i f1sh a fiiish. Hvězdička na konci zachytí každé slovo se stejným začátkem: viewbot*",
   "Not started on this channel": "Na tomto kanálu zatím nespuštěno",
   "Start": "Spustit",
+  "When off, lines clearly in your language are still skipped. Only the doubtful ones may be translated.": "Když je vypnuto, řádky zjevně ve tvém jazyce se přeskakují dál. Přeložit se mohou jen ty nejisté.",
+  "This browser cannot translate on your computer: with this strategy, incoming chat is not translated.": "Tento prohlížeč neumí překládat v počítači: s touto strategií se příchozí chat nepřekládá.",
 };

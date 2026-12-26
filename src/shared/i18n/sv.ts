@@ -96,8 +96,7 @@ export const sv: Record<string, string> = {
     'Visa vilken tjänst som användes',
   'Enable compose preview':
     'Aktivera förhandsvisning',
-  'Translate what you type before sending. A live preview appears above the chat box; click it to drop the translation in. Uses the same engine and providers as incoming chat.':
-    'Översätt det du skriver innan du skickar. En förhandsvisning uppdateras ovanför chattfältet medan du skriver, och med ett klick lägger du in översättningen. Använder samma motor och tjänster som inkommande chatt.',
+  "Translate what you type before sending. A live preview appears above the chat box; click it to drop the translation in.": 'Översätt det du skriver innan du skickar. En förhandsvisning uppdateras ovanför chattfältet medan du skriver, och med ett klick lägger du in översättningen.',
   'Engine':
     'Motor',
   'Strategy':
@@ -418,7 +417,7 @@ export const sv: Record<string, string> = {
   'Paused': 'Pausad',
   'Show key': 'Visa nyckel',
   'Save DeepL for European languages': 'Spara DeepL till europeiska språk',
-  'DeepL is used only for European languages, where it is best. Other languages (Japanese, Arabic, Hindi...) use the free engines first, so your DeepL allowance lasts longer.': 'DeepL används bara för europeiska språk, där det är bäst. Andra språk (japanska, arabiska, hindi...) går först till de gratis motorerna, så din DeepL-kvot räcker längre.',
+  "What counts is the language you translate into. Into most European languages, DeepL keeps its place in the order above. Into any other (Japanese, Arabic, Hindi...), the free engines go first, so your DeepL allowance lasts longer.": "Det som räknas är språket du översätter till. Till de flesta europeiska språk behåller DeepL sin plats i ordningen ovan. Till alla andra (japanska, arabiska, hindi...) går de gratis motorerna först, så din DeepL-kvot räcker längre.",
   'Show the floating bar at the top of chat': 'Visa den flytande listen överst i chatten',
   'Clicking the preview': 'Klick på förhandsvisningen',
   'Puts it in the chat box': 'Lägger in den i chattfältet',
@@ -462,4 +461,6 @@ export const sv: Record<string, string> = {
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Hittar även f1sh och fiiish. En stjärna i slutet hittar alla ord som börjar likadant: viewbot*",
   "Not started on this channel": "Inte startad på den här kanalen",
   "Start": "Starta",
+  "When off, lines clearly in your language are still skipped. Only the doubtful ones may be translated.": "När detta är av hoppas rader som tydligt är på ditt språk fortfarande över. Bara de osäkra kan översättas.",
+  "This browser cannot translate on your computer: with this strategy, incoming chat is not translated.": "Den här webbläsaren kan inte översätta på din dator: med den här strategin översätts inte inkommande chatt.",
 };

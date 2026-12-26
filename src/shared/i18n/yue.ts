@@ -56,8 +56,7 @@ export const yue: Record<string, string> = {
   'Show source language badge': '顯示來源語言標籤',
   'Show which provider was used': '顯示用咗邊個翻譯服務',
   'Enable compose preview': '啟用輸入預覽',
-  'Translate what you type before sending. A live preview appears above the chat box; click it to drop the translation in. Uses the same engine and providers as incoming chat.':
-    '發送前先翻譯你打嘅內容。聊天輸入框上面會即時顯示預覽，㩒一下就可以填入譯文。用嘅引擎同翻譯服務同收到嘅聊天一樣。',
+  "Translate what you type before sending. A live preview appears above the chat box; click it to drop the translation in.": '發送前先翻譯你打嘅內容。聊天輸入框上面會即時顯示預覽，㩒一下就可以填入譯文。',
   'Engine': '引擎',
   'Strategy': '策略',
   'Enable on-device translation': '啟用裝置端翻譯',
@@ -261,7 +260,7 @@ export const yue: Record<string, string> = {
   'Paused': '已暫停',
   'Show key': '顯示金鑰',
   'Save DeepL for European languages': '淨係歐洲語言先用 DeepL',
-  'DeepL is used only for European languages, where it is best. Other languages (Japanese, Arabic, Hindi...) use the free engines first, so your DeepL allowance lasts longer.': 'DeepL 只會用喺佢最叻嘅歐洲語言。其他語言（日文、阿拉伯文、印地文等）會先用免費引擎，咁你嘅 DeepL 額度就可以用得耐啲。',
+  "What counts is the language you translate into. Into most European languages, DeepL keeps its place in the order above. Into any other (Japanese, Arabic, Hindi...), the free engines go first, so your DeepL allowance lasts longer.": "睇嘅係你要翻譯成咩語言。翻譯成大部分歐洲語言嘅時候，DeepL 會留喺上面次序入面嘅位置。翻譯成其他語言（日文、阿拉伯文、印地文等）嘅時候，會先用免費引擎，咁你嘅 DeepL 額度就可以用得耐啲。",
   'Show the floating bar at the top of chat': '喺聊天室頂部顯示浮動列',
   'Clicking the preview': '㩒預覽時',
   'Puts it in the chat box': '填入聊天輸入框',
@@ -305,4 +304,6 @@ export const yue: Record<string, string> = {
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "f1sh 同 fiiish 都會計埋。喺尾加星號，開頭一樣嘅字全部都計：viewbot*",
   "Not started on this channel": "呢個頻道仲未開始",
   "Start": "開始",
+  "When off, lines clearly in your language are still skipped. Only the doubtful ones may be translated.": "熄咗之後，明顯係你語言嘅訊息仍然會略過。只有唔肯定嘅先有可能翻譯。",
+  "This browser cannot translate on your computer: with this strategy, incoming chat is not translated.": "呢個瀏覽器冇辦法喺你部電腦上翻譯：用呢個策略，收到嘅聊天唔會翻譯。",
 };

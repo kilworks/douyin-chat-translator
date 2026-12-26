@@ -398,3 +398,11 @@ describe('dragging a slider', () => {
     expect(slider.value).toBe('1');
   });
 });
+
+describe('what the writing preview uses', () => {
+  // It asks the cloud engines whatever the strategy, and is off under on-device only.
+  it('claims no shared engine', () => {
+    expect(mount({}).textContent).toContain('click it to drop the translation in.');
+    expect(mount({}).textContent).not.toMatch(/same engine/i);
+  });
+});

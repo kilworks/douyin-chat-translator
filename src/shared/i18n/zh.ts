@@ -56,8 +56,7 @@ export const zh: Record<string, string> = {
   'Show source language badge': '显示源语言标记',
   'Show which provider was used': '显示所用的翻译服务',
   'Enable compose preview': '启用输入预览',
-  'Translate what you type before sending. A live preview appears above the chat box; click it to drop the translation in. Uses the same engine and providers as incoming chat.':
-    '发送前先翻译你输入的内容。聊天输入框上方会实时显示预览，点击即可把译文填入。使用的引擎和翻译服务与收到的聊天相同。',
+  "Translate what you type before sending. A live preview appears above the chat box; click it to drop the translation in.": '发送前先翻译你输入的内容。聊天输入框上方会实时显示预览，点击即可把译文填入。',
   'Engine': '引擎',
   'Strategy': '策略',
   'Enable on-device translation': '启用本地翻译',
@@ -261,7 +260,7 @@ export const zh: Record<string, string> = {
   'Paused': '已暂停',
   'Show key': '显示密钥',
   'Save DeepL for European languages': '只对欧洲语言使用 DeepL',
-  'DeepL is used only for European languages, where it is best. Other languages (Japanese, Arabic, Hindi...) use the free engines first, so your DeepL allowance lasts longer.': 'DeepL 只用于它最擅长的欧洲语言。其他语言（日语、阿拉伯语、印地语等）优先使用免费引擎，这样你的 DeepL 配额能用得更久。',
+  "What counts is the language you translate into. Into most European languages, DeepL keeps its place in the order above. Into any other (Japanese, Arabic, Hindi...), the free engines go first, so your DeepL allowance lasts longer.": "关键在于你要翻译成哪种语言。翻译成大多数欧洲语言时，DeepL 保持在上方顺序中的位置。翻译成其他语言（日语、阿拉伯语、印地语等）时，优先使用免费引擎，这样你的 DeepL 配额能用得更久。",
   'Show the floating bar at the top of chat': '在聊天顶部显示浮动栏',
   'Clicking the preview': '点击预览时',
   'Puts it in the chat box': '填入聊天输入框',
@@ -305,4 +304,6 @@ export const zh: Record<string, string> = {
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "f1sh 和 fiiish 也算在内。在末尾加上星号，开头相同的词全部算在内：viewbot*",
   "Not started on this channel": "此频道尚未开始",
   "Start": "开始",
+  "When off, lines clearly in your language are still skipped. Only the doubtful ones may be translated.": "关闭后，明显是你的语言的消息仍会跳过。只有不确定的消息才可能被翻译。",
+  "This browser cannot translate on your computer: with this strategy, incoming chat is not translated.": "此浏览器无法在你的电脑上翻译：使用此策略时，收到的聊天不会被翻译。",
 };

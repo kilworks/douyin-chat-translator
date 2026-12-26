@@ -56,8 +56,7 @@ export const zh_tw: Record<string, string> = {
   'Show source language badge': '顯示來源語言標籤',
   'Show which provider was used': '顯示使用的翻譯服務',
   'Enable compose preview': '啟用輸入預覽',
-  'Translate what you type before sending. A live preview appears above the chat box; click it to drop the translation in. Uses the same engine and providers as incoming chat.':
-    '送出前先翻譯你輸入的內容。聊天輸入框上方會即時顯示預覽，點一下就能把譯文填入。使用的引擎和翻譯服務與收到的聊天內容相同。',
+  "Translate what you type before sending. A live preview appears above the chat box; click it to drop the translation in.": '送出前先翻譯你輸入的內容。聊天輸入框上方會即時顯示預覽，點一下就能把譯文填入。',
   'Engine': '引擎',
   'Strategy': '策略',
   'Enable on-device translation': '啟用裝置端翻譯',
@@ -261,7 +260,7 @@ export const zh_tw: Record<string, string> = {
   'Paused': '已暫停',
   'Show key': '顯示金鑰',
   'Save DeepL for European languages': '只對歐洲語言使用 DeepL',
-  'DeepL is used only for European languages, where it is best. Other languages (Japanese, Arabic, Hindi...) use the free engines first, so your DeepL allowance lasts longer.': 'DeepL 只用在它最擅長的歐洲語言。其他語言（日文、阿拉伯文、印地文等）優先使用免費引擎，你的 DeepL 額度就能用得更久。',
+  "What counts is the language you translate into. Into most European languages, DeepL keeps its place in the order above. Into any other (Japanese, Arabic, Hindi...), the free engines go first, so your DeepL allowance lasts longer.": "關鍵是你要翻譯成哪種語言。翻譯成大多數歐洲語言時，DeepL 會保持在上方順序中的位置。翻譯成其他語言（日文、阿拉伯文、印地文等）時，優先使用免費引擎，你的 DeepL 額度就能用得更久。",
   'Show the floating bar at the top of chat': '在聊天室頂端顯示浮動列',
   'Clicking the preview': '點一下預覽時',
   'Puts it in the chat box': '填入聊天輸入框',
@@ -305,4 +304,6 @@ export const zh_tw: Record<string, string> = {
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "f1sh 和 fiiish 也算在內。在結尾加上星號，開頭相同的字詞全部算在內：viewbot*",
   "Not started on this channel": "此頻道尚未開始",
   "Start": "開始",
+  "When off, lines clearly in your language are still skipped. Only the doubtful ones may be translated.": "關閉後，明顯是你的語言的訊息仍會略過。只有不確定的訊息才可能被翻譯。",
+  "This browser cannot translate on your computer: with this strategy, incoming chat is not translated.": "此瀏覽器無法在你的電腦上翻譯：使用這個策略時，收到的聊天內容不會翻譯。",
 };
