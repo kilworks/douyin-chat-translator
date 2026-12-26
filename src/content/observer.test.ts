@@ -474,9 +474,39 @@ describe('keeping a deleted message', () => {
       messageRow('uno', 'aaa') + mentionRow('对', 'bbb', 'ccc') + messageRow('对', 'ccc') + mentionRow('对', 'eee', 'ccc') + messageRow('fin', 'ddd'),
     );
     const rows = rowsNow();
-    takeOff(rows[3]!, rows[1]!, rows[2]!);
+    takeOff(rows[1]!, rows[2]!, rows[3]!);
     obs.stop();
     expect(blocks().map((b) => b.textContent)).toEqual(['Deletedccc@bbb 对@bbb EN 对', 'Deletedccc对EN 对', 'Deletedccc@eee 对@eee EN 对']);
+  });
+
+  it('does not give the name of a line trimmed in the same batch to the one deleted', () => {
+    const obs = read(mentionRow('对', 'bbb', 'ccc') + messageRow('uno', 'aaa') + mentionRow('对', 'eee', 'ccc') + messageRow('fin', 'ddd'));
+    const rows = rowsNow();
+    takeOff(rows[0]!, rows[2]!);
+    obs.stop();
+    expect(blocks().map((b) => b.textContent)).toEqual(['Deletedccc@eee 对@eee EN 对']);
+  });
+
+  it('names whom a reply answers on a translation that came while nothing was observed', () => {
+    const obs = read(messageRow('uno', 'aaa') + mentionRow('对', 'bbb', 'ccc') + messageRow('fin', 'ddd'), () => undefined);
+    const row = rowsNow()[1]!;
+    takeOff(row);
+    obs.stop();
+    translateKept(row, '对', 'right');
+    obs.start();
+    obs.stop();
+    expect(line(blocks()[0], 'tr')).toBe('@bbb right');
+  });
+
+  it('names the author a row shows now, when another masked one says the same words in it', () => {
+    const obs = read(messageRow('uno', 'aaa') + messageRow('666', 'A*****') + messageRow('fin', 'ddd'));
+    const row = rowsNow()[1]!;
+    const name = [...row.querySelectorAll('span')].find((s) => s.textContent === 'A*****：')!;
+    name.textContent = 'B*****：';
+    fire([{ target: name }]);
+    takeOff(row);
+    obs.stop();
+    expect(line(blocks()[0], 'user')).toBe('B*****');
   });
 
   it('off, keeps nothing', () => {
@@ -484,5 +514,23 @@ describe('keeping a deleted message', () => {
     takeOff(rows[1]!);
     obs.stop();
     expect(blocks()).toHaveLength(0);
+  });
+});
+
+describe('a message drawn again inside its block', () => {
+  it('is read again, once: its translation left with the old element', () => {
+    document.body.innerHTML = douyinChat(messageRow('hola', 'ana'));
+    const list = boundList();
+    const read: string[] = [];
+    const obs = new ChatObserver((m) => read.push(m.text), () => false);
+    obs.start();
+    const row = list.querySelector('[data-index]')!;
+    row.replaceChildren(row.firstElementChild!.cloneNode(true));
+    const rec = { type: 'childList', target: row, addedNodes: [row.firstElementChild!], removedNodes: [] };
+    const fire = created.filter((r) => r.target === list).at(-1)!.cb!;
+    fire([rec] as unknown as MutationRecord[], {} as MutationObserver);
+    fire([rec] as unknown as MutationRecord[], {} as MutationObserver);
+    obs.stop();
+    expect(read).toEqual(['hola', 'hola']);
   });
 });

@@ -244,11 +244,28 @@ export class ChatObserver {
     });
     this.containerWatcher.observe(document.body, { childList: true, subtree: true });
 
+    // A translation that came while nothing was observed did not get the name its line answered.
+    if (this.kept?.enabled) container.querySelectorAll('.kt-kept-tr').forEach(nameMention);
+
     // Last: a line can reset this observer from its callback (room change), which must find both observers to drop.
     for (const row of findAllRows(container)) {
       this.process(row);
       if (this.attachment !== mine) return;
     }
+  }
+
+  /** The message drawn in each row when it was read: the block that holds it stays when the site draws it again. */
+  private readonly drawnIn = new WeakMap<Element, Element | null>();
+  /** The author each remembered row showed. */
+  private readonly shownBy = new WeakMap<Element, string>();
+
+  /** What `row` says, for the day it is deleted. `again`: read before, unchanged but maybe for the mask of its author. */
+  private noteLine(kept: KeptLines, row: Element, target: Element, text: string, again: boolean): void {
+    const user = shownUsername(row);
+    // Read before a pause, which forgets every line: known again, or its deletion would keep nothing.
+    if (again && this.shownBy.get(row) === user) kept.rememberAgain(row, text, user);
+    else kept.remember(row, target, text, user);
+    this.shownBy.set(row, user);
   }
 
   private process(row: Element): void {
@@ -290,9 +307,12 @@ export class ChatObserver {
     const mark = `${INSTANCE}:${id}`;
     // No mark is a row drawn in a new node, another mark a row that now holds another message:
     // both are delivered, even with a text seen before.
-    if (prev === mark) {
-      // Read before a pause, which forgets every line: known again, or its deletion would keep nothing.
-      if (this.kept?.enabled) this.kept.rememberAgain(row, text, shownUsername(row));
+    // So is the same message in a new element: its translation left with the old one.
+    const item = row.firstElementChild;
+    const redrawn = this.drawnIn.has(row) && this.drawnIn.get(row) !== item;
+    this.drawnIn.set(row, item);
+    if (prev === mark && !redrawn) {
+      if (this.kept?.enabled) this.noteLine(this.kept, row, pickInjectionTarget(row), text, true);
       // Its emoji are not in the mark: one drawn after the words may be blocked. Hidden for one that
       // is gone, the same words were never translated: they go as a new message.
       if (this.onUntold?.(row, false) === true) {
@@ -303,7 +323,7 @@ export class ChatObserver {
     if (prev !== null) this.clearLine(row);
     row.setAttribute(PROCESSED_MARK, mark);
     const target = pickInjectionTarget(row);
-    if (this.kept?.enabled) this.kept.remember(row, target, text, shownUsername(row));
+    if (this.kept?.enabled) this.noteLine(this.kept, row, target, text, false);
 
     this.cb({
       rowElement: row,

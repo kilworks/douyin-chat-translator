@@ -7,36 +7,39 @@
  * nothing, and written before the words and before their translation. It stays out of the text the
  * filters and a late translation compare.
  */
-import { extractMessageText, extractMention, shownUsername } from './selectors';
-import { KEPT_CLASS, type Gone } from './kept';
+import { extractMessageText, extractMention } from './selectors';
+import { KEPT_CLASS, translateKept, type Gone } from './kept';
 
 const MENTION_CLASS = 'kt-kept-mention';
 const MENTION_ATTR = 'data-kt-kept-mention';
 
-const wordsOf = (block: Element, part: string): string => block.querySelector(`.${part}`)?.textContent ?? '';
-const position = (row: Element): number => Number(row.getAttribute('data-index'));
-
 /** Runs `draw`, which keeps the lines of `gone` under `list`, then names on each block whom its line answered. */
 export function keepMentions(list: Element, gone: Gone, draw: () => void): void {
-  // Read here: `draw` moves what hangs under a row, and the page may fill the row again.
-  const lines = [...gone.keys()].map((row) => ({ row, mention: extractMention(row) }));
-  if (!lines.some((l) => l.mention)) return draw();
-  // What already hung under a row on its way out moves with this too, and is not new.
-  const before = new Set([list, ...gone.keys()].flatMap((el) => [...el.querySelectorAll(`.${KEPT_CLASS}`)]));
   draw();
-  const drawn = [...list.querySelectorAll(`.${KEPT_CLASS}`)].filter((b) => !before.has(b));
-  // Blocks stand in the order said, so the same words sent twice to two people keep their own name.
-  for (const { row, mention } of lines.sort((a, b) => position(a.row) - position(b.row))) {
-    const text = extractMessageText(row);
-    const user = shownUsername(row);
-    const at = drawn.findIndex((b) => wordsOf(b, 'kt-kept-text') === text && wordsOf(b, 'kt-kept-user') === user);
-    if (at < 0) continue;
-    const [block] = drawn.splice(at, 1);
-    if (!mention) continue;
-    block!.setAttribute(MENTION_ATTR, mention);
-    block!.querySelector('.kt-kept-text')!.before(named(mention), ' ');
-    nameMention(block!.querySelector('.kt-kept-tr'));
+  for (const row of gone.keys()) {
+    const mention = extractMention(row);
+    const block = mention && blockOf(row, list);
+    if (!block || block.hasAttribute(MENTION_ATTR)) continue;
+    block.setAttribute(MENTION_ATTR, mention);
+    block.querySelector('.kt-kept-text')?.before(named(mention), ' ');
+    nameMention(block.querySelector('.kt-kept-tr'));
   }
+}
+
+/**
+ * The block drawn for `row`, if one was. Only kept.ts knows it, and it puts a late translation in that
+ * very block: given one, it shows which. Words and author would not do, two lines can share both.
+ */
+function blockOf(row: Element, list: Element): Element | undefined {
+  const text = extractMessageText(row);
+  const same = [...list.querySelectorAll(`.${KEPT_CLASS}`)].filter((b) => b.querySelector('.kt-kept-text')?.textContent === text);
+  const own = same.map((b) => b.querySelector('.kt-kept-tr'));
+  for (const tr of own) tr?.remove();
+  translateKept(row, text, `${text} `);
+  const block = same.find((b) => b.querySelector('.kt-kept-tr'));
+  block?.querySelector('.kt-kept-tr')?.remove();
+  same.forEach((b, i) => own[i] && b.append(own[i]));
+  return block;
 }
 
 /** The translation of a kept line, there from the start or come later: it names whom the line answered too. */
