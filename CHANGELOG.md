@@ -73,7 +73,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - English chat slang is translated by what it means: "he is cooked", "no cap", "he got clapped" or "this game is mid" came back as cooked food, a bottle cap, applause and a half. Expressions that can also be meant literally are left as they are.
 - Chat slang in French, Spanish, Portuguese, German, Italian, Turkish, Polish, Russian, Indonesian, Japanese, Korean and Arabic is translated by what it means, for about 110 expressions: "oh la vache" came back as "oh the cow", "ないす" as "Noisu". The message on screen does not change.
 - Japanese typed in Latin letters, such as "nani kore yabai", is translated with Google. It came back as it was, or was read as Italian or Slovenian.
-- A word shouted at its end ("letsGOOOO") is translated as the word it is.
+- A word shouted at its end is translated as the word it is, in the chat and in the writing preview. There, "noOOOO way he missed" was sent as "way he missed", and "letsGOOOO" was not translated at all.
 - A laugh no longer decides the language of a line: "abi ne bu kkkkk" was taken for Portuguese and "no puedo mas wkwk" for Indonesian. The words are read without it.
 - "donated 555" keeps its amount in the translation: 555 and 2333 are laughter beside Thai or Chinese only.
 - A "!command" followed by a sentence in Chinese, Japanese or Thai is translated: these languages put no space between words, so the whole sentence counted as one word.

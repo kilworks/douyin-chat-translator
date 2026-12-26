@@ -1,4 +1,5 @@
 import { LINK_RE, linkMark, trimLink } from '~/shared/links';
+import { SHOUTED_END } from '~/shared/normalize';
 import type { TextToken } from '~/shared/types';
 
 // Emoji drawn by Douyin are images and never reach this text (selectors.ts reads text
@@ -10,10 +11,13 @@ const MENTION_RE = /(^|[^\p{Script=Latin}\p{M}\p{N}_+%-])@([a-z0-9_]{2,32})/giu;
 /**
  * An emote name typed as a word (pepeLaugh, catJam, PogChamp): a lowercase
  * stem of two letters or more then a capital, or a PascalCase emote family.
+ * Not a word shouted at its end ("letsGOOOO"), which has the same shape.
  * Read by the composer only, which keeps these out of what the engine reads.
  */
-export const EMOTE_NAME_RE =
-  /\b(?:[a-z]{2,}[A-Z][a-zA-Z0-9]*|(?:Pepe|Peepo|Pepo|Pepega|Pog|Pause|Feels|Weird|Okay|Monka|Widepeepo)[A-Z][a-zA-Z0-9]*|BibleThump|ResidentSleeper|NotLikeThis|WutFace|DansGame|SeemsGood|HeyGuys|KomodoHype|CoolCat|TriHard|BabyRage)\b/g;
+export const EMOTE_NAME_RE = new RegExp(
+  String.raw`\b(?:(?!${SHOUTED_END})[a-z]{2,}[A-Z][a-zA-Z0-9]*|(?:Pepe|Peepo|Pepo|Pepega|Pog|Pause|Feels|Weird|Okay|Monka|Widepeepo)[A-Z][a-zA-Z0-9]*|BibleThump|ResidentSleeper|NotLikeThis|WutFace|DansGame|SeemsGood|HeyGuys|KomodoHype|CoolCat|TriHard|BabyRage)\b`,
+  'g',
+);
 
 export interface ParsedContent {
   /** Readable text with placeholders (`:emote:`, `[link]`, `@user`). */

@@ -14,6 +14,7 @@ import {
   rienAEchanger,
   motsPourMoteur,
   remettreEmotes,
+  sansEmotes,
 } from './composeLogic';
 
 // L'emote du composer ([emote:id:nom]) traversait la traduction sans masque et
@@ -35,6 +36,23 @@ describe('emotes in your own message', () => {
     expect(remettreEmotes('hello everyone', `bonjour tout le monde ${P}`)).toBe(`hello everyone ${P}`);
     expect(remettreEmotes("I'm happy", `${P}${K} je suis content`)).toBe(`${P}${K} I'm happy`);
     expect(remettreEmotes('hello', 'bonjour')).toBe('hello');
+  });
+
+  // "noOOOO way he missed" was sent as "way he missed", and "letsGOOOO" was not translated at all.
+  it('keeps a word shouted at its end, in lower case, outside links and names', () => {
+    expect(motsPourMoteur('letsGOOO on gagne')).toBe('letsgooo on gagne');
+    expect(motsPourMoteur('noOOOO way he missed')).toBe('nooooo way he missed');
+    expect(remettreEmotes("let's go we win", 'letsGOOO on gagne')).toBe("let's go we win");
+    expect(remettreEmotes('the code', 'le code abCCCdE')).toBe('the code abCCCdE');
+    expect(motsPourMoteur('regarde https://x.io/abcGGGG @joeOOOO')).toBe('regarde https://x.io/abcGGGG @joeOOOO');
+    expect(decideComposeAction('letsGOOOO', undefined, undefined, 'zh')).toBe('translate');
+    for (const word of ['nopePPP', 'basedDDD', 'whatTTT', 'vamosSSS']) expect(sansEmotes(`so funny ${word} really`), word).toBe(`so funny ${word} really`);
+  });
+
+  it('still leaves out an emote name or a laugh held at its end', () => {
+    for (const w of ['monkaS', 'monkaSSS', 'catJAM', 'peepoHAPPYYY', 'letsGO', 'kekWWW', 'lulWWW', 'sadgeEEE', 'xdDDDD', 'hahaHAAAA', 'hehEEE', 'hihiHIII', 'rsrsRSSS', 'widePEEPOOOO', 'ratJAMMM', 'abCCCdE', 'kekwWWW', 'copiumMMM', 'sadKEKWWW', 'hopiumMMM', 'plonkKKK']) {
+      expect(motsPourMoteur(`so funny ${w} really`), w).toBe('so funny really');
+    }
   });
 
   it('treats an emote name typed as a word like an emote', () => {

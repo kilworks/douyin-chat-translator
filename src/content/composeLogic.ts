@@ -8,6 +8,7 @@
 import { chatLength, isNoise, isSameLanguageAsTarget } from './filters';
 import { isSlangOnly, protectNames, restoreNames } from '~/shared/glossary';
 import { hasBrackets, LINK_RE, linkMark, placeholders, placeLinks, trimLink, withoutMarks, wordsAlone } from '~/shared/links';
+import { lowerShoutedEnds } from '~/shared/normalize';
 import { EMOTE_NAME_RE } from './emoteParser';
 
 /** Wait this long after the last keystroke before translating the settled text. */
@@ -99,7 +100,7 @@ const ANY_EMOTE_RE = new RegExp(`${EMOTE_TOKEN_RE.source}|${EMOTE_NAME_RE.source
  */
 export function motsPourMoteur(text: string): string {
   const { marked, kept } = markKept(text);
-  return unmark(marked.replace(ANY_EMOTE_RE, ' '), kept)
+  return unmark(lowerShoutedEnds(marked.replace(ANY_EMOTE_RE, ' ')), kept)
     .split('\n')
     .map((l) => l.replace(/\s+/g, ' ').trim())
     .filter(Boolean)
