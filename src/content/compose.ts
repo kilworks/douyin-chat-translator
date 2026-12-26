@@ -435,9 +435,10 @@ export class ComposeController {
     }
 
     const id = this.seq.next();
-    // Protect @handles and URLs from being translated/mangled in your own message,
+    // Protect @handles, URLs and FACEIT from being translated/mangled in your own message,
     // and send the words without the emotes (see motsPourMoteur).
-    const { masked, tokens } = maskProtected(motsPourMoteur(trimmed));
+    const sentence = motsPourMoteur(trimmed);
+    const { masked, tokens } = maskProtected(sentence);
     updateComposePreview({ kind: 'loading' });
     // The panel no longer shows the last text: coming back to it must bring its preview back, not read as unchanged.
     this.lastSource = undefined;
@@ -493,7 +494,7 @@ export class ComposeController {
 
       if (res.type === 'translate.result' && res.payload.ok) {
         const r = res.payload.result;
-        const finalText = remettreEmotes(unmaskProtected(r.translatedText, tokens), trimmed);
+        const finalText = remettreEmotes(unmaskProtected(r.translatedText, tokens, sentence), trimmed);
         setComposeThrottle(false);
         if (settled) {
           if (this.drafts.size >= DRAFTS_MAX) this.drafts.delete(this.drafts.keys().next().value!);

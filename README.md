@@ -28,9 +28,9 @@ how this extension was built and tested.
 
 **Writing was not tested on the real site.** Douyin only lets people write with a Douyin account, created in its phone
 app. The compose path is complete (type in your language, a preview shows the Chinese version, Tab or a click puts it in
-the box) and is covered by tests in a real browser on two made-up message boxes, a text area and an editable block, but
-nobody has sent a real message with it yet. If the box refuses the translation, it is copied instead, ready for Ctrl+V.
-The settings also say it was not tested.
+the box; the links and `@names` of your draft stay as you typed them, whichever engine answers) and is covered by tests in
+a real browser on two made-up message boxes, a text area and an editable block, but nobody has sent a real message with it
+yet. If the box refuses the translation, it is copied instead, ready for Ctrl+V. The settings also say it was not tested.
 
 ## Features
 
