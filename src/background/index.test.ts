@@ -293,7 +293,7 @@ describe('correcting a refused DeepL key', () => {
     );
     await settle();
     vi.stubGlobal('fetch', async (url: string) =>
-      url.includes('deepl.com')
+      new URL(url).hostname.endsWith('.deepl.com')
         ? new Response('', { status: 403 })
         : new Response(JSON.stringify([[['bonjour', 'hello', null, null, 10]], null, 'en']), { status: 200 }),
     );
