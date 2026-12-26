@@ -58,6 +58,9 @@ export const BATCH_MAX_ITEMS = 40; // flush size, aligned with DeepL's batch cap
  */
 export const PROVIDER_ITEM_DEADLINE_MS = 8_000;
 export const PROVIDER_BATCH_DEADLINE_MS = 12_000;
+
+/** How long DeepL's key and plan must stay the same before DeepL is tried again: the field saves at every character. */
+export const DEEPL_SETTLED_MS = 1_000;
 /**
  * How long a chat line waits on the worker before it shows the failure and its
  * retry button. Deliberately shorter than a chain that meets two hung engines

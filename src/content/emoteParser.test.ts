@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { placeholders } from '~/shared/links';
 import { mentionsOf, parseChatContent } from './emoteParser';
 
 describe('realText (what we actually translate)', () => {
@@ -120,10 +121,118 @@ describe('names and brands survive', () => {
   });
 });
 
+// Most names on Douyin are Chinese: "谢谢@小明 你来玩" sent the name to be translated.
+describe('a mention in the script of the viewer', () => {
+  it('stays out of the engine and comes back whole', () => {
+    for (const [said, words, names] of [
+      ['谢谢@小明 你来玩', '谢谢 你来玩', ['@小明']],
+      ['@小明 你好', '你好', ['@小明']],
+      ['@小明，你来玩！', '，你来玩！', ['@小明']],
+      ['谢谢@小明', '谢谢', ['@小明']],
+      ['@小明@小红 快来', '快来', ['@小明', '@小红']],
+      // No address nor word has an at sign before such a letter.
+      ['666@小明 太牛了', '666 太牛了', ['@小明']],
+      ['@하늘별 안녕하세요', '안녕하세요', ['@하늘별']],
+      ['@트위치시청자 안녕하세요', '안녕하세요', ['@트위치시청자']],
+      ['ありがとう @さくら', 'ありがとう', ['@さくら']],
+      ['@小明, 你好 @bob', ', 你好', ['@小明', '@bob']],
+      ['merci @Zoë pour le raid', 'merci pour le raid', ['@Zoë']],
+      ['merci @lea_é pour le raid', 'merci pour le raid', ['@lea_é']],
+      // A script with spaces between its words has nothing glued to a name either, whatever stands around it.
+      ['谢谢@joãosilva 你来玩', '谢谢 你来玩', ['@joãosilva']],
+      ['@Александр, 你好', ', 你好', ['@Александр']],
+      ['@joão你好', '你好', ['@joão']],
+      ['谢谢@A小明 你来玩', '谢谢 你来玩', ['@A小明']],
+      // The first letter alone does not make a verb of the at sign.
+      ['@他乡 你好', '你好', ['@他乡']],
+      ['@了然 你好', '你好', ['@了然']],
+      // On its own, a name too short to hold a sentence.
+      ['@joão', '', ['@joão']],
+      ['@小明', '', ['@小明']],
+      ['@小明 👍', '👍', ['@小明']],
+      // Four letters may be a name and a verb in Chinese, hardly in Korean or Japanese.
+      ['고마워 @하늘별빛!', '고마워 !', ['@하늘별빛']],
+      ['ありがとう @さくらこ', 'ありがとう', ['@さくらこ']],
+    ] as const) {
+      expect(parseChatContent(said).realText, said).toBe(words);
+      const { mentions, links } = parseChatContent(said);
+      expect([...mentions, ...links], said).toEqual(names);
+    }
+  });
+
+  it('is not guessed when the whole line is one run of letters', () => {
+    expect(parseChatContent('@小明你好').realText).toBe('@小明你好');
+    expect(parseChatContent('@bobさん').realText).toBe('さん');
+    expect(parseChatContent('@小明你好!').realText).toBe('@小明你好!');
+    expect(parseChatContent('@bobありがとう！').realText).toBe('ありがとう！');
+  });
+
+  // Chinese puts no space behind the name: what it says to them would have stayed untranslated with it.
+  it.each([
+    '谢谢@小明的礼物', '欢迎@小明来到直播间！', '666@小明你太牛了', '哈哈哈@小明你看', '@小明你看 这个好看',
+    '欢迎@小明来玩！', '谢谢@小明来了！', '谢谢@小明快来', '@小明加油 今天能赢', '@小明太牛了 今天赢了', '@小明快来看 👍',
+    // Chat slang is no sentence in a language with spaces.
+    '@小明你太牛了 lol', 'gg @小明你好 ez', '@小明太牛了 yyds',
+    '@小明来', '谢谢@小明来', '@小明滚！', '@你好', '@小明早 吃了吗', '谢谢@小明的 礼物很好看',
+    // A space further on ends the sentence, not the name: all of it was taken for a name and never translated.
+    '@小明今天直播几点开始 好期待', '谢谢@小明的礼物 爱你们', '@小明今天直播几点开始 666', 'lol @小明今天直播几点开始', '@さくら今日は何時から すごい',
+    '@하늘별안녕하세요 👍',
+    // So a long name goes with its sentence too: nothing tells it from the lines above.
+    '谢谢@爱吃鱼的猫 你来玩', 'merci @爱吃鱼的猫!',
+  ])('is not guessed where a sentence may be glued to it: %s', (line) => {
+    expect(parseChatContent(line).realText).toBe(line);
+  });
+
+  it('takes a link for no word of a language with spaces', () => {
+    expect(parseChatContent('@小明你看 example.com/abc').realText).toBe('@小明你看');
+    expect(parseChatContent('@小明 example.com/abc')).toMatchObject({ realText: '', mentions: ['@小明'], links: ['example.com/abc'] });
+  });
+
+  it.each(['有事@我', '你@我干嘛', '有事@我就行', '他@到我了', '不要@我谢谢', '别@我好吗', '求主播@我一次', '帮忙@他上麦', '@我哦', '有事@我一下', '刚才@你了', '谁@他们了', '我@了半天', '帮我@一下小明', '怎么@不了人', '@所有人 开播了', '@大家 晚上好', '@主播 唱首歌'])('is nobody where the at sign is a verb: %s', (line) => {
+    expect(parseChatContent(line).realText).toBe(line);
+  });
+
+  it('ends a Latin name where the Latin ends, and keeps the words glued to it', () => {
+    expect(parseChatContent('@bobこれ見て すごい').realText).toBe('これ見て すごい');
+    expect(mentionsOf('@bob안녕 뭐해')).toEqual(['@bob']);
+    expect(parseChatContent('@DJ小明 你好').realText).toBe('小明 你好');
+  });
+});
+
 describe('mentionsOf', () => {
-  it('returns each @mention once, as typed', () => {
-    expect(mentionsOf('@Bob merci @alice et @bob')).toEqual(['@Bob', '@alice']);
+  it('returns each @mention that leads the line once, as typed', () => {
+    expect(mentionsOf('@Bob @alice, merci @carl et @bob')).toEqual(['@Bob', '@alice']);
+    expect(parseChatContent('@Bob @alice, merci @carl et @bob').links).toEqual(['@carl', '@bob']);
     expect(mentionsOf('mail me at a@b.com')).toEqual([]);
+    expect(mentionsOf('hi @mysite.com/drop come')).toEqual([]);
+    expect(mentionsOf('hi @mysite come')).toEqual([]);
     expect(mentionsOf('no mention here')).toEqual([]);
+  });
+
+  it('finds a name behind any sign, or a word of a script without spaces', () => {
+    for (const [line, said] of [['yo @a1/@b1 come', 'yo / come'], ['thanks (@bob) for the raid', 'thanks ( ) for the raid'], ['"@bob" said hi', '" " said hi'], ['谢谢@bob的礼物', '谢谢 的礼物']] as const) {
+      expect(parseChatContent(line).realText).toBe(said);
+    }
+    expect(parseChatContent('write to página@bob now').realText).toBe('write to página@bob now');
+  });
+
+  it('keeps the place of a name inside a sentence, glued to its words or not', () => {
+    expect(placeholders(parseChatContent('谢谢@bob的礼物').linked)).toBe('谢谢⟦2⟧的礼物');
+    expect(placeholders(parseChatContent('@bob 谢谢 @alice 的礼物').linked)).toBe('谢谢 ⟦2⟧ 的礼物');
+    expect(placeholders(parseChatContent('谢谢@小明 你来玩').linked)).toBe('谢谢⟦2⟧ 你来玩');
+  });
+});
+
+describe('links', () => {
+  it('leaves the end of a site name with its @', () => {
+    expect(parseChatContent('hola @stream.tv que tal').realText).toBe('hola que tal');
+  });
+
+  it('keeps each link where it was typed, beside the words that are read', () => {
+    const line = '主播看example.com/a，还有 https://example.com/b 谢谢';
+    const read = parseChatContent(line);
+    expect(read.links).toEqual(['example.com/a', 'https://example.com/b']);
+    expect(read.realText).toBe('主播看 ，还有 谢谢');
+    expect(placeholders(read.linked)).toBe('主播看⟦2⟧，还有 ⟦3⟧ 谢谢');
   });
 });

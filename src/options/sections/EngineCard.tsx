@@ -175,7 +175,9 @@ export function EngineCard({ settings, onPatch }: Props) {
         </select>
         <p class="text-xs text-kick-muted">
           {!present
-            ? t('This browser cannot translate on your computer, so the cloud engines translate everything.')
+            ? settings.engineMode === 'local-only'
+              ? t('This browser cannot translate on your computer: with this strategy, incoming chat is not translated.')
+              : t('This browser cannot translate on your computer, so the cloud engines translate everything.')
             : !settings.localEnabled
               ? t('On-device is off, so the cloud engines translate everything.')
               : t(

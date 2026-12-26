@@ -14,6 +14,7 @@ import {
   rienAEchanger,
   motsPourMoteur,
   remettreEmotes,
+  sansEmotes,
 } from './composeLogic';
 
 // L'emote du composer ([emote:id:nom]) traversait la traduction sans masque et
@@ -27,7 +28,7 @@ describe('emotes in your own message', () => {
   it('sends the engine the words only, lines kept', () => {
     expect(motsPourMoteur(`${P}  bonjour ${K} tout le monde`)).toBe('bonjour tout le monde');
     expect(motsPourMoteur(`ligne un ${P}\n${K} ligne deux`)).toBe('ligne un\nligne deux');
-    expect(maskProtected(motsPourMoteur(`${P} salut @Pseudo`)).masked).toBe('salut ⟦0⟧');
+    expect(maskProtected(motsPourMoteur(`${P} salut @Pseudo`)).masked).toBe('salut ⟦2⟧'); // numbered as in the chat, 1 is FACEIT's
   });
 
   it('puts the emotes back: before stays before, after stays after', () => {
@@ -35,6 +36,23 @@ describe('emotes in your own message', () => {
     expect(remettreEmotes('hello everyone', `bonjour tout le monde ${P}`)).toBe(`hello everyone ${P}`);
     expect(remettreEmotes("I'm happy", `${P}${K} je suis content`)).toBe(`${P}${K} I'm happy`);
     expect(remettreEmotes('hello', 'bonjour')).toBe('hello');
+  });
+
+  // "noOOOO way he missed" was sent as "way he missed", and "letsGOOOO" was not translated at all.
+  it('keeps a word shouted at its end, in lower case, outside links and names', () => {
+    expect(motsPourMoteur('letsGOOO on gagne')).toBe('letsgooo on gagne');
+    expect(motsPourMoteur('noOOOO way he missed')).toBe('nooooo way he missed');
+    expect(remettreEmotes("let's go we win", 'letsGOOO on gagne')).toBe("let's go we win");
+    expect(remettreEmotes('the code', 'le code abCCCdE')).toBe('the code abCCCdE');
+    expect(motsPourMoteur('regarde https://x.io/abcGGGG @joeOOOO')).toBe('regarde https://x.io/abcGGGG @joeOOOO');
+    expect(decideComposeAction('letsGOOOO', undefined, undefined, 'zh')).toBe('translate');
+    for (const word of ['nopePPP', 'basedDDD', 'whatTTT', 'vamosSSS']) expect(sansEmotes(`so funny ${word} really`), word).toBe(`so funny ${word} really`);
+  });
+
+  it('still leaves out an emote name or a laugh held at its end', () => {
+    for (const w of ['monkaS', 'monkaSSS', 'catJAM', 'peepoHAPPYYY', 'letsGO', 'kekWWW', 'lulWWW', 'sadgeEEE', 'xdDDDD', 'hahaHAAAA', 'hehEEE', 'hihiHIII', 'rsrsRSSS', 'widePEEPOOOO', 'ratJAMMM', 'abCCCdE', 'kekwWWW', 'copiumMMM', 'sadKEKWWW', 'hopiumMMM', 'plonkKKK']) {
+      expect(motsPourMoteur(`so funny ${w} really`), w).toBe('so funny really');
+    }
   });
 
   it('treats an emote name typed as a word like an emote', () => {
@@ -54,6 +72,26 @@ describe('emotes in your own message', () => {
     // The mention ends at the comma: what follows it is an emote again, or the engine would get its name.
     expect(motsPourMoteur('@bob,pepeLaugh hola amigo')).toBe('@bob, hola amigo');
     expect(motsPourMoteur('@viewer1ありがとうpepeLaugh')).toBe('@viewer1ありがとう');
+  });
+
+  // The end of one has the shape of an emote name: cut out, it came back behind the sentence, the link broken.
+  it.each([
+    ['rejoins discord.gg/abcXYZ pour jouer avec nous', 'join discord.gg/abcXYZ to play with us'],
+    ['ma chaine est twitch.tv/maChaine les amis', 'my channel is twitch.tv/maChaine my friends'],
+    ['le lien est @monsite.com/abcXYZ les amis', 'the link is @monsite.com/abcXYZ my friends'],
+    ['ecris a monNom@example.com les amis', 'write to monNom@example.com my friends'],
+    ['regarde lienhttps://monsite.quebec/abcXYZ les amis', 'look at lienhttps://monsite.quebec/abcXYZ my friends'],
+  ])('leaves the link whole, https or not: %s', (typed, translated) => {
+    expect(motsPourMoteur(typed)).toBe(typed);
+    expect(remettreEmotes(translated, typed)).toBe(translated);
+    // An emote beside it is still one.
+    expect(motsPourMoteur(`pepeLaugh ${typed}`)).toBe(typed);
+    expect(remettreEmotes(translated, `pepeLaugh ${typed}`)).toBe(`pepeLaugh ${translated}`);
+  });
+
+  it('ends a link where an emote picked right behind it starts', () => {
+    expect(motsPourMoteur(`viens sur discord.gg/abcXYZ${K} les amis`)).toBe('viens sur discord.gg/abcXYZ les amis');
+    expect(remettreEmotes('come to discord.gg/abcXYZ', `viens sur discord.gg/abcXYZ${K}`)).toBe(`come to discord.gg/abcXYZ ${K}`);
   });
 
   it('keeps two emotes in a row apart', () => {
@@ -89,6 +127,14 @@ describe('decideComposeAction', () => {
     expect(decideComposeAction('a', undefined, undefined, 'en', 2)).toBe('skip-short');
   });
 
+  // Counted as two, like the chat's (chatLength): "yes" and "right" are one character there.
+  it.each(['好', '对', '네'])('translates the one-character word "%s"', (word) => {
+    expect(decideComposeAction(word, undefined, undefined, 'en')).toBe('translate');
+  });
+  it.each(['草', '哈', 'ㅋ', 'ㅠ', 'é', '?'])('still skips "%s", which is no word', (sign) => {
+    expect(decideComposeAction(sign, undefined, undefined, 'en')).toMatch(/^skip-(?:noise|short)$/);
+  });
+
   it('skips chat noise (laughter / emoji spam)', () => {
     expect(decideComposeAction('wwww', undefined, undefined, 'en')).toBe('skip-noise');
     expect(decideComposeAction('jajaja', undefined, undefined, 'en')).toBe('skip-noise');
@@ -119,7 +165,9 @@ describe('decideComposeAction', () => {
 
   it('skips link/mention-only input', () => {
     expect(decideComposeAction('https://kick.com/foo', undefined, undefined, 'en')).toBe('skip-noise');
+    expect(decideComposeAction('discord.gg/abcXYZ', undefined, undefined, 'en')).toBe('skip-noise');
     expect(decideComposeAction('@alice @bob', undefined, undefined, 'en')).toBe('skip-noise');
+    expect(decideComposeAction('@alice faceit?', undefined, undefined, 'pt')).toBe('skip-noise');
   });
 
   it('skips pure streaming slang (gg/ez/poggers)', () => {
@@ -129,25 +177,133 @@ describe('decideComposeAction', () => {
 
 describe('maskProtected / unmaskProtected', () => {
   it('shields @handles and URLs, then restores them', () => {
-    const { masked, tokens } = maskProtected('hey @cool.user check https://kick.com/x nice');
+    const typed = 'hey @cool.user check https://kick.com/x nice';
+    const { masked, tokens } = maskProtected(typed);
     expect(masked).not.toContain('@cool.user');
     expect(masked).not.toContain('https://');
     expect(tokens).toEqual(['@cool.user', 'https://kick.com/x']);
     // A translator that keeps the placeholders → handles/links come back intact.
     const translated = masked.replace('hey', 'salut').replace('check', 'regarde').replace('nice', 'sympa');
-    const restored = unmaskProtected(translated, tokens);
+    const restored = unmaskProtected(translated, tokens, typed);
     expect(restored).toContain('@cool.user');
     expect(restored).toContain('https://kick.com/x');
   });
+  it('shields a link typed without https too', () => {
+    const typed = 'rejoins discord.gg/abcXYZ, ou www.example.com/chemin @cool.user';
+    const { masked, tokens } = maskProtected(typed);
+    expect(masked).not.toMatch(/discord|example|cool/);
+    expect(tokens).toEqual(['discord.gg/abcXYZ', 'www.example.com/chemin', '@cool.user']);
+    expect(unmaskProtected(masked, tokens, typed)).toBe(typed);
+  });
+  it('takes a link with https to the next space, without the punctuation of the sentence', () => {
+    const { tokens } = maskProtected("regarde https://example.com/wiki/Don't_Panic, puis (https://example.com/a_(b)).");
+    expect(tokens).toEqual(["https://example.com/wiki/Don't_Panic", 'https://example.com/a_(b)']);
+  });
+  it('leaves a laugh typed "www..." to the sentence', () => {
+    expect(maskProtected('草www...今日も最高').masked).toContain('今日も最高');
+  });
+  // Cut at the wide "！", the end of the address went to the engine.
+  it('keeps an address that starts with www up to the space, as one with https', () => {
+    for (const link of ['www.example.com/wiki/けいおん！の曲', "www.example.com/wiki/Don't_Panic", 'https://example.com/wiki/けいおん！の曲']) {
+      expect(maskProtected(`${link} 見て`).tokens, link).toEqual([link]);
+    }
+  });
+  it('leaves the question mark of an Arabic sentence to the engine', () => {
+    const { masked, tokens } = maskProtected('هل رأيت discord.gg/abc؟');
+    expect(tokens).toEqual(['discord.gg/abc']);
+    expect(masked).toMatch(/⟧؟$/);
+  });
   // Google's Cantonese answer, verbatim from the free endpoint.
   it('restores a placeholder the engine padded with spaces', () => {
-    expect(unmaskProtected('⟦ 0 ⟧ 哈哈，我朋友，呢個動作真係好好', ['@el.toro'])).toBe('@el.toro 哈哈，我朋友，呢個動作真係好好');
+    expect(unmaskProtected('⟦ 2 ⟧ 哈哈，我朋友，呢個動作真係好好', ['@el.toro'], '@el.toro haha')).toBe('@el.toro 哈哈，我朋友，呢個動作真係好好');
+  });
+  /** `typed` sent, then back from an engine that said `answer`, given the places it was sent. */
+  const through = (typed: string, answer: (...places: string[]) => string): string => {
+    const { masked, tokens } = maskProtected(typed);
+    return unmaskProtected(answer(...(masked.match(/⟦\d+⟧/g) ?? [])), tokens, typed);
+  };
+
+  it('puts a name the engine dropped in front, a link at the end, each once', () => {
+    expect(through('mira https://example.com/abc @some_user ahora', () => 'look now')).toBe('@some_user look now https://example.com/abc');
+    expect(through('hola @some_user, gracias @some_user', (a) => `hello ${a}, thanks`)).toBe('hello @some_user, thanks');
+    expect(through('hola @some_user. que tal', () => 'hello. how are you')).toBe('@some_user hello. how are you');
+  });
+  it('leaves no piece of a placeholder pulled apart, nor a hole where it was', () => {
+    expect(through('hola @some_user que tal', (a) => `hello ⟧ how are you ${a.slice(0, -1)}`)).toBe('@some_user hello how are you');
+  });
+  it('puts a space back between a place and the word it was glued to, and leaves lines apart', () => {
+    expect(through('mira https://example.com/abc ahora', (a) => `look${a}now`)).toBe('look https://example.com/abc now');
+    expect(through('mira a @some_user y @other_user', (a, b) => `look at ${a}${b}`)).toBe('look at @some_user @other_user');
+    expect(through('hola @some_user\nmira x.com/abc', (a, b) => `hello ${a}\nlook ${b}`)).toBe('hello @some_user\nlook x.com/abc');
+  });
+  // Its number is 1 in the chat: a name or a link numbered so came back as FACEIT.
+  it('keeps FACEIT beside names and links, in its place or at the end', () => {
+    expect(through('@some_user faceit is down, see x.com/abc', (a, b, c) => `${a} ${b} caiu, veja ${c}`)).toBe('@some_user FACEIT caiu, veja x.com/abc');
+    expect(through('i hate Faceit so much', (a) => `odeio ${a}tanto`)).toBe('odeio FACEIT tanto');
+    expect(through('i hate faceit so much', () => 'odeio tanto')).toBe('odeio tanto FACEIT');
+    // Not inside a link or a name, nor in a line with brackets of its own.
+    expect(maskProtected('@faceit faceit.com/abc').tokens).toEqual(['@faceit', 'faceit.com/abc']);
+    expect(through('i hate ⟦faceit⟧ and ⟦1⟧', () => 'odeio ⟦faceit⟧ e ⟦1⟧')).toBe('odeio ⟦faceit⟧ e ⟦1⟧');
+  });
+  // The name alone would take the place of the whole message.
+  it.each(['', '⟧ ⟦2', '⟦2⟧.'])('gives the message back when no word came: "%s"', (answer) => {
+    expect(through('@some_user no vas a ganar', () => answer)).toBe('@some_user no vas a ganar');
+  });
+  // A place there would come back as "friend @s".
+  it('takes an at sign inside a word for a letter of it', () => {
+    expect(maskProtected('hola amig@s, AMIG@S, compañer@s, cuota@1.85').tokens).toEqual([]);
+    expect(maskProtected('ありがとう@some_user (@other_user)').tokens).toEqual(['@some_user', '@other_user']);
+  });
+  it('still keeps a name typed against a word when it can be nothing else, or against another name', () => {
+    expect(maskProtected('gracias@some_user, hola@viewer23, gracias@someUser').tokens).toEqual(['@some_user', '@viewer23', '@someUser']);
+    // A capital, then small letters: a name, never the letter of a word.
+    expect(maskProtected('merci@Rose pour le raid, hola 1v1@Bob, -@Carlos').tokens).toEqual(['@Rose', '@Bob', '@Carlos']);
+    expect(maskProtected('gracias @some_user@bob').tokens).toEqual(['@some_user', '@bob']);
+    expect(through('gracias@some_user por venir', (a) => `thanks${a} for coming`)).toBe('thanks @some_user for coming');
+    expect(motsPourMoteur('gracias@someUser por venir')).toBe('gracias@someUser por venir');
+  });
+  // "hola@bob" is a name, "c@sino" a word: nobody can tell, so neither goes to an engine nor changes.
+  it('keeps a word whole when what follows its at sign may be a name', () => {
+    expect(maskProtected('hola@bob que tal, c@sino').tokens).toEqual(['hola@bob', 'c@sino']);
+    expect(through('hola@bob que tal', (a) => `${a} how are you`)).toBe('hola@bob how are you');
+  });
+  // Most names on Douyin are Chinese: an engine rewrote them, and the message no longer named anybody.
+  it('keeps a name in another script, wherever it is typed', () => {
+    for (const [typed, name] of [
+      ['merci @小明 pour le cadeau', '@小明'],
+      ["@小明 merci d'être venu", '@小明'],
+      ['thanks @小明, see you', '@小明'],
+      // Beside words that are not Chinese, a name in Chinese ends where its letters end.
+      ['merci@爱吃鱼的猫! à demain', '@爱吃鱼的猫'],
+      ['привет @Александр! как дела', '@Александр'],
+      ['고마워 @하늘별 내일 봐', '@하늘별'],
+      ['merci @Zoë pour le raid', '@Zoë'],
+      ['merci @lea_é pour le raid', '@lea_é'],
+      ['merci @DJ小明 pour le cadeau', '@DJ小明'],
+      // Whatever it says: a sentence in French is not glued to it.
+      ['merci @想你的夜晚 pour le cadeau', '@想你的夜晚'],
+      ['thanks @天黑了吗, see you', '@天黑了吗'],
+      ['merci @我的猫 pour le raid', '@我的猫'],
+    ] as const) {
+      expect(maskProtected(typed).tokens, typed).toEqual([name]);
+      expect(motsPourMoteur(typed), typed).toBe(typed);
+    }
+    expect(through('merci @小明 pour le cadeau', (a) => `谢谢${a}的礼物`)).toBe('谢谢@小明的礼物');
+    expect(isLinkOrMentionOnly('@小明 @小红')).toBe(true);
+    for (const name of ['@小明', '@joão', '@Александр']) expect(decideComposeAction(name, undefined, undefined, 'en'), name).toBe('skip-noise');
+  });
+  it('sends a name whole with the sentence glued to it, where nothing tells them apart', () => {
+    expect(maskProtected('@小明ありがとう！また来てね').tokens).toEqual([]);
+    expect(maskProtected('@小明你看这个 [emote:1:KEKW]').tokens).toEqual([]);
+    expect(decideComposeAction('@小明ありがとう', undefined, 'ja', 'zh')).toBe('translate');
+    // An at sign in the place of a letter.
+    expect(maskProtected('бл@ть ну и игра').tokens).toEqual([]);
   });
   it('is a no-op when there is nothing to protect', () => {
     const { masked, tokens } = maskProtected('bonjour tout le monde');
     expect(masked).toBe('bonjour tout le monde');
     expect(tokens).toEqual([]);
-    expect(unmaskProtected('hello everyone', tokens)).toBe('hello everyone');
+    expect(unmaskProtected('hello everyone', tokens, 'bonjour tout le monde')).toBe('hello everyone');
   });
 });
 

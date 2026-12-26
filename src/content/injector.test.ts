@@ -35,12 +35,40 @@ afterEach(() => {
 });
 
 describe('injector artifacts', () => {
+  it('sets the name a reply starts with apart from an Arabic or Hebrew translation', () => {
+    for (const style of ['below', 'inline', 'replace'] as const) {
+      const target = document.createElement('div');
+      inject(target, result('@viewer_23 שלום לכולם'), settingsWith(style));
+      expect(target.querySelector('[dir=auto] > bdi')?.textContent, style).toBe('@viewer_23');
+    }
+  });
+
   it('draws no badge when the source language is unknown', () => {
     const target = document.createElement('div');
     inject(target, { ...result('hola'), detectedLang: 'auto' }, { ...settingsWith('below'), showSourceBadge: true });
     expect(target.querySelector('.kt-src-flag')).toBeNull();
     inject(target, { ...result('hola'), detectedLang: 'es' }, { ...settingsWith('below'), showSourceBadge: true });
     expect(target.querySelector('.kt-src-flag')).not.toBeNull();
+  });
+
+  // A double click copies twice: the second one took the dimmed look for the normal one.
+  it('gets its full opacity back after a double click', async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal('navigator', { ...globalThis.navigator, clipboard: { writeText: () => Promise.resolve() } });
+    try {
+      const target = document.createElement('div');
+      inject(target, result('hola'), settingsWith('below'));
+      const line = target.querySelector<HTMLElement>('.kt-translation')!;
+      line.click();
+      await vi.advanceTimersByTimeAsync(150);
+      expect(line.style.opacity).toBe('0.4');
+      line.click();
+      await vi.advanceTimersByTimeAsync(1000);
+      expect(line.style.opacity).toBe('');
+    } finally {
+      vi.unstubAllGlobals();
+      vi.useRealTimers();
+    }
   });
 
   it('shows the translated text', () => {
@@ -1239,5 +1267,41 @@ describe('the stats question under the bar', () => {
     for (let i = 0; i < 20; i++) incrementFloatingCount();
     unmountFloatingBar();
     expect(ask()).toBeNull();
+  });
+});
+
+describe('the counter when the site drops the bar', () => {
+  const mount = (): void => {
+    document.body.innerHTML = '<div id="channel-chatroom"><div data-index="0"></div><div id="hote"></div></div>';
+    const handlers = { onToggle: vi.fn(), onTargetLang: vi.fn(), onOpenOptions: vi.fn(), onEnableLocal: vi.fn() };
+    mountFloatingBar(document.querySelector('#hote')!, { ...defaultSettings(), enabled: true }, handlers);
+  };
+  const count = (): HTMLElement => document.querySelector<HTMLElement>('.kt-float-count')!;
+
+  afterEach(() => {
+    unmountFloatingBar();
+    document.body.innerHTML = '';
+    history.replaceState(null, '', '/');
+  });
+
+  it('goes on from where it was on the same channel, and from zero on another', () => {
+    history.replaceState(null, '', '/kt_count_a');
+    mount();
+    for (let i = 0; i < 5; i++) incrementFloatingCount();
+    mount();
+    expect(count().title).toBe('Translated on this page: 5');
+    expect(count().style.display).toBe('');
+    incrementFloatingCount();
+    expect(count().dataset.n).toBe('6');
+
+    history.replaceState(null, '', '/kt_count_c');
+    incrementFloatingCount(); // a line of the new channel, before its own bar is up
+    mount();
+    expect(count().dataset.n).toBe('1');
+
+    history.replaceState(null, '', '/kt_count_b');
+    mount();
+    expect(count().dataset.n).toBe('0');
+    expect(count().style.display).toBe('none');
   });
 });

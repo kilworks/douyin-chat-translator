@@ -11,6 +11,7 @@ import {
   CHAT_PANEL_SELECTOR as PANEL,
   COMPOSE_SELECTORS as COMPOSERS,
   DELETED_SELECTOR,
+  EMOTE_SELECTOR,
   INJECTION_TARGETS,
   LIST_SELECTORS,
   NOTICE_TEXT,
@@ -18,6 +19,7 @@ import {
   ROW_SELECTOR,
   TEXT_SELECTOR,
 } from './platform';
+import { asRead } from '~/shared/normalize';
 
 export const SELECTORS = {
   containers: LIST_SELECTORS,
@@ -140,29 +142,44 @@ export function extractMessageText(row: Element): string {
     }
     return true;
   });
-  const text = parts
-    .map((e) => e.textContent ?? '')
-    .join(' ')
-    .replace(/\s+/g, ' ')
-    .trim();
+  const text = asRead(parts.map((e) => e.textContent ?? '').join(' '));
   return NOTICE_TEXT.test(text) ? '' : text;
 }
 
+/** The emoji of the message, by name (`[赞]`): a picture whose `alt` says it. */
+export function extractEmoteNames(row: Element): string[] {
+  return Array.from(row.querySelectorAll(EMOTE_SELECTOR), (img) => img.getAttribute('alt')?.trim() ?? '').filter(Boolean);
+}
+
 /**
- * The author of a row: the run ending in a colon just before the message body, colon taken
- * off. Climbs from the first body part, because a message that names a viewer nests its body
+ * The author of a row, as shown: the run ending in a colon just before the message body, colon
+ * taken off. Climbs from the first body part, because a message that names a viewer nests its body
  * one level deeper with the `@name` first. Douyin masks names for anonymous viewers
  * (`Y*****`); a masked name is no name, so it reads as ''.
  */
-export function extractUsername(row: Element): string | undefined {
+export function extractDisplayName(row: Element): string | undefined {
   for (let el = row.querySelector(BODY_PART_SELECTOR); el && el !== row; el = el.parentElement) {
     const raw = el.previousElementSibling?.textContent?.trim();
     if (!raw || !/[：:]$/.test(raw)) continue;
     const name = raw.replace(/[：:]$/, '').trim();
     if (!name) return undefined;
-    return name.includes('*') ? '' : name.toLowerCase();
+    return name.includes('*') ? '' : name;
   }
   return undefined;
+}
+
+/**
+ * A name as the filters compare it: lowercased, its "-" carried as another hyphen. filters.ts, shared with
+ * sites where no name holds a "-", reads that sign as "_"; Douyin's names are free text and hold both.
+ */
+export function comparable(name: string): string {
+  return name.toLowerCase().replaceAll('-', '\u2010');
+}
+
+/** The author, as names are compared. */
+export function extractUsername(row: Element): string | undefined {
+  const name = extractDisplayName(row);
+  return name === undefined ? undefined : comparable(name);
 }
 
 /** Where a translation goes: inside the message's own container, or the row itself. */

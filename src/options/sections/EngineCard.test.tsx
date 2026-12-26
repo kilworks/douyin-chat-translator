@@ -302,3 +302,13 @@ describe('download chips, while the probe runs and while a model downloads', () 
     await flush();
   });
 });
+
+// "Nothing sent online" is true here, unlike on Kick: the worker refuses every request under that strategy
+// (background/index.test.ts) and the writing preview is off (compose.test.ts).
+describe('what on-device only covers', () => {
+  it('says the chat is not translated where the browser has no on-device engine', () => {
+    mount({ localEnabled: true, engineMode: 'local-only' });
+    expect(host!.textContent).toContain('incoming chat is not translated');
+    expect(host!.textContent).not.toContain('cloud engines translate everything');
+  });
+});

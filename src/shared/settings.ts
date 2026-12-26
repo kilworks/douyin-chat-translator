@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { roomFromAddress } from '~/content/platform/douyin';
 import { FAVORITE_LANGS_MAX, GA_MEASUREMENT_ID, MIN_TEXT_LENGTH, PAUSED_CHANNELS_MAX, STORAGE_KEY_DEEPL_KEY, STORAGE_KEY_MYMEMORY_EMAIL, STORAGE_KEY_SETTINGS } from './constants';
 import { AUTO, isSupportedLang } from './languages';
 
@@ -8,6 +9,15 @@ const langSetting = z
   .string()
   .default(AUTO)
   .transform((v) => (v === AUTO || isSupportedLang(v) ? v : AUTO));
+
+/**
+ * A list of rooms, each by the number in its address. Version 1.0.0 saved a pasted address whole, which
+ * matched no room. The address of a page that is no room stays: an allowlist left empty translates them all.
+ */
+const roomList = z
+  .array(z.string())
+  .default([])
+  .transform((list) => [...new Set(list.map((entry) => roomFromAddress(entry) || entry))]);
 
 export const ProviderOrderSchema = z.array(
   z.enum(['google', 'deepl', 'mymemory', 'lingva']),
@@ -116,11 +126,15 @@ export const SettingsSchema = z.object({
   // Bots a room uses, by name: Douyin has no built-in list (shared/bots).
   extraBots: z.array(z.string()).default([]),
   blacklistUsers: z.array(z.string()).default([]),
+  // Their messages leave the chat, instead of only staying untranslated.
+  hideBlockedUsers: z.boolean().default(false),
   // A line containing one of these is hidden from chat, not just left untranslated.
   blockedKeywords: z.array(z.string()).default([]),
-  blacklistChannels: z.array(z.string()).default([]),
-  whitelistChannels: z.array(z.string()).default([]),
+  blacklistChannels: roomList,
+  whitelistChannels: roomList,
   sourceLangAllowlist: z.array(z.string()).default([]),
+  // Languages the reader already reads: left as they are, everything else is translated.
+  readLangs: z.array(z.string()).default([]),
 
   // User glossary: custom find→replace applied after translation.
   // Each entry: "source→replacement" (e.g. "草→lol", "kusa→lol").
@@ -299,7 +313,22 @@ export async function loadSettings(): Promise<Settings> {
   return full;
 }
 
-export async function saveSettings(patch: Partial<Settings>): Promise<Settings> {
+/**
+ * One write at a time. A save reads the settings, changes them and writes them all back: two at
+ * once (the options page and a chat tab, both through the worker) and the second undid the first.
+ */
+let writing: Promise<unknown> = Promise.resolve();
+function inTurn<T>(job: () => Promise<T>): Promise<T> {
+  const mine = writing.then(job);
+  writing = mine.catch(() => undefined);
+  return mine;
+}
+
+export function saveSettings(patch: Partial<Settings>): Promise<Settings> {
+  return inTurn(() => writePatch(patch));
+}
+
+async function writePatch(patch: Partial<Settings>): Promise<Settings> {
   const current = await loadSettings();
   const next = SettingsSchema.parse({ ...current, ...patch });
   for (const [field, key] of LOCAL_ONLY) {
@@ -310,7 +339,11 @@ export async function saveSettings(patch: Partial<Settings>): Promise<Settings> 
 }
 
 /** Overwrite all settings with defaults (used by the "Reset" button). */
-export async function resetSettings(): Promise<Settings> {
+export function resetSettings(): Promise<Settings> {
+  return inTurn(writeDefaults);
+}
+
+async function writeDefaults(): Promise<Settings> {
   const fresh = defaultSettings();
   // A reset that left the key or the email behind would be a reset the user cannot see.
   for (const [, key] of LOCAL_ONLY) await chrome.storage.local.remove(key);

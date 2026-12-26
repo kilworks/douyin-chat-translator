@@ -7,6 +7,7 @@
  * state transitions keep the previous text on screen until the next one is ready,
  * so the panel never flashes empty while a request is in flight.
  */
+import { setChatWords } from './bidi';
 import { getLang } from '~/shared/languages';
 import { flagEl } from '~/shared/flags';
 import { computePanelGeom } from './composeLogic';
@@ -100,7 +101,8 @@ export function mountComposePreview(
   panel.addEventListener('mousedown', (e) => {
     e.preventDefault();
     e.stopPropagation();
-    handlers.onInsert();
+    // The left button only, which with Ctrl is a Mac's right button.
+    if (e.button === 0 && !(e.ctrlKey && isMac())) handlers.onInsert();
   });
 
   document.body.appendChild(panel);
@@ -232,7 +234,7 @@ export function updateComposePreview(state: ComposeUiState): void {
       return;
     case 'ready':
       // Emotes read as their name, not as Kick's [emote:id:name] markup.
-      textEl.textContent = state.text.replace(/\[emote:\d+:([^\]\s]+)\]/g, '$1');
+      setChatWords(textEl, state.text.replace(/\[emote:\d+:([^\]\s]+)\]/g, '$1'));
       if (panel.dataset.state === 'hidden') noteHintShown();
       panel.dataset.state = 'ready';
       ui.reposition();
@@ -381,9 +383,9 @@ export function isComposePreviewMounted(): boolean {
   return ui !== undefined && document.getElementById(COMPOSE_ID) !== null;
 }
 
-/** True when a translation is currently on screen (used for keyboard shortcuts). */
+/** True when a translation is on screen, one being refreshed included (used for keyboard shortcuts). */
 export function isComposePreviewVisible(): boolean {
-  return ui?.panel.dataset.state === 'ready';
+  return ui !== undefined && ui.panel.dataset.state !== 'hidden';
 }
 
 /** Toggle a subtle rate-limit indicator on the panel. */

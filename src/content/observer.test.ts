@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ChatObserver } from './observer';
-import { douyinChat, messageRow } from './douyinFixtures';
+import { douyinChat, emoji, messageRow } from './douyinFixtures';
+import { findAllRows } from './selectors';
 
 /** The list holding rows: the one the observer binds. */
 const boundList = (): Element =>
@@ -324,6 +325,21 @@ describe('a translation removed by the site', () => {
     host.querySelector('.kt-translation')!.remove();
     cb?.([{ target: host, removedNodes: [gone], addedNodes: [] } as unknown as MutationRecord], {} as MutationObserver);
     expect(host.hasAttribute('data-kt-tr')).toBe(false);
+    obs.stop();
+  });
+});
+
+describe('a row with nothing to translate', () => {
+  it('is told, with whether the line was deleted', () => {
+    const list = boundList();
+    const holder = document.createElement('div');
+    holder.innerHTML = messageRow('', 'bob', emoji());
+    const lone = findAllRows(holder)[0]!;
+    list.append(holder.firstElementChild!);
+    const told: [Element, boolean][] = [];
+    const obs = new ChatObserver(() => {}, () => false, (row, deleted) => void told.push([row, deleted]));
+    obs.start();
+    expect(told).toEqual([[lone, false]]);
     obs.stop();
   });
 });
