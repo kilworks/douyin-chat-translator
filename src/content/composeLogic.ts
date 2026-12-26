@@ -9,7 +9,8 @@ import { chatLength, isNoise, isSameLanguageAsTarget } from './filters';
 import { isSlangOnly, protectNames, restoreNames } from '~/shared/glossary';
 import { hasBrackets, LINK_RE, linkMark, placeholders, placeLinks, trimLink, withoutMarks, wordsAlone } from '~/shared/links';
 import { lowerShoutedEnds } from '~/shared/normalize';
-import { EMOTE_NAME_RE, localNameRe } from './emoteParser';
+import { EMOTE_NAME_RE } from './emoteParser';
+import { localNameRe } from './localNames';
 
 /** Wait this long after the last keystroke before translating the settled text. */
 export const COMPOSE_DEBOUNCE_MS = 320;
@@ -39,7 +40,7 @@ const TYPED_LINK_RE = new RegExp(String.raw`https?://\S+|${LINK_RE.source}`, 'gi
 const IN_WORD = String.raw`[\p{Script=Latin}\p{M}\p{N}_+%-]`;
 const NAME_RE = new RegExp(
   [
-    String.raw`(?:(?<!${IN_WORD})|(?=@(?:[A-Z]\w*[a-z]|[\dA-Z_]*[a-z]\w*[\dA-Z_]))|(?<=@[\w.]+))@\w+(?:\.\w+)*(?![\p{Script=Latin}\p{M}])`,
+    String.raw`(?:(?<!${IN_WORD})|(?=@(?:[A-Z]\w*[a-z]|[\dA-Z_]*[a-z]\w*[\dA-Z_]))|(?<=@[\w.]+))@\w+(?:\.\w+)*(?![\w\p{Script=Latin}\p{M}])`,
     String.raw`(?<!${IN_WORD})${IN_WORD}+@(?:[a-z]{2,}|[A-Z]{2,})(?!\w)`,
   ].join('|'),
   'gu',
@@ -59,7 +60,7 @@ function markOf(typed: string, kept: string[]): string {
 function markKept(text: string): { marked: string; kept: string[] } {
   const kept: string[] = [];
   const mark = (typed: string): string => markOf(typed, kept);
-  const names = new RegExp(`${NAME_RE.source}|${localNameRe(text).source}`, 'gu');
+  const names = new RegExp(`${localNameRe(text, true).source}|${NAME_RE.source}`, 'gu');
   let marked = '';
   let from = 0;
   for (const m of text.matchAll(TYPED_LINK_RE)) {

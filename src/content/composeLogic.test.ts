@@ -269,15 +269,23 @@ describe('maskProtected / unmaskProtected', () => {
       ['привет @Александр! как дела', '@Александр'],
       ['고마워 @하늘별 내일 봐', '@하늘별'],
       ['merci @Zoë pour le raid', '@Zoë'],
+      ['merci @lea_é pour le raid', '@lea_é'],
+      ['merci @DJ小明 pour le cadeau', '@DJ小明'],
+      // Whatever it says: a sentence in French is not glued to it.
+      ['merci @想你的夜晚 pour le cadeau', '@想你的夜晚'],
+      ['thanks @天黑了吗, see you', '@天黑了吗'],
+      ['merci @我的猫 pour le raid', '@我的猫'],
     ] as const) {
       expect(maskProtected(typed).tokens, typed).toEqual([name]);
       expect(motsPourMoteur(typed), typed).toBe(typed);
     }
     expect(through('merci @小明 pour le cadeau', (a) => `谢谢${a}的礼物`)).toBe('谢谢@小明的礼物');
     expect(isLinkOrMentionOnly('@小明 @小红')).toBe(true);
+    for (const name of ['@小明', '@joão', '@Александр']) expect(decideComposeAction(name, undefined, undefined, 'en'), name).toBe('skip-noise');
   });
   it('sends a name whole with the sentence glued to it, where nothing tells them apart', () => {
     expect(maskProtected('@小明ありがとう！また来てね').tokens).toEqual([]);
+    expect(maskProtected('@小明你看这个 [emote:1:KEKW]').tokens).toEqual([]);
     expect(decideComposeAction('@小明ありがとう', undefined, 'ja', 'zh')).toBe('translate');
     // An at sign in the place of a letter.
     expect(maskProtected('бл@ть ну и игра').tokens).toEqual([]);

@@ -138,6 +138,25 @@ describe('a mention in the script of the viewer', () => {
       ['@小明, 你好 @bob', ', 你好', ['@小明', '@bob']],
       ['merci @爱吃鱼的猫!', 'merci !', ['@爱吃鱼的猫']],
       ['merci @Zoë pour le raid', 'merci pour le raid', ['@Zoë']],
+      ['merci @lea_é pour le raid', 'merci pour le raid', ['@lea_é']],
+      // Beside words that have spaces between them, nothing is glued to a name.
+      ['merci @DJ小明 pour le raid', 'merci pour le raid', ['@DJ小明']],
+      // A script with spaces between its words has nothing glued to a name either, whatever stands around it.
+      ['谢谢@joãosilva 你来玩', '谢谢 你来玩', ['@joãosilva']],
+      ['@Александр, 你好', ', 你好', ['@Александр']],
+      ['@joão你好', '你好', ['@joão']],
+      ['谢谢@A小明 你来玩', '谢谢 你来玩', ['@A小明']],
+      // The first letter alone does not make a verb of the at sign.
+      ['@他乡 你好', '你好', ['@他乡']],
+      ['@了然 你好', '你好', ['@了然']],
+      ['@我是小明 你好', '你好', ['@我是小明']],
+      // On its own, a name too short to hold a sentence.
+      ['@joão', '', ['@joão']],
+      ['@小明', '', ['@小明']],
+      ['@小明 👍', '👍', ['@小明']],
+      // Four letters may be a name and a verb in Chinese, hardly in Korean or Japanese.
+      ['고마워 @하늘별빛!', '고마워 !', ['@하늘별빛']],
+      ['ありがとう @さくらこ', 'ありがとう', ['@さくらこ']],
     ] as const) {
       expect(parseChatContent(said).realText, said).toBe(words);
       const { mentions, links } = parseChatContent(said);
@@ -153,17 +172,29 @@ describe('a mention in the script of the viewer', () => {
   });
 
   // Chinese puts no space behind the name: what it says to them would have stayed untranslated with it.
-  it.each(['谢谢@小明的礼物', '欢迎@小明来到直播间！', '666@小明你太牛了', '哈哈哈@小明你看', '@小明你看 这个好看'])('is not guessed among Chinese words with its sentence glued to it: %s', (line) => {
+  it.each([
+    '谢谢@小明的礼物', '欢迎@小明来到直播间！', '666@小明你太牛了', '哈哈哈@小明你看', '@小明你看 这个好看',
+    '欢迎@小明来玩！', '谢谢@小明来了！', '谢谢@小明快来', '@小明加油 今天能赢', '@小明太牛了 今天赢了', '@小明快来看 👍',
+    // Chat slang is no sentence in a language with spaces.
+    '@小明你太牛了 lol', 'gg @小明你好 ez', '@小明太牛了 yyds',
+    '@小明来', '谢谢@小明来', '@小明滚！', '@你好',
+  ])('is not guessed among Chinese words with its sentence glued to it: %s', (line) => {
     expect(parseChatContent(line).realText).toBe(line);
   });
 
-  it.each(['有事@我一下', '刚才@你了', '谁@他们了', '我@了半天', '帮我@一下小明', '怎么@不了人', '@所有人 开播了', '@大家 晚上好', '@主播 唱首歌'])('is nobody where the at sign is a verb: %s', (line) => {
+  it('takes a link for no word of a language with spaces', () => {
+    expect(parseChatContent('@小明你看 example.com/abc').realText).toBe('@小明你看');
+    expect(parseChatContent('@小明 example.com/abc')).toMatchObject({ realText: '', mentions: ['@小明'], links: ['example.com/abc'] });
+  });
+
+  it.each(['有事@我', '你@我干嘛', '有事@我就行', '他@到我了', '不要@我谢谢', '别@我好吗', '求主播@我一次', '帮忙@他上麦', '@我哦', '有事@我一下', '刚才@你了', '谁@他们了', '我@了半天', '帮我@一下小明', '怎么@不了人', '@所有人 开播了', '@大家 晚上好', '@主播 唱首歌'])('is nobody where the at sign is a verb: %s', (line) => {
     expect(parseChatContent(line).realText).toBe(line);
   });
 
   it('ends a Latin name where the Latin ends, and keeps the words glued to it', () => {
     expect(parseChatContent('@bobこれ見て すごい').realText).toBe('これ見て すごい');
     expect(mentionsOf('@bob안녕 뭐해')).toEqual(['@bob']);
+    expect(parseChatContent('@DJ小明 你好').realText).toBe('小明 你好');
   });
 });
 

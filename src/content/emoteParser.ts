@@ -1,36 +1,13 @@
-import { GLUED, LINK_RE, linkMark, trimLink } from '~/shared/links';
+import { LINK_RE, linkMark, trimLink } from '~/shared/links';
 import { SHOUTED_END } from '~/shared/normalize';
 import type { TextToken } from '~/shared/types';
+import { localNameRe } from './localNames';
 
 // Emoji drawn by Douyin are images and never reach this text (selectors.ts reads text
 // fragments only). What does reach it: @mentions and bare URLs. `[emote:<id>:<name>]` is the composer's own markup for an emote (composeLogic).
 const EMOTE_RE = /\[emote:(\d+):([^\]]+)\]/g;
 /** Not behind a Latin letter, a digit or an address's own signs: any other sign, or a word of a script without spaces, may touch a name. */
-const MENTION_RE = /(?<![\p{Script=Latin}\p{M}\p{N}_+%-])@([a-z0-9_]{2,32})(?![\p{Script=Latin}\p{M}])/giu;
-
-/** What a name in any script is made of: a space or a sign ends it. */
-const LETTER = String.raw`[\p{L}\p{M}\p{N}_]`;
-/** "@我" is "tell me", "@所有人" "everyone": the at sign is a verb there, or calls nobody by name. */
-const NOBODY = '[我你您他她它咱谁了]|一下|不[了到]|大家|所有人|全体|主播|房管|管理';
-/** Before a script written without spaces, "@" is a letter of no word and no part of an address: "666@小明". */
-const LOCAL = String.raw`(?:(?<![\p{L}\p{M}\p{N}_+%-])|(?=@[${GLUED}]))@(?!${NOBODY})`;
-const LOCAL_NAME_RE = new RegExp(String.raw`${LOCAL}(${LETTER}{2,25})(?!${LETTER})`, 'gu');
-/** The same, only where a space closes it, or short, and with no "you" or "I" further in: its sentence has begun. */
-const SURE_LOCAL_NAME_RE = new RegExp(String.raw`${LOCAL}(?!${LETTER}+[你您我]${LETTER})(${LETTER}{2,4}(?!${LETTER})|${LETTER}{5,25}(?=\s))`, 'gu');
-const LONE_NAME_RE = new RegExp(String.raw`^\s*@${LETTER}+[\s\p{P}\p{S}]*$`, 'u');
-const ANY_NAME_RE = new RegExp(`@${LETTER}+`, 'gu');
-const GLUED_RE = new RegExp(`[${GLUED}]`, 'u');
-
-/**
- * The pattern of the @names of `text` in another script than the Latin one, as most are on Douyin. Chinese puts
- * no space behind a name: a lone "@小明你好", or a long run among such words ("谢谢@小明的礼物"), may be a name with its
- * sentence glued to it. That one goes to the engine whole: taken for a name, the sentence stayed untranslated.
- */
-export function localNameRe(text: string): RegExp {
-  if (!text.includes('@') || LONE_NAME_RE.test(text)) return /(?!)/g;
-  const around = text.replace(ANY_NAME_RE, ' ');
-  return /\p{L}/u.test(around) && !GLUED_RE.test(around) ? LOCAL_NAME_RE : SURE_LOCAL_NAME_RE;
-}
+const MENTION_RE = /(?<![\p{Script=Latin}\p{M}\p{N}_+%-])@([a-z0-9_]{2,32})(?![\w\p{Script=Latin}\p{M}])/giu;
 
 /**
  * An emote name typed as a word (pepeLaugh, catJam, PogChamp): a lowercase
@@ -94,9 +71,8 @@ export function parseChatContent(content: string, keep?: KeepWords): ParsedConte
     });
   }
 
-  // A Latin name first: what is glued to it is the sentence.
-  for (const match of [...content.matchAll(MENTION_RE), ...content.matchAll(localNameRe(content))]) {
-    const user = match[1] ?? '';
+  for (const match of [...content.matchAll(localNameRe(content)), ...content.matchAll(MENTION_RE)]) {
+    const user = match[1] ?? match[2] ?? '';
     const end = match.index + 1 + user.length; // '@' + user
     if (overlaps(markers, match.index, end)) continue;
     markers.push({
