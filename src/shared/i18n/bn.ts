@@ -269,10 +269,10 @@ export const bn: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": "একটি বৈধ ইমেল ঠিকানা লিখুন, যেমন name@example.com।",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "কোনো পাবলিক সার্ভার বিল্ট ইন নেই৷ এটি ব্যবহার করতে আপনার নিজস্ব https:// Lingva সার্ভার লিখুন৷",
   "Not tested with a real account: writing in Douyin chat requires a Douyin account.": "আসল অ্যাকাউন্ট দিয়ে পরীক্ষা করা হয়নি: Douyin চ্যাটে লিখতে একটি Douyin অ্যাকাউন্ট লাগে।",
-  "Not started on this channel": "এই চ্যানেলে এখনও শুরু হয়নি",
-  "Start": "শুরু করুন",
   "Hide messages from blocked users": "ব্লক করা ব্যবহারকারীদের মেসেজ লুকান",
   "Languages I already read": "যেসব ভাষা আমি পড়তে পারি",
   "Messages in these languages stay as they are. Everything else is translated.": "এই ভাষাগুলোর মেসেজ যেমন আছে তেমনই থাকে। বাকি সব অনুবাদ হয়।",
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "f1sh ও fiiish-ও ধরা পড়ে। শেষে তারা চিহ্ন দিলে একইভাবে শুরু হওয়া সব শব্দ ধরা পড়ে: viewbot*",
+  "Not started on this channel": "এই চ্যানেলে এখনও শুরু হয়নি",
+  "Start": "শুরু করুন",
 };

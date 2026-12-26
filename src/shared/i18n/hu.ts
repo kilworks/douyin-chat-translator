@@ -269,10 +269,10 @@ export const hu: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": "Adjon meg egy érvényes e-mail címet, például név@example.com.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "Nincs beépített nyilvános szerver. A használatához adja meg a saját https:// Lingva szerverét.",
   "Not tested with a real account: writing in Douyin chat requires a Douyin account.": "Valódi fiókkal nem teszteltük: a Douyin-chatbe íráshoz Douyin-fiók kell.",
-  "Not started on this channel": "Még nincs elindítva ezen a csatornán",
-  "Start": "Indítás",
   "Hide messages from blocked users": "A letiltott felhasználók üzeneteinek elrejtése",
   "Languages I already read": "Nyelvek, amelyeket már értek",
   "Messages in these languages stay as they are. Everything else is translated.": "Az ezeken a nyelveken írt üzenetek változatlanok maradnak. Minden mást lefordít.",
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Az f1sh és a fiiish alakot is megtalálja. A végére tett csillag minden ugyanígy kezdődő szót megtalál: viewbot*",
+  "Not started on this channel": "Még nincs elindítva ezen a csatornán",
+  "Start": "Indítás",
 };

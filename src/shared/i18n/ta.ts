@@ -269,10 +269,10 @@ export const ta: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": "name@example.com போன்ற சரியான மின்னஞ்சல் முகவரியை உள்ளிடவும்.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "பொது சேவையகம் எதுவும் கட்டமைக்கப்படவில்லை. அதைப் பயன்படுத்த உங்கள் சொந்த https:// Lingva சேவையகத்தை உள்ளிடவும்.",
   "Not tested with a real account: writing in Douyin chat requires a Douyin account.": "உண்மையான கணக்கில் சோதிக்கப்படவில்லை: Douyin அரட்டையில் எழுத Douyin கணக்கு தேவை.",
-  "Not started on this channel": "இந்தச் சேனலில் இன்னும் தொடங்கப்படவில்லை",
-  "Start": "தொடங்கவும்",
   "Hide messages from blocked users": "தடுக்கப்பட்ட பயனர்களின் செய்திகளை மறைக்கவும்",
   "Languages I already read": "நான் ஏற்கெனவே படிக்கும் மொழிகள்",
   "Messages in these languages stay as they are. Everything else is translated.": "இந்த மொழிகளில் உள்ள செய்திகள் அப்படியே இருக்கும். மற்ற அனைத்தும் மொழிபெயர்க்கப்படும்.",
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "f1sh, fiiish ஆகியவற்றையும் கண்டறியும். இறுதியில் நட்சத்திரக் குறி இட்டால் அதேபோல் தொடங்கும் எல்லாச் சொற்களையும் கண்டறியும்: viewbot*",
+  "Not started on this channel": "இந்தச் சேனலில் இன்னும் தொடங்கப்படவில்லை",
+  "Start": "தொடங்கவும்",
 };

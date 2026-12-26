@@ -269,10 +269,10 @@ export const th: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": "ป้อนที่อยู่อีเมลที่ถูกต้อง เช่น name@example.com",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "ไม่มีเซิร์ฟเวอร์สาธารณะในตัว ป้อน https:// เซิร์ฟเวอร์ Lingva ของคุณเองเพื่อใช้งาน",
   "Not tested with a real account: writing in Douyin chat requires a Douyin account.": "ยังไม่ได้ทดสอบกับบัญชีจริง: การเขียนในแชต Douyin ต้องมีบัญชี Douyin",
-  "Not started on this channel": "ยังไม่ได้เริ่มในช่องนี้",
-  "Start": "เริ่ม",
   "Hide messages from blocked users": "ซ่อนข้อความจากผู้ใช้ที่บล็อก",
   "Languages I already read": "ภาษาที่ฉันอ่านได้อยู่แล้ว",
   "Messages in these languages stay as they are. Everything else is translated.": "ข้อความในภาษาเหล่านี้จะคงไว้ตามเดิม ส่วนที่เหลือทั้งหมดจะถูกแปล",
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "จับคำอย่าง f1sh และ fiiish ด้วย ใส่ดอกจันท้ายคำเพื่อจับทุกคำที่ขึ้นต้นเหมือนกัน: viewbot*",
+  "Not started on this channel": "ยังไม่ได้เริ่มในช่องนี้",
+  "Start": "เริ่ม",
 };

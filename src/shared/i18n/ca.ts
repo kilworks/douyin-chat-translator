@@ -269,10 +269,10 @@ export const ca: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": "Introduïu una adreça electrònica vàlida, com ara nom@example.com.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "No hi ha cap servidor públic integrat. Introduïu el vostre propi servidor https:// Lingva per utilitzar-lo.",
   "Not tested with a real account: writing in Douyin chat requires a Douyin account.": "No s'ha provat amb un compte real: per escriure al xat de Douyin cal un compte de Douyin.",
-  "Not started on this channel": "Encara no iniciat en aquest canal",
-  "Start": "Inicia",
   "Hide messages from blocked users": "Amaga els missatges dels usuaris bloquejats",
   "Languages I already read": "Idiomes que ja llegeixo",
   "Messages in these languages stay as they are. Everything else is translated.": "Els missatges en aquests idiomes es queden com estan. Tota la resta es tradueix.",
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "També atrapa f1sh i fiiish. Un asterisc al final atrapa totes les paraules que comencen igual: viewbot*",
+  "Not started on this channel": "Encara no iniciat en aquest canal",
+  "Start": "Inicia",
 };

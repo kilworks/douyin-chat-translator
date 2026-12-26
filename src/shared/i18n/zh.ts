@@ -299,10 +299,10 @@ export const zh: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": "请输入有效的电子邮件地址，例如 name@example.com。",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "未内置公共服务器。请输入你自己的 https:// Lingva 服务器以使用它。",
   "Not tested with a real account: writing in Douyin chat requires a Douyin account.": "尚未使用真实账号测试：在抖音聊天中发言需要抖音账号。",
-  "Not started on this channel": "此频道尚未开始",
-  "Start": "开始",
   "Hide messages from blocked users": "隐藏黑名单用户的消息",
   "Languages I already read": "我已经看得懂的语言",
   "Messages in these languages stay as they are. Everything else is translated.": "这些语言的消息保持原样，其余全部翻译。",
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "f1sh 和 fiiish 也算在内。在末尾加上星号，开头相同的词全部算在内：viewbot*",
+  "Not started on this channel": "此频道尚未开始",
+  "Start": "开始",
 };

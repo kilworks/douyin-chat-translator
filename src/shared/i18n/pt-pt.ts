@@ -269,10 +269,10 @@ export const pt_pt: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": "Introduza um endereço de e-mail válido, como nome@exemplo.com.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "Nenhum servidor público está integrado. Insira o seu próprio servidor https:// Lingva para o utilizar.",
   "Not tested with a real account: writing in Douyin chat requires a Douyin account.": "Não testado com uma conta real: para escrever no chat do Douyin é preciso ter uma conta Douyin.",
-  "Not started on this channel": "Ainda não iniciado neste canal",
-  "Start": "Iniciar",
   "Hide messages from blocked users": "Ocultar as mensagens dos utilizadores bloqueados",
   "Languages I already read": "Idiomas que já leio",
   "Messages in these languages stay as they are. Everything else is translated.": "As mensagens nestes idiomas ficam como estão. Tudo o resto é traduzido.",
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Também apanha f1sh e fiiish. Um asterisco no fim apanha todas as palavras que começam da mesma forma: viewbot*",
+  "Not started on this channel": "Ainda não iniciado neste canal",
+  "Start": "Iniciar",
 };

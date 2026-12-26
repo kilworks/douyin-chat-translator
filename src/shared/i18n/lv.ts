@@ -269,10 +269,10 @@ export const lv: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": "Ievadiet derīgu e-pasta adresi, piemēram, vārds@example.com.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "Nav iebūvēts neviens publiskais serveris. Lai to izmantotu, ievadiet savu https:// Lingva serveri.",
   "Not tested with a real account: writing in Douyin chat requires a Douyin account.": "Nav pārbaudīts ar īstu kontu: lai rakstītu Douyin tērzēšanā, vajadzīgs Douyin konts.",
-  "Not started on this channel": "Šajā kanālā vēl nav palaists",
-  "Start": "Palaist",
   "Hide messages from blocked users": "Slēpt bloķēto lietotāju ziņas",
   "Languages I already read": "Valodas, kuras jau saprotu",
   "Messages in these languages stay as they are. Everything else is translated.": "Ziņas šajās valodās paliek, kā ir. Viss pārējais tiek tulkots.",
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Atrod arī f1sh un fiiish. Zvaigznīte beigās atrod visus vārdus ar tādu pašu sākumu: viewbot*",
+  "Not started on this channel": "Šajā kanālā vēl nav palaists",
+  "Start": "Palaist",
 };

@@ -269,10 +269,10 @@ export const he: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": "הזן כתובת אימייל חוקית, כמו name@example.com.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "אין שרת ציבורי מובנה. הזן https:// שרת Lingva משלך כדי להשתמש בו.",
   "Not tested with a real account: writing in Douyin chat requires a Douyin account.": "לא נבדק עם חשבון אמיתי: כתיבה בצ'אט של Douyin דורשת חשבון Douyin.",
-  "Not started on this channel": "עדיין לא הופעל בערוץ הזה",
-  "Start": "הפעלה",
   "Hide messages from blocked users": "הסתר הודעות של משתמשים חסומים",
   "Languages I already read": "שפות שכבר מוכרות לי",
   "Messages in these languages stay as they are. Everything else is translated.": "הודעות בשפות האלה נשארות כמו שהן. כל השאר מתורגם.",
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "תופס גם f1sh ו-fiiish. כוכבית בסוף תופסת כל מילה שמתחילה אותו דבר: viewbot*",
+  "Not started on this channel": "עדיין לא הופעל בערוץ הזה",
+  "Start": "הפעלה",
 };

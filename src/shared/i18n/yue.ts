@@ -299,10 +299,10 @@ export const yue: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": "輸入有效的電子郵件地址，例如 name@example.com。",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "沒有內建公共伺服器，輸入您自己的 https://Lingva 伺服器即可使用。",
   "Not tested with a real account: writing in Douyin chat requires a Douyin account.": "未用真實帳號測試過：喺抖音聊天室打字要有抖音帳號。",
-  "Not started on this channel": "呢個頻道仲未開始",
-  "Start": "開始",
   "Hide messages from blocked users": "隱藏已封鎖使用者嘅訊息",
   "Languages I already read": "我本身識睇嘅語言",
   "Messages in these languages stay as they are. Everything else is translated.": "呢啲語言嘅訊息會保持原樣，其餘全部翻譯。",
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "f1sh 同 fiiish 都會計埋。喺尾加星號，開頭一樣嘅字全部都計：viewbot*",
+  "Not started on this channel": "呢個頻道仲未開始",
+  "Start": "開始",
 };

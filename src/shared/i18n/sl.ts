@@ -269,10 +269,10 @@ export const sl: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": "Vnesite veljaven e-poštni naslov, na primer ime@example.com.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "Vgrajen ni noben javni strežnik. Če ga želite uporabljati, vnesite svoj strežnik https:// Lingva.",
   "Not tested with a real account: writing in Douyin chat requires a Douyin account.": "Ni preizkušeno s pravim računom: za pisanje v klepet Douyin potrebuješ račun Douyin.",
-  "Not started on this channel": "Na tem kanalu še ni zagnano",
-  "Start": "Zaženi",
   "Hide messages from blocked users": "Skrij sporočila blokiranih uporabnikov",
   "Languages I already read": "Jeziki, ki jih že razumem",
   "Messages in these languages stay as they are. Everything else is translated.": "Sporočila v teh jezikih ostanejo, kot so. Vse drugo se prevede.",
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Najde tudi f1sh in fiiish. Zvezdica na koncu najde vse besede z enakim začetkom: viewbot*",
+  "Not started on this channel": "Na tem kanalu še ni zagnano",
+  "Start": "Zaženi",
 };

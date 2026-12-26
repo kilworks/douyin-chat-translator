@@ -269,10 +269,10 @@ export const et: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": "Sisestage kehtiv e-posti aadress, nt nimi@example.com.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "Avalikku serverit pole sisse ehitatud. Sisesta oma https:// Lingva server selle kasutamiseks.",
   "Not tested with a real account: writing in Douyin chat requires a Douyin account.": "Pole päris kontoga testitud: Douyini vestlusesse kirjutamiseks on vaja Douyini kontot.",
-  "Not started on this channel": "Sellel kanalil veel käivitamata",
-  "Start": "Käivita",
   "Hide messages from blocked users": "Peida blokeeritud kasutajate sõnumid",
   "Languages I already read": "Keeled, mida ma juba loen",
   "Messages in these languages stay as they are. Everything else is translated.": "Nendes keeltes sõnumid jäävad nii, nagu on. Kõik muu tõlgitakse.",
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Tabab ka f1sh ja fiiish. Tärn lõpus tabab kõik samamoodi algavad sõnad: viewbot*",
+  "Not started on this channel": "Sellel kanalil veel käivitamata",
+  "Start": "Käivita",
 };

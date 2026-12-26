@@ -269,10 +269,10 @@ export const tl: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": "Maglagay ng wastong email address, tulad ng name@example.com.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "Walang naka-built in na pampublikong server. Ipasok ang iyong sariling https:// Lingva server upang magamit ito.",
   "Not tested with a real account: writing in Douyin chat requires a Douyin account.": "Hindi pa nasusubukan sa totoong account: kailangan ng Douyin account para makapagsulat sa chat ng Douyin.",
-  "Not started on this channel": "Hindi pa nasisimulan sa channel na ito",
-  "Start": "Simulan",
   "Hide messages from blocked users": "Itago ang mga mensahe ng mga naka-block na user",
   "Languages I already read": "Mga wikang nababasa ko na",
   "Messages in these languages stay as they are. Everything else is translated.": "Mananatili ang mga mensahe sa mga wikang ito. Isasalin ang lahat ng iba pa.",
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Nahuhuli rin ang f1sh at fiiish. Sa bituin sa dulo, nahuhuli ang lahat ng salitang pareho ang simula: viewbot*",
+  "Not started on this channel": "Hindi pa nasisimulan sa channel na ito",
+  "Start": "Simulan",
 };

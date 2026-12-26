@@ -269,10 +269,10 @@ export const lt: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": "Įveskite galiojantį el. pašto adresą, pvz., vardas@example.com.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "Viešasis serveris nėra įmontuotas. Norėdami juo naudotis, įveskite savo https:// Lingva serverį.",
   "Not tested with a real account: writing in Douyin chat requires a Douyin account.": "Neišbandyta su tikra paskyra: norint rašyti „Douyin“ pokalbyje reikia „Douyin“ paskyros.",
-  "Not started on this channel": "Šiame kanale dar nepaleista",
-  "Start": "Paleisti",
   "Hide messages from blocked users": "Slėpti blokuojamų naudotojų žinutes",
   "Languages I already read": "Kalbos, kurias jau moku",
   "Messages in these languages stay as they are. Everything else is translated.": "Žinutės šiomis kalbomis lieka tokios, kokios yra. Visa kita verčiama.",
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Randa ir f1sh bei fiiish. Žvaigždutė gale randa visus taip pat prasidedančius žodžius: viewbot*",
+  "Not started on this channel": "Šiame kanale dar nepaleista",
+  "Start": "Paleisti",
 };

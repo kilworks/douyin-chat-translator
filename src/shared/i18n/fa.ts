@@ -269,10 +269,10 @@ export const fa: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": "یک آدرس ایمیل معتبر مانند name@example.com وارد کنید.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "هیچ سرور عمومی ساخته نشده است. برای استفاده از آن، سرور https:// Lingva خود را وارد کنید.",
   "Not tested with a real account: writing in Douyin chat requires a Douyin account.": "با حساب واقعی آزمایش نشده است: نوشتن در گفتگوی Douyin به حساب Douyin نیاز دارد.",
-  "Not started on this channel": "در این کانال هنوز شروع نشده",
-  "Start": "شروع",
   "Hide messages from blocked users": "پنهان کردن پیام‌های کاربران مسدود",
   "Languages I already read": "زبان‌هایی که از قبل می‌خوانم",
   "Messages in these languages stay as they are. Everything else is translated.": "پیام‌های این زبان‌ها همان‌طور که هستند می‌مانند. بقیه ترجمه می‌شوند.",
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "f1sh و fiiish را هم می‌گیرد. ستاره در انتها هر کلمه‌ای را که همان‌طور شروع شود می‌گیرد: viewbot*",
+  "Not started on this channel": "در این کانال هنوز شروع نشده",
+  "Start": "شروع",
 };

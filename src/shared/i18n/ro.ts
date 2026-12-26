@@ -269,10 +269,10 @@ export const ro: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": "Introdu o adresă de e-mail validă, cum ar fi nume@example.com.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "Nu este încorporat niciun server public. Introduceți propriul dvs. server https:// Lingva pentru a-l folosi.",
   "Not tested with a real account: writing in Douyin chat requires a Douyin account.": "Netestat cu un cont real: pentru a scrie în chatul Douyin ai nevoie de un cont Douyin.",
-  "Not started on this channel": "Încă nepornit pe acest canal",
-  "Start": "Pornește",
   "Hide messages from blocked users": "Ascunde mesajele utilizatorilor blocați",
   "Languages I already read": "Limbi pe care le citesc deja",
   "Messages in these languages stay as they are. Everything else is translated.": "Mesajele în aceste limbi rămân așa cum sunt. Tot restul se traduce.",
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Prinde și f1sh și fiiish. Un asterisc la final prinde toate cuvintele care încep la fel: viewbot*",
+  "Not started on this channel": "Încă nepornit pe acest canal",
+  "Start": "Pornește",
 };
