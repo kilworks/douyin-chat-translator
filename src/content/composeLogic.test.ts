@@ -202,6 +202,25 @@ describe('maskProtected / unmaskProtected', () => {
   it('leaves a laugh typed "www..." to the sentence', () => {
     expect(maskProtected('草www...今日も最高').masked).toContain('今日も最高');
   });
+  // The laugh was read with the address, which ended at the apostrophe.
+  it('keeps the address behind such a laugh whole', () => {
+    expect(maskProtected("草www...https://example.com/Don't?token=abc").tokens).toEqual(['www', "https://example.com/Don't?token=abc"]);
+  });
+  it.each([
+    ['www...@별빛', ['www', '@별빛']],
+    ['草www...今日も@별빛 最高', ['www', '@별빛']],
+    ['草www...hi@별빛', ['www', '@별빛']],
+    ['草www...(@별빛)', ['www', '@별빛']],
+    ['www..é.example/x?token=abc', ['www..é.example/x?token=abc']],
+    ['www...@some_user hi', ['www', '@some_user']],
+    ['草www...https://example.com/a', ['www', 'https://example.com/a']],
+    ['www..example.academy/x?token=abc', ['www..example.academy/x?token=abc']],
+  ])('keeps a name or an address behind such a laugh: %s', (line, kept) => {
+    const { masked, tokens } = maskProtected(line);
+    expect(tokens).toEqual(kept);
+    // A kept name may get a space before it.
+    expect(unmaskProtected(masked, tokens, line).replace('hi @', 'hi@')).toBe(line);
+  });
   // Cut at the wide "！", the end of the address went to the engine.
   it('keeps an address that starts with www up to the space, as one with https', () => {
     for (const link of ['www.example.com/wiki/けいおん！の曲', "www.example.com/wiki/Don't_Panic", 'https://example.com/wiki/けいおん！の曲']) {
