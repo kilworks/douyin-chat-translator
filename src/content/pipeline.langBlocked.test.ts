@@ -78,6 +78,16 @@ describe('the language allowlist is said, not silent', () => {
     expect(vi.mocked(showLangBlocked)).toHaveBeenLastCalledWith(LANG_BLOCKED_MIN);
   });
 
+  it('counts a line read again once', async () => {
+    const p = new TranslationPipeline(settings());
+    const same = line(RU[0]!);
+    for (let i = 0; i < LANG_BLOCKED_MIN + 1; i++) await p.onDomMessage(same);
+    expect(p.langBlockedCount()).toBe(0);
+    expect(vi.mocked(showLangBlocked)).not.toHaveBeenCalled();
+    for (const text of RU.slice(1, LANG_BLOCKED_MIN)) await p.onDomMessage(line(text));
+    expect(p.langBlockedCount()).toBe(LANG_BLOCKED_MIN);
+  });
+
   it('holds through a mixed chat, and clears after a whole window with no drop', async () => {
     const p = new TranslationPipeline(settings());
     for (const t of RU) await p.onDomMessage(line(t));

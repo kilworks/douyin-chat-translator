@@ -11,13 +11,16 @@ import {
   CHAT_PANEL_SELECTOR as PANEL,
   COMPOSE_SELECTORS as COMPOSERS,
   DELETED_SELECTOR,
+  EMOTE_SELECTOR,
   INJECTION_TARGETS,
   LIST_SELECTORS,
+  MENTION_SELECTOR,
   NOTICE_TEXT,
   REPLAY_ROW_SELECTOR,
   ROW_SELECTOR,
   TEXT_SELECTOR,
 } from './platform';
+import { asRead } from '~/shared/normalize';
 
 export const SELECTORS = {
   containers: LIST_SELECTORS,
@@ -140,32 +143,21 @@ export function extractMessageText(row: Element): string {
     }
     return true;
   });
-  const text = parts
-    .map((e) => e.textContent ?? '')
-    .join(' ')
-    .replace(/\s+/g, ' ')
-    .trim();
+  const text = asRead(parts.map((e) => e.textContent ?? '').join(' '));
   return NOTICE_TEXT.test(text) ? '' : text;
 }
 
+/** The emoji of the message, by name (`[赞]`): a picture whose `alt` says it. */
+export function extractEmoteNames(row: Element): string[] {
+  return Array.from(row.querySelectorAll(EMOTE_SELECTOR), (img) => img.getAttribute('alt')?.trim() ?? '').filter(Boolean);
+}
+
 /**
- * The author of a row: the run ending in a colon just before the message body, colon taken
- * off. Climbs from the first body part, because a message that names a viewer nests its body
- * one level deeper with the `@name` first. Douyin masks names for anonymous viewers
- * (`Y*****`); a masked name is no name, so it reads as ''.
+ * The author of a row, as shown: the run ending in a colon just before the message body, colon
+ * taken off. Climbs from the first body part, because a message that names a viewer nests its body
+ * one level deeper with the `@name` first.
  */
-export function extractUsername(row: Element): string | undefined {
-  const name = shownUsername(row);
-  return name === undefined ? undefined : comparable(name);
-}
-
-/** `name` as the filters compare it, in lowercase, or '' for a masked one: it names nobody in particular. */
-export function comparable(name: string): string {
-  return name.includes('*') ? '' : name.toLowerCase();
-}
-
-/** The author as the page shows it, mask included: a line kept after its deletion must not read as the words of the viewer above. */
-export function shownUsername(row: Element): string | undefined {
+function readName(row: Element): string | undefined {
   for (let el = row.querySelector(BODY_PART_SELECTOR); el && el !== row; el = el.parentElement) {
     const raw = el.previousElementSibling?.textContent?.trim();
     if (!raw || !/[：:]$/.test(raw)) continue;
@@ -173,6 +165,41 @@ export function shownUsername(row: Element): string | undefined {
     return name || undefined;
   }
   return undefined;
+}
+
+/** The author as shown. Douyin masks names for anonymous viewers (`Y*****`); a masked name is no name, so it reads as ''. */
+export function extractDisplayName(row: Element): string | undefined {
+  const name = readName(row);
+  return name?.includes('*') ? '' : name;
+}
+
+/**
+ * The author written on a line kept after its deletion, mask included, or the line would read as
+ * the words of the viewer above. Its "-" is carried as in `comparable`: the filters read this name too.
+ */
+export function shownUsername(row: Element): string {
+  return withHyphen(readName(row) ?? '');
+}
+
+/** Whom the message answers, `@name` as the page draws it: apart from the words, so extractMessageText leaves it out. */
+export function extractMention(row: Element): string {
+  return Array.from(row.querySelectorAll(MENTION_SELECTOR), (el) => el.textContent?.trim() ?? '').filter(Boolean).join(' ');
+}
+
+/**
+ * A name as the filters compare it: lowercased, its "-" carried as another hyphen. filters.ts, shared with
+ * sites where no name holds a "-", reads that sign as "_"; Douyin's names are free text and hold both.
+ */
+export function comparable(name: string): string {
+  return withHyphen(name.toLowerCase());
+}
+
+const withHyphen = (name: string): string => name.replaceAll('-', '\u2010');
+
+/** The author, as names are compared. */
+export function extractUsername(row: Element): string | undefined {
+  const name = extractDisplayName(row);
+  return name === undefined ? undefined : comparable(name);
 }
 
 /** Where a translation goes: inside the message's own container, or the row itself. */

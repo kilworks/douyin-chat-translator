@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { channelBlockedBy } from '~/content/filters';
 import { STORAGE_KEY_DEEPL_KEY, STORAGE_KEY_MYMEMORY_EMAIL, STORAGE_KEY_SETTINGS } from './constants';
-import { defaultSettings, exportSettings, importSettings, loadSettings, resetSettings, saveSettings } from './settings';
+import { defaultSettings, exportSettings, importSettings, loadSettings, resetSettings, saveSettings, type Settings } from './settings';
 
 /**
  * Where the DeepL key is stored, asserted against the storage areas themselves.
@@ -323,5 +324,52 @@ describe('restrictStorageAccess', () => {
     expect(calls).toEqual(['TRUSTED_CONTEXTS']);
     expect(warn).toHaveBeenCalledTimes(1);
     warn.mockRestore();
+  });
+});
+
+describe('two saves at once', () => {
+  // The options page and a chat tab write through the same worker: each save read the settings
+  // before the other had written, and the last one put the first change back.
+  it('keeps both changes', async () => {
+    await Promise.all([saveSettings({ targetLang: 'fr' }), saveSettings({ showOriginal: false })]);
+    expect(await loadSettings()).toMatchObject({ targetLang: 'fr', showOriginal: false });
+  });
+
+  it('does not let one refused save block the next', async () => {
+    env.fail.syncSet = true;
+    const refused = saveSettings({ targetLang: 'fr' });
+    await expect(refused).rejects.toThrow('sync write failed');
+    env.fail.syncSet = false;
+    await saveSettings({ showOriginal: false });
+    expect(await loadSettings()).toMatchObject({ targetLang: 'auto', showOriginal: false });
+  });
+
+  it('a reset asked after a save is what stays', async () => {
+    await Promise.all([saveSettings({ targetLang: 'fr' }), resetSettings()]);
+    expect((await loadSettings()).targetLang).toBe('auto');
+  });
+});
+
+// Typed as an address, a room was saved as typed: an allowlist of one kept every room untranslated, that one too.
+describe('a room saved by its address', () => {
+  const ROOM = '100000000001';
+  const saved = (lists: Partial<Settings>): void => void env.sync.set(STORAGE_KEY_SETTINGS, { ...defaultSettings(), ...lists });
+
+  it.each([`https://live.douyin.com/${ROOM}`, `live.douyin.com/${ROOM}/?enter_from=web`])('is read as its number from %s', async (address) => {
+    saved({ whitelistChannels: [address] });
+    expect(channelBlockedBy(await loadSettings(), ROOM)).toBeUndefined();
+    expect(channelBlockedBy(await loadSettings(), '222222222222')).toBe('channel_not_whitelisted');
+    saved({ blacklistChannels: [address] });
+    expect(channelBlockedBy(await loadSettings(), ROOM)).toBe('channel_blacklisted');
+  });
+
+  it('is read as its number from a backup too', async () => {
+    const file = JSON.stringify({ ...defaultSettings(), whitelistChannels: [`https://live.douyin.com/${ROOM}`] });
+    expect(channelBlockedBy(await importSettings(file), ROOM)).toBeUndefined();
+  });
+
+  it('is there once, and the address of no room stays: an allowlist left empty would translate them all', async () => {
+    saved({ whitelistChannels: [`https://live.douyin.com/${ROOM}`, ROOM, 'https://live.douyin.com/', 'some_room'] });
+    expect((await loadSettings()).whitelistChannels).toEqual([ROOM, 'https://live.douyin.com/', 'some_room']);
   });
 });

@@ -51,7 +51,11 @@ nothing is ever sent there.
 
 To translate a chat message, its **text content** (after the extension sets
 aside emoji, URLs, and `@mentions`) is sent to the first translation provider
-of your list. If that one fails, the next one in the list receives the same
+of your list. One exception: a name typed by hand after `@` in Chinese,
+Japanese, Korean or another script that may put no space behind it is sent with
+the line when nothing tells it from the sentence around it (`谢谢@小明的礼物`,
+`@爱吃鱼的猫 你来玩`; the README says when). The mentions Douyin draws apart from
+the words are never sent. If that one fails, the next one in the list receives the same
 text. The default list is Google Translate, then MyMemory. The same goes for the message you are typing while the compose
 preview is on (it is on by default; turn it off in the popup or with Alt+W and
 your drafts go nowhere):

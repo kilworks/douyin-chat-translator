@@ -4,7 +4,7 @@ const { toastSpy, sendSpy } = vi.hoisted(() => ({ toastSpy: vi.fn(), sendSpy: vi
 vi.mock('./injector', () => ({ showToast: toastSpy }));
 vi.mock('~/shared/messages', () => ({ send: sendSpy }));
 
-import { insertIntoComposer, isSuggestionOpen, readComposerText } from './composeUi';
+import { insertIntoComposer, isComposePreviewVisible, isSuggestionOpen, mountComposePreview, readComposerText, unmountComposePreview, updateComposePreview } from './composeUi';
 
 const writeText = vi.fn(() => Promise.resolve());
 
@@ -22,6 +22,49 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.useRealTimers();
   document.body.innerHTML = '';
+});
+
+describe('a mention in the preview', () => {
+  it('is set apart from the Arabic or Hebrew words after it', () => {
+    const box = document.body.appendChild(document.createElement('textarea'));
+    mountComposePreview(box, 'ar', { onInsert: () => undefined });
+    updateComposePreview({ kind: 'ready', text: '@viewer_23 مرحبا', provider: 'google' });
+    const words = document.querySelector('.kt-compose-text');
+    expect(words?.querySelector('bdi')?.textContent).toBe('@viewer_23');
+    expect(words?.textContent).toBe('@viewer_23 مرحبا');
+    unmountComposePreview();
+  });
+});
+
+describe('a press on the preview', () => {
+  /** How many times pressing the shown preview so inserted it, and whether the box kept the focus. */
+  const press = (init: MouseEventInit): { inserted: number; focusKept: boolean } => {
+    const onInsert = vi.fn();
+    mountComposePreview(document.body.appendChild(document.createElement('textarea')), 'en', { onInsert });
+    updateComposePreview({ kind: 'ready', text: 'hello', provider: 'google' });
+    const event = new MouseEvent('mousedown', { bubbles: true, cancelable: true, ...init });
+    document.querySelector('.kt-compose-text')!.dispatchEvent(event);
+    unmountComposePreview();
+    return { inserted: onInsert.mock.calls.length, focusKept: event.defaultPrevented };
+  };
+
+  it('inserts with the left button', () => {
+    expect(press({ button: 0 })).toEqual({ inserted: 1, focusKept: true });
+  });
+
+  it.each([
+    ['middle', 1],
+    ['right', 2],
+  ])('leaves the message alone with the %s button', (_, button) => {
+    expect(press({ button })).toEqual({ inserted: 0, focusKept: true });
+  });
+
+  it('takes Ctrl and a click for the right button on a Mac, where it opens the menu', () => {
+    expect(press({ button: 0, ctrlKey: true }).inserted).toBe(1);
+    vi.stubGlobal('navigator', { platform: 'MacIntel' });
+    expect(press({ button: 0, ctrlKey: true }).inserted).toBe(0);
+    expect(press({ button: 0 }).inserted).toBe(1);
+  });
 });
 
 describe('readComposerText', () => {
@@ -322,5 +365,22 @@ describe('isSuggestionOpen', () => {
   it("sees 7TV's popup too", () => {
     open('floating-container', 120);
     expect(isSuggestionOpen()).toBe(true);
+  });
+});
+
+// Read as gone while it was refreshed, Tab left the message box and Escape was the site's.
+describe('isComposePreviewVisible', () => {
+  it('counts a translation being refreshed, not a first one still on its way', () => {
+    const composer = document.createElement('textarea');
+    document.body.append(composer);
+    mountComposePreview(composer, 'en', { onInsert: () => undefined });
+    updateComposePreview({ kind: 'loading' });
+    expect(isComposePreviewVisible()).toBe(false);
+    updateComposePreview({ kind: 'ready', text: 'hello', provider: 'google' });
+    updateComposePreview({ kind: 'loading' });
+    expect(isComposePreviewVisible()).toBe(true);
+    updateComposePreview({ kind: 'hidden' });
+    expect(isComposePreviewVisible()).toBe(false);
+    unmountComposePreview();
   });
 });

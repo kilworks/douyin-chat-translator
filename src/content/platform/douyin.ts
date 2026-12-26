@@ -25,6 +25,12 @@ export const REPLAY_ROW_SELECTOR = ':not(*)';
 /** The text runs of a message body; emoji are images beside them and stay out. */
 export const TEXT_SELECTOR = '.webcast-chatroom___content-with-emoji-text, [data-a-target="chat-message-text"]';
 
+/** The viewer a message answers, drawn before its text runs (live capture, 2026-12-14). Not a hashed class. */
+export const MENTION_SELECTOR = '.hts-live-text-user';
+
+/** The emoji of a message, one block each: the badges before the name are pictures too. `alt` is the name, `[赞]`. */
+export const EMOTE_SELECTOR = '.webcast-chatroom___content-with-emoji-emoji img[alt]';
+
 /**
  * Notices Douyin draws exactly like a viewer's message (recon2: a follow), so only the whole
  * text tells them apart. 来了 ("arrived") is left out: viewers type it themselves. A gift
@@ -87,4 +93,13 @@ export function channelFromPath(pathname: string): string | undefined {
   const parts = pathname.split('/').filter(Boolean);
   const room = parts.length === 1 ? parts[0] : undefined;
   return room && /^\w+$/.test(room) && !NOT_A_ROOM.has(room) ? room : undefined;
+}
+
+/**
+ * The room in a list entry, which a reader often pastes as an address: `https://live.douyin.com/1?x=1`
+ * gives `1`. Anything else comes back as it is, and the address of a page that is no room comes back empty.
+ */
+export function roomFromAddress(entry: string): string {
+  const path = /^(?:https?:\/\/)?live\.douyin\.com(\/[^?#]*)/i.exec(entry)?.[1];
+  return path === undefined ? entry : (channelFromPath(path) ?? '');
 }

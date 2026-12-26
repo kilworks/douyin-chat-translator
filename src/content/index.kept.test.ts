@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { defaultSettings, type Settings } from '~/shared/settings';
-import { messageRow, douyinChat } from './douyinFixtures';
+import { mentionRow, messageRow, douyinChat, roomMessage } from './douyinFixtures';
 
 /** Translation turned off: nobody watches the rows any more, so a recycled one would show another author's deleted line. */
 let apply: (next: Settings) => void = () => undefined;
@@ -138,6 +138,79 @@ it('keeps nothing for the oldest line trimmed from the top, nor for a chat that 
   for (const el of rowsOf()) el.remove();
   await wait(20);
   expect(words()).toEqual([]);
+  vi.unstubAllGlobals();
+  await wait(600);
+});
+
+it('keeps a line right after a notice of the site, under that notice', async () => {
+  await open(chat(row('ana', 'uno'), row('bob', '关注了'), row('eve', 'tres'), roomMessage('欢迎来到直播间'), row('leo', 'cinco'), row('mia', 'seis')));
+  const rows = rowsOf();
+  rows[2]!.remove();
+  rows[4]!.remove();
+  await wait(20);
+  expect(words()).toEqual(['tres', 'cinco']);
+  expect(rows[1]!.querySelector('.kt-kept-text')?.textContent).toBe('tres');
+  expect(rows[3]!.querySelector('.kt-kept-text')?.textContent).toBe('cinco');
+  vi.unstubAllGlobals();
+  await wait(600);
+});
+
+it('does not bring back a line of a blocked user or with a blocked word', async () => {
+  await open(chat(row('ana', 'uno'), row('Foo-Bar', 'dos'), row('eve', 'tres malo'), mentionRow('cuatro', 'ana', 'leo'), row('mia', 'cinco')));
+  const blocking = { ...on, blockedKeywords: ['malo'], blacklistUsers: ['foo-bar'], hideBlockedUsers: true };
+  apply(blocking);
+  await wait(20);
+  const rows = rowsOf();
+  for (const i of [1, 2, 3]) rows[i]!.remove();
+  await wait(20);
+  expect(words()).toEqual(['cuatro']);
+  vi.unstubAllGlobals();
+  await wait(600);
+});
+
+it('hides a line already kept once its author or one of its words is blocked, and shows it again after', async () => {
+  await open(chat(row('ana', 'uno'), row('Foo-Bar', 'dos'), row('eve', 'tres malo'), row('mia', 'cuatro')));
+  const rows = rowsOf();
+  rows[1]!.remove();
+  rows[2]!.remove();
+  await wait(20);
+  const shown = () => [...document.querySelectorAll<HTMLElement>('.kt-kept')].filter((b) => b.style.display !== 'none').length;
+  expect(shown()).toBe(2);
+  apply({ ...on, blacklistUsers: ['foo-bar'], hideBlockedUsers: true });
+  expect(words()).toEqual(['tres malo']);
+  apply({ ...on, blockedKeywords: ['malo'] });
+  expect(words()).toEqual(['dos']);
+  apply(on);
+  expect(shown()).toBe(2);
+  vi.unstubAllGlobals();
+  await wait(600);
+});
+
+it('empties everything when the live changes, even in a list that stays on the page, and keeps on there', async () => {
+  await open(chat(row('ana', 'uno'), row('bob', 'dos'), row('eve', 'tres'), row('leo', 'cuatro'), row('mia', 'cinco')));
+  rowsOf()[1]!.remove();
+  await wait(20);
+  expect(words()).toEqual(['dos']);
+  history.replaceState(null, '', '/kt_autre');
+  await wait(700);
+  expect(document.querySelector('.kt-kept')).toBeNull();
+  rowsOf()[1]!.remove();
+  await wait(20);
+  expect(words()).toEqual(['tres']);
+  vi.unstubAllGlobals();
+  await wait(600);
+});
+
+it('takes the blocks away when the option is turned off, and keeps nothing after', async () => {
+  await open(chat(row('ana', 'uno'), row('bob', 'dos'), row('eve', 'tres'), row('leo', 'cuatro')));
+  rowsOf()[1]!.remove();
+  await wait(20);
+  expect(words()).toEqual(['dos']);
+  apply({ ...on, keepDeleted: false });
+  expect(document.querySelector('.kt-kept')).toBeNull();
+  rowsOf()[1]!.remove();
+  await wait(20);
+  expect(document.querySelector('.kt-kept')).toBeNull();
   vi.unstubAllGlobals();
   await wait(600);
 });

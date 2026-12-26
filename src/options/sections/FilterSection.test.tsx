@@ -20,11 +20,15 @@ afterEach(() => {
   host = undefined;
 });
 
+/** The card under a heading: two of them hold a language picker. */
+const card = (el: HTMLElement, title: string) =>
+  [...el.querySelectorAll<HTMLElement>('section')].find((s) => s.querySelector('h2')?.textContent === title)!;
+const allowlist = (el: HTMLElement) => card(el, 'Source languages allowlist');
 const filter = (el: HTMLElement) =>
-  el.querySelector<HTMLInputElement>('input[type=text].kt-input')!;
+  allowlist(el).querySelector<HTMLInputElement>('input[type=text].kt-input')!;
 // Scoped to the grid: the section also carries two toggle rows of its own,
 // and counting those made the list look two entries longer than it is.
-const grid = (el: HTMLElement) => el.querySelector<HTMLElement>('.grid.grid-cols-3')!;
+const grid = (el: HTMLElement) => allowlist(el).querySelector<HTMLElement>('.grid.grid-cols-3')!;
 const rows = (el: HTMLElement) => grid(el).querySelectorAll('button[aria-pressed]');
 
 async function type(el: HTMLElement, value: string) {
@@ -161,7 +165,7 @@ describe('channel and user lists', () => {
       expect(described(field(el, id))).toContain('Spaces and commas also separate names.');
     }
     expect(el.textContent!.split('Spaces and commas also separate names.').length - 1).toBe(1);
-    expect(described(field(el, 'kt-blocked-keywords'))).toContain('Each line is one word or phrase.');
+    expect(described(field(el, 'kt-blocked-keywords'))).toContain('One word or phrase per line, or separated by commas. The name of an emote hides the messages that use it.');
   });
 
   it('counts what will be saved while typing, not raw lines', async () => {
@@ -174,6 +178,17 @@ describe('channel and user lists', () => {
     ta.dispatchEvent(new Event('input', { bubbles: true }));
     await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
     expect(described(field(el, 'kt-blacklist-channels'))).toContain('Entries: 3');
+  });
+
+  it('saves the words a comma separates as two, spaces and capitals kept', () => {
+    host = document.createElement('div');
+    document.body.appendChild(host);
+    let saved: string[] | undefined;
+    render(<FilterSection settings={defaultSettings()} onPatch={(p) => (saved = p.blockedKeywords)} />, host);
+    const ta = field(host, 'kt-blocked-keywords');
+    ta.value = 'Good game, spam\n!fish\n10,000 viewers';
+    ta.dispatchEvent(new Event('blur'));
+    expect(saved).toEqual(['Good game', 'spam', '!fish', '10,000 viewers']);
   });
 
   // The stored format does not move: the parsed array, saved on blur.
@@ -210,5 +225,70 @@ describe('allowlist chips', () => {
     render(<FilterSection settings={defaultSettings()} onPatch={() => {}} stats={stats} />, host);
     const count = [...host.querySelectorAll('button[aria-pressed] span')].find((s) => s.textContent === '12');
     expect(count?.getAttribute('aria-hidden')).toBe('true');
+  });
+});
+
+describe('languages I already read', () => {
+  const picker = (el: HTMLElement) => card(el, 'Languages I already read');
+  it('ticks its own list and leaves the allowlist alone', () => {
+    host = document.createElement('div');
+    document.body.appendChild(host);
+    let patch: unknown;
+    render(<FilterSection settings={{ ...defaultSettings(), readLangs: ['es'] }} onPatch={(p) => (patch = p)} />, host);
+    const chips = [...picker(host).querySelectorAll<HTMLElement>('button[aria-pressed]')];
+    expect(chips).toHaveLength(LANGUAGES.length);
+    const on = chips.filter((b) => b.getAttribute('aria-pressed') === 'true');
+    expect(on.map((b) => b.title)).toEqual(['Spanish']);
+    expect([...rows(host)].some((b) => b.getAttribute('aria-pressed') === 'true')).toBe(false);
+    chips.find((b) => b.title === 'French')!.click();
+    expect(patch).toEqual({ readLangs: ['es', 'fr'] });
+    on[0]!.click();
+    expect(patch).toEqual({ readLangs: [] });
+  });
+
+  it('shares no name with the other picker', () => {
+    const names = [...mount().querySelectorAll('button[aria-pressed], input[type=text].kt-input')].map((c) => c.getAttribute('aria-label') ?? c.textContent);
+    expect(names).toHaveLength(2 * (LANGUAGES.length + 1));
+    expect(new Set(names).size).toBe(names.length);
+  });
+
+  it('is empty on a new install', () => {
+    expect(picker(mount()).querySelector('[aria-pressed=true]')).toBeNull();
+  });
+});
+
+describe('blocked users', () => {
+  it('can be hidden, which is off until asked', () => {
+    host = document.createElement('div');
+    document.body.appendChild(host);
+    let patch: unknown;
+    render(<FilterSection settings={defaultSettings()} onPatch={(p) => (patch = p)} />, host);
+    const label = [...host.querySelectorAll('.kt-setting')].find((n) => n.textContent?.includes('Hide messages from blocked users'))!;
+    const box = label.querySelector<HTMLInputElement>('input[type=checkbox], [role=switch]')!;
+    expect(box.checked ?? box.getAttribute('aria-checked') === 'true').toBe(false);
+    box.click();
+    expect(patch).toEqual({ hideBlockedUsers: true });
+  });
+});
+
+describe('a pasted address', () => {
+  it('leaves its name in each list of names', () => {
+    const fields = { 'kt-extra-bots': 'extraBots', 'kt-whitelist-channels': 'whitelistChannels', 'kt-blacklist-channels': 'blacklistChannels', 'kt-blacklist-users': 'blacklistUsers' };
+    host = document.createElement('div');
+    document.body.appendChild(host);
+    let patch: unknown;
+    render(<FilterSection settings={{ ...defaultSettings(), ignoreBots: true }} onPatch={(p) => (patch = p)} />, host);
+    for (const [id, key] of Object.entries(fields)) {
+      const ta = host.querySelector<HTMLTextAreaElement>(`#${id}`)!;
+      ta.value = 'https://live.douyin.com/100000000001?from=web, live.douyin.com/some_Room/\nthree https://live.douyin.com/category/1_2';
+      ta.dispatchEvent(new Event('blur'));
+      expect(patch).toEqual({ [key]: ['100000000001', 'some_room', 'three'] });
+    }
+  });
+});
+
+describe('skipping my own language', () => {
+  it('says what turning it off does not change', () => {
+    expect(mount().textContent).toContain('When off, lines clearly in your language are still skipped.');
   });
 });

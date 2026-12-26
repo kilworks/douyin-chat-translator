@@ -267,3 +267,12 @@ describe('the provider fields', () => {
     expect(input.value).toBe('');
   });
 });
+
+describe('saving DeepL', () => {
+  // routeForBudget looks at the language translated INTO: a Japanese chat read in French uses DeepL.
+  it('says which language decides', () => {
+    const el = mount({ deeplApiKey: 'k' });
+    expect(el.textContent).toContain('What counts is the language you translate into.');
+    expect(el.textContent).not.toContain('used only for European languages');
+  });
+});
