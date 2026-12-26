@@ -133,6 +133,7 @@ describe('a mention in the script of the viewer', () => {
       // No address nor word has an at sign before such a letter.
       ['666@小明 太牛了', '666 太牛了', ['@小明']],
       ['@하늘별 안녕하세요', '안녕하세요', ['@하늘별']],
+      ['@트위치시청자 안녕하세요', '안녕하세요', ['@트위치시청자']],
       ['ありがとう @さくら', 'ありがとう', ['@さくら']],
       ['@小明, 你好 @bob', ', 你好', ['@小明', '@bob']],
       ['merci @Zoë pour le raid', 'merci pour le raid', ['@Zoë']],
@@ -175,6 +176,7 @@ describe('a mention in the script of the viewer', () => {
     '@小明来', '谢谢@小明来', '@小明滚！', '@你好', '@小明早 吃了吗', '谢谢@小明的 礼物很好看',
     // A space further on ends the sentence, not the name: all of it was taken for a name and never translated.
     '@小明今天直播几点开始 好期待', '谢谢@小明的礼物 爱你们', '@小明今天直播几点开始 666', 'lol @小明今天直播几点开始', '@さくら今日は何時から すごい',
+    '@하늘별안녕하세요 👍',
     // So a long name goes with its sentence too: nothing tells it from the lines above.
     '谢谢@爱吃鱼的猫 你来玩', 'merci @爱吃鱼的猫!',
   ])('is not guessed where a sentence may be glued to it: %s', (line) => {

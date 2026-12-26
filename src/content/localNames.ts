@@ -31,7 +31,9 @@ const LATIN_FIRST = String.raw`\w{2,}[^\P{L}\p{Script=Latin}]`;
 /** Too short to hold a name and its sentence. Chinese says something in two letters. */
 const SHORT = String.raw`(?:${LETTER}{2,3}|(?:(?!\p{Script=Han})${LETTER}){4})(?!${LETTER})`;
 
-const NAME_RE = new RegExp(`${SPACED_NAME}|${GLUED_NAME}(?!${NOBODY}|${SAID}|${LATIN_FIRST})(${SHORT})`, 'gu');
+/** Korean puts spaces between its words: a longer name ends at the space, when words follow it. */
+const KOREAN = String.raw`[\p{Script=Hangul}\d_]{5,25}(?=\s+\S*\p{L})`;
+const NAME_RE = new RegExp(`${SPACED_NAME}|${GLUED_NAME}(?!${NOBODY}|${SAID}|${LATIN_FIRST})(${SHORT}|${KOREAN})`, 'gu');
 // Chinese lines hold Latin words too ("lol", "yyds"), so this one is for what the reader writes, never for the chat.
 const IN_SPACED_DRAFT_RE = new RegExp(`${GLUED_NAME}(${LETTER}{2,25})(?!${LETTER})|${SPACED_NAME}`, 'gu');
 

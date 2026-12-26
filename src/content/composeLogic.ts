@@ -33,7 +33,7 @@ export type ComposeAction =
 // Links and @handles the translator must leave untouched in YOUR outgoing message. A link typed
 // without https or www. is one where the chat reads one (LINK_RE). With them, it runs to the next space, as it
 // always did here: the chat's rule ends "https://example.com/wiki/Don't_Panic" at the apostrophe.
-const TYPED_LINK_RE = new RegExp(String.raw`(?:https?://|\bwww\.)\S+|${LINK_RE.source}`, 'giu');
+const TYPED_LINK_RE = new RegExp(String.raw`(?:https?://|\bwww\.(?=[\p{L}\p{N}]))\S+|${LINK_RE.source}`, 'giu');
 // A name does not start inside a word, as in the chat (emoteParser.ts MENTION_RE): "amig@s" is one word.
 // Unless a space was forgotten: before what can be nothing else ("gracias@some_user"), or behind another name.
 // "hola@bob" may be either, like "c@sino": the whole word stays as typed, and no name reaches an engine.

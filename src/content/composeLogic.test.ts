@@ -199,6 +199,9 @@ describe('maskProtected / unmaskProtected', () => {
     const { tokens } = maskProtected("regarde https://example.com/wiki/Don't_Panic, puis (https://example.com/a_(b)).");
     expect(tokens).toEqual(["https://example.com/wiki/Don't_Panic", 'https://example.com/a_(b)']);
   });
+  it('leaves a laugh typed "www..." to the sentence', () => {
+    expect(maskProtected('草www...今日も最高').masked).toContain('今日も最高');
+  });
   // Cut at the wide "！", the end of the address went to the engine.
   it('keeps an address that starts with www up to the space, as one with https', () => {
     for (const link of ['www.example.com/wiki/けいおん！の曲', "www.example.com/wiki/Don't_Panic", 'https://example.com/wiki/けいおん！の曲']) {
