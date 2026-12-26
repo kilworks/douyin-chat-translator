@@ -248,9 +248,12 @@ live: it adds made-up rows the extension reads like real ones.
 
 ### Files shared with the sister extensions
 
-The 346 files listed in [sister.txt](sister.txt) are the same byte for byte in Twitch Chat Translator: engines, cache,
-language detection, settings, popup, options. Never edit one here: fix it there, then copy it. The check compares the two
-(also on every pull request, `.github/workflows/sister.yml`):
+The files listed in [sister.txt](sister.txt) are shared with Twitch Chat Translator, byte for byte: engines, cache,
+language detection, settings, popup, options. Never edit one here: fix it there, then copy it. 294 of the 346 are the
+same today. The 52 others wait for the button that reports a translation, which Douyin does not have (42 language files
+and 5 missing ones), for the option that keeps deleted messages (1 test), or say what differs here (4 files): on-device
+only sends nothing at all, and Douyin draws its rows its own way. The check compares the two, also on every pull request
+(`.github/workflows/sister.yml`), and stays red until then:
 
 ```bash
 node scripts/sister.mjs check ../twitch-chat-translator
