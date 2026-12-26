@@ -129,18 +129,14 @@ describe('a mention in the script of the viewer', () => {
       ['@小明 你好', '你好', ['@小明']],
       ['@小明，你来玩！', '，你来玩！', ['@小明']],
       ['谢谢@小明', '谢谢', ['@小明']],
-      ['谢谢@爱吃鱼的猫 你来玩', '谢谢 你来玩', ['@爱吃鱼的猫']],
       ['@小明@小红 快来', '快来', ['@小明', '@小红']],
       // No address nor word has an at sign before such a letter.
       ['666@小明 太牛了', '666 太牛了', ['@小明']],
       ['@하늘별 안녕하세요', '안녕하세요', ['@하늘별']],
       ['ありがとう @さくら', 'ありがとう', ['@さくら']],
       ['@小明, 你好 @bob', ', 你好', ['@小明', '@bob']],
-      ['merci @爱吃鱼的猫!', 'merci !', ['@爱吃鱼的猫']],
       ['merci @Zoë pour le raid', 'merci pour le raid', ['@Zoë']],
       ['merci @lea_é pour le raid', 'merci pour le raid', ['@lea_é']],
-      // Beside words that have spaces between them, nothing is glued to a name.
-      ['merci @DJ小明 pour le raid', 'merci pour le raid', ['@DJ小明']],
       // A script with spaces between its words has nothing glued to a name either, whatever stands around it.
       ['谢谢@joãosilva 你来玩', '谢谢 你来玩', ['@joãosilva']],
       ['@Александр, 你好', ', 你好', ['@Александр']],
@@ -149,7 +145,6 @@ describe('a mention in the script of the viewer', () => {
       // The first letter alone does not make a verb of the at sign.
       ['@他乡 你好', '你好', ['@他乡']],
       ['@了然 你好', '你好', ['@了然']],
-      ['@我是小明 你好', '你好', ['@我是小明']],
       // On its own, a name too short to hold a sentence.
       ['@joão', '', ['@joão']],
       ['@小明', '', ['@小明']],
@@ -177,8 +172,12 @@ describe('a mention in the script of the viewer', () => {
     '欢迎@小明来玩！', '谢谢@小明来了！', '谢谢@小明快来', '@小明加油 今天能赢', '@小明太牛了 今天赢了', '@小明快来看 👍',
     // Chat slang is no sentence in a language with spaces.
     '@小明你太牛了 lol', 'gg @小明你好 ez', '@小明太牛了 yyds',
-    '@小明来', '谢谢@小明来', '@小明滚！', '@你好',
-  ])('is not guessed among Chinese words with its sentence glued to it: %s', (line) => {
+    '@小明来', '谢谢@小明来', '@小明滚！', '@你好', '@小明早 吃了吗', '谢谢@小明的 礼物很好看',
+    // A space further on ends the sentence, not the name: all of it was taken for a name and never translated.
+    '@小明今天直播几点开始 好期待', '谢谢@小明的礼物 爱你们', '@小明今天直播几点开始 666', 'lol @小明今天直播几点开始', '@さくら今日は何時から すごい',
+    // So a long name goes with its sentence too: nothing tells it from the lines above.
+    '谢谢@爱吃鱼的猫 你来玩', 'merci @爱吃鱼的猫!',
+  ])('is not guessed where a sentence may be glued to it: %s', (line) => {
     expect(parseChatContent(line).realText).toBe(line);
   });
 

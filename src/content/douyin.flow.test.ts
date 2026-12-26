@@ -173,6 +173,13 @@ describe('lines that are not a viewer speaking', () => {
 
 // Typed by hand: a mention Douyin draws as one (mentionRow) stands apart from the text, and is never read.
 describe('a viewer named in the line', () => {
+  it.each(['@小明今天直播几点开始 好期待', '谢谢@小明的礼物 爱你们'])('goes with the sentence glued to the name: %s', async (line) => {
+    document.body.innerHTML = douyinChat(messageRow(line, '观众甲'));
+    run();
+    await flush();
+    expect(translations()).toEqual([`EN:${line}`]);
+    expect(JSON.stringify(translateCalls())).toContain(line);
+  });
   it.each([
     ['谢谢@小明 你来玩', 'EN:谢谢@小明 你来玩'],
     ['@小明 今天来玩吗', '@小明 EN:今天来玩吗'],

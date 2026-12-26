@@ -178,11 +178,12 @@ English · French · Spanish · Portuguese · Portuguese (Brazil) · German · I
 
 - Writing in the chat is untested on the real site (above).
 - Signed out, Douyin masks viewers' names, so muting a user or hiding their messages only works on the names you can see.
-- In a Chinese sentence, a name typed in Chinese after `@` stays out of what is translated when a space follows it, or when
-  it is three characters or fewer before a sign or the end of the line. Typed right against the rest of its sentence
-  (`谢谢@小明的礼物`), or when it reads like one (`@天黑了吗`), it cannot be told from it and is sent with the line. Of a name
-  that starts in Latin letters (`@DJ小明`), only that start stays out. A mention Douyin draws apart from the words is never
-  sent.
+- In the chat, a name typed in Chinese after `@` stays out of what is translated only when it has two or three characters
+  (four in Japanese or Korean) and a space, a sign or the end of the line follows. A longer one (`@爱吃鱼的猫 你来玩`), one typed
+  right against the rest of its sentence (`谢谢@小明的礼物 爱你们`), or one that reads like a sentence (`@小明来`) cannot be told
+  from it: the line is sent whole, name included, because a sentence left untranslated costs more than a name sent. Of a
+  name that starts in Latin letters (`@DJ小明`), only that start stays out. In what you write in a language that puts spaces
+  between words, the whole name stays out. A mention Douyin draws apart from the words is never sent.
 - When the languages you already read or your source language allowlist name Chinese or Japanese, a line whose characters
   are the same in both is asked again after a reload or in another tab, instead of taken from the saved translations.
 - The notices Douyin draws exactly like a message are recognised by their text. A new wording would be translated until
