@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Writing Korean, Vietnamese or Chinese in Chrome on a Mac: Cmd+Enter over a word still open inserts the translation once the word closes. The key was lost, and nothing happened.
 - Options: with "On-device only" in a browser that cannot translate on your computer, the page says that the chat is not translated. It said that the online engines translate everything. The texts about saving DeepL, skipping your own language and the writing preview say what the extension really does.
+- A chat flooded with emoji costs less again: a message with no sign of an address is no longer searched for one.
 - An address with an apostrophe or a quote in it ("https://example.com/a'b?token=abc") stays whole, and so does one without https when more of it follows wide punctuation ("x.com/a，b?token=abc"). Their end was sent to the translation service. A sentence around a site is still translated.
 - In the writing preview, a name or an address right behind a laugh typed "www..." stays as typed ("www...@별빛"). It was sent to the translation service.
 - An address followed by wide punctuation and by another https glued behind a letter ("https://example.com/a，seehttps://example.com/b?token=abc") stays whole. Its end was sent to the translation service.

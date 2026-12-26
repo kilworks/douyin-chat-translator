@@ -1,4 +1,4 @@
-import { LINK_RE, linkMark, trimLink } from '~/shared/links';
+import { linkMark, linksIn, trimLink } from '~/shared/links';
 import { SHOUTED_END } from '~/shared/normalize';
 import type { TextToken } from '~/shared/types';
 import { localNameRe } from './localNames';
@@ -59,7 +59,7 @@ export function parseChatContent(content: string, keep?: KeepWords): ParsedConte
     });
   }
 
-  for (const match of content.matchAll(LINK_RE)) {
+  for (const match of linksIn(content)) {
     if (match.index === undefined) continue;
     const href = trimLink(match[0]);
     if (overlaps(markers, match.index, match.index + href.length)) continue;
