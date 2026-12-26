@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ChatObserver } from './observer';
 import { douyinChat, emoji, messageRow } from './douyinFixtures';
+import { findAllRows } from './selectors';
 
 /** The list holding rows: the one the observer binds. */
 const boundList = (): Element =>
@@ -333,7 +334,7 @@ describe('a row with nothing to translate', () => {
     const list = boundList();
     const holder = document.createElement('div');
     holder.innerHTML = messageRow('', 'bob', emoji());
-    const lone = holder.querySelector('.webcast-chatroom___item')!;
+    const lone = findAllRows(holder)[0]!;
     list.append(holder.firstElementChild!);
     const told: [Element, boolean][] = [];
     const obs = new ChatObserver(() => {}, () => false, (row, deleted) => void told.push([row, deleted]));
