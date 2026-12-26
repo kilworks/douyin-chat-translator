@@ -199,6 +199,12 @@ describe('maskProtected / unmaskProtected', () => {
     const { tokens } = maskProtected("regarde https://example.com/wiki/Don't_Panic, puis (https://example.com/a_(b)).");
     expect(tokens).toEqual(["https://example.com/wiki/Don't_Panic", 'https://example.com/a_(b)']);
   });
+  // Cut at the wide "！", the end of the address went to the engine.
+  it('keeps an address that starts with www up to the space, as one with https', () => {
+    for (const link of ['www.example.com/wiki/けいおん！の曲', "www.example.com/wiki/Don't_Panic", 'https://example.com/wiki/けいおん！の曲']) {
+      expect(maskProtected(`${link} 見て`).tokens, link).toEqual([link]);
+    }
+  });
   it('leaves the question mark of an Arabic sentence to the engine', () => {
     const { masked, tokens } = maskProtected('هل رأيت discord.gg/abc؟');
     expect(tokens).toEqual(['discord.gg/abc']);

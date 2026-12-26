@@ -22,6 +22,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Writing Korean, Vietnamese or Chinese in Chrome on a Mac: Cmd+Enter over a word still open inserts the translation once the word closes. The key was lost, and nothing happened.
+- Options: with "On-device only" in a browser that cannot translate on your computer, the page says that the chat is not translated. It said that the online engines translate everything. The texts about saving DeepL, skipping your own language and the writing preview say what the extension really does.
+- A Chinese or Japanese sentence right behind an address that starts with https or www is translated: in "https://example.com/a，太好笑了", everything up to the next space was taken for the address. Wide punctuation such as "，" "。" "！" now ends it, unless the address already has a "?" or a "#", or a "/", "?", "&", "=" or "#" follows before the next space or the next https: then it stays whole, and nothing of it is sent. A title in a pair of wide brackets, such as "C（言語）", stays in the address too.
+- In the writing preview, an address that starts with www is kept up to the next space, as one with https is.
 - A line whose translation was still on its way when you changed the reading language no longer comes back in the old language.
 - With "Translate a channel only after I switch it on in the bar", the popup said "Paused on this channel" about a channel you had simply not started. It now says "Not started on this channel", with a Start button, in all 43 languages.
 - A single very busy chat no longer uses up the request budget shared by all the channels you have open, and a message repeated while its translation is still on the way no longer counts against its channel's budget.
@@ -69,7 +73,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Options, Filters: a filter changed while a room was paused, or translation off, applies as soon as it is back on.
 - Back on the tab, a line that arrived meanwhile is read once instead of twice, and the count of the bar takes a line that a changed setting lets through.
 - An @name inside a sentence stays in its place in the translation. "merci à @a et @b pour le raid" came back as "@a @b thanks to and for the raid". The translation service still does not see the name, not even one typed against a Chinese word ("谢谢@name"), and names that open a message stay in front.
-- A name typed in Chinese after @ is a name too, in the chat and in the writing preview. "谢谢@小明 你来玩" and "merci @小明 pour le cadeau" sent it to the translation service, which could change it. Chinese puts no space between words, so a name typed right against the rest of its sentence ("谢谢@小明的礼物") is still translated with it.
+- A short name typed in Chinese after @ is a name too, in the chat and in the writing preview. "谢谢@小明 你来玩" and "merci @小明 pour le cadeau" sent it to the translation service, which could change it. Chinese puts no space between words, so a longer name, or one typed right against the rest of its sentence ("谢谢@小明的礼物 爱你们"), is still translated with it.
 - The name of someone who already wrote in the chat, typed without its "@", stays as typed in the translation when it cannot be an ordinary word ("Bob_99", "BlueMoon"). Signed out, Douyin masks most names, so this only works on the names you can see.
 - English chat slang is translated by what it means: "he is cooked", "no cap", "he got clapped" or "this game is mid" came back as cooked food, a bottle cap, applause and a half. Expressions that can also be meant literally are left as they are.
 - Chat slang in French, Spanish, Portuguese, German, Italian, Turkish, Polish, Russian, Indonesian, Japanese, Korean and Arabic is translated by what it means, for about 110 expressions: "oh la vache" came back as "oh the cow", "ないす" as "Noisu". The message on screen does not change.
