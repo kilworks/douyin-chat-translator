@@ -37,7 +37,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Writing in Chinese, Japanese, Korean and the other languages with their own script: a short line such as "petit stream" is no longer spelled out by sound when you read in French, Spanish, Portuguese or Italian. Common stream phrases ("bon stream", "bonne année", "dommage", "que crack") are translated by what they mean.
 - When someone writes a message, then another, then the first one again, the first line keeps its translation after you change the reading language or the display, or scroll back up to it. It was taken for a repeat of the later one and stayed untranslated.
 - Options, Filters: picking one variant of a language in the allowlist takes the others too. "Portuguese (Brazil)" alone let no Portuguese message through.
-- Options, Filters: an address pasted in a list, such as "live.douyin.com/123", counts as the room. It matched nothing, and in the channel allowlist it stopped every translation.
+- Options, Filters: an address pasted in a list, such as "live.douyin.com/123", counts as the room, those already saved included. It matched nothing, and in the channel allowlist it stopped every translation.
 - A message you write that Google translates no longer puts Google ahead of a working DeepL for the next minute of reading.
 - Your glossary writes "$" signs exactly as you typed them.
 - When a group of messages hangs at one service, the next service is asked in its place. A timer one millisecond late used to leave these lines untranslated.

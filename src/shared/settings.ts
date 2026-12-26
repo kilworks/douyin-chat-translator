@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { roomFromAddress } from '~/content/platform/douyin';
 import { FAVORITE_LANGS_MAX, GA_MEASUREMENT_ID, MIN_TEXT_LENGTH, PAUSED_CHANNELS_MAX, STORAGE_KEY_DEEPL_KEY, STORAGE_KEY_MYMEMORY_EMAIL, STORAGE_KEY_SETTINGS } from './constants';
 import { AUTO, isSupportedLang } from './languages';
 
@@ -8,6 +9,15 @@ const langSetting = z
   .string()
   .default(AUTO)
   .transform((v) => (v === AUTO || isSupportedLang(v) ? v : AUTO));
+
+/**
+ * A list of rooms, each by the number in its address. Version 1.0.0 saved a pasted address whole, which
+ * matched no room. The address of a page that is no room stays: an allowlist left empty translates them all.
+ */
+const roomList = z
+  .array(z.string())
+  .default([])
+  .transform((list) => [...new Set(list.map((entry) => roomFromAddress(entry) || entry))]);
 
 export const ProviderOrderSchema = z.array(
   z.enum(['google', 'deepl', 'mymemory', 'lingva']),
@@ -120,8 +130,8 @@ export const SettingsSchema = z.object({
   hideBlockedUsers: z.boolean().default(false),
   // A line containing one of these is hidden from chat, not just left untranslated.
   blockedKeywords: z.array(z.string()).default([]),
-  blacklistChannels: z.array(z.string()).default([]),
-  whitelistChannels: z.array(z.string()).default([]),
+  blacklistChannels: roomList,
+  whitelistChannels: roomList,
   sourceLangAllowlist: z.array(z.string()).default([]),
   // Languages the reader already reads: left as they are, everything else is translated.
   readLangs: z.array(z.string()).default([]),
