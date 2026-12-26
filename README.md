@@ -181,6 +181,8 @@ English · French · Spanish · Portuguese · Portuguese (Brazil) · German · I
 - In a Chinese sentence, a name typed in Chinese after `@` stays out of what is translated when a space follows it, or when
   it is four characters or fewer before a sign or the end of the line. Typed right against the rest of its sentence
   (`谢谢@小明的礼物`), it cannot be told from it, and is sent with it. A mention Douyin draws apart from the words is never sent.
+- When the languages you already read or your source language allowlist name Chinese or Japanese, a line whose characters
+  are the same in both is asked again after a reload or in another tab, instead of taken from the saved translations.
 - The notices Douyin draws exactly like a message are recognised by their text. A new wording would be translated until
   it is added to `NOTICE_TEXT`.
 - No deletion mark was seen on Douyin: if a message is removed from the list, its translation goes with the row, but a
