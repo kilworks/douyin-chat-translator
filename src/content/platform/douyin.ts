@@ -78,6 +78,9 @@ export const COMPOSE_SELECTORS = [
   ].flatMap((place) => [`${place} textarea`, `${place} ${EDITABLE}`]),
 ];
 
+/** The button that sends the box. Read in three public userscripts, 2026-12-29: the real one is drawn for a signed-in viewer only, never seen here. */
+export const SEND_BUTTON = '.webcast-chatroom___send-btn';
+
 /** The row of the message box, where the language chip sits. Drawn for a signed-in viewer only. */
 export const ACTION_BAR_SELECTOR = '.webcast-chatroom___input-container';
 
