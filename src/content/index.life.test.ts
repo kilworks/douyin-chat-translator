@@ -177,6 +177,78 @@ describe('a setting changed when the page is already on a paused live', () => {
   });
 });
 
+describe('a line of the channel before, on screen when the page is already on a paused one', () => {
+  /** What the paused channel gives once resumed. */
+  const reprendre = async (copie: string, over: Partial<Settings> = {}): Promise<string[]> => {
+    recues.length = 0;
+    enPause = [];
+    annoncer({ ...reglages(), ...over });
+    await attendre(60);
+    return recues.filter((x) => x.startsWith(`${copie}:`));
+  };
+
+  it.each<[string, string, Partial<Settings>]>([
+    ['oq', 'a display setting', { displayStyle: 'inline' }],
+    ['or', 'a blocked word', { blockedKeywords: ['zzz'] }],
+  ])('stays its own (%s, %s changed before the address poll)', async (copie, _quoi, over) => {
+    enPause = ['9104'];
+    page(chat('9105'));
+    await injecter(copie);
+    history.replaceState(null, '', chat('9104'));
+    annoncer({ ...reglages(), ...over });
+    await attendre(60);
+    expect(await reprendre(copie, over)).toEqual([]);
+  });
+
+  it('stays its own when a scroll stops before the address poll', async () => {
+    // The poll is held back: the scroll is the first to meet the change.
+    const intervalle = globalThis.setInterval;
+    vi.spyOn(globalThis, 'setInterval').mockImplementation(((fn: () => void, ms?: number) =>
+      ms === 500 ? 0 : intervalle(fn, ms)) as unknown as typeof setInterval);
+    enPause = ['9104'];
+    page(chat('9105'));
+    await injecter('os');
+    // On the same channel the scroll reads again what has no translation.
+    recues.length = 0;
+    liste().dispatchEvent(new Event('scroll'));
+    await attendre(900);
+    expect(recues.filter((x) => x.startsWith('os:'))).toEqual(['os:hola amigo que tal']);
+
+    liste().dispatchEvent(new Event('scroll'));
+    history.replaceState(null, '', chat('9104'));
+    await attendre(900);
+    expect(await reprendre('os')).toEqual([]);
+  });
+});
+
+describe('a setting changed before the address poll', () => {
+  it.each<[string, string, Partial<Settings>]>([
+    ['ou', 'a display setting', { displayStyle: 'inline' }],
+    ['ov', 'a blocked word', { blockedKeywords: ['zzz'] }],
+  ])('reads each line of the channel just opened once (%s, %s)', async (copie, _quoi, over) => {
+    page(chat('9105'));
+    await injecter(copie);
+    recues.length = 0;
+    history.replaceState(null, '', chat('9111'));
+    liste().innerHTML = rangee('buenas noches a todos', 5) + rangee('que buena partida', 6);
+    annoncer({ ...reglages(), ...over });
+    await attendre(60);
+    expect(recues.filter((x) => x.startsWith(`${copie}:`))).toEqual([`${copie}:buenas noches a todos`, `${copie}:que buena partida`]);
+  });
+
+  it('leaves nothing reading a page that has no channel', async () => {
+    page(chat('9105'));
+    await injecter('ow');
+    recues.length = 0;
+    history.replaceState(null, '', '/');
+    annoncer({ ...reglages(), displayStyle: 'inline' });
+    await attendre(700);
+    liste().insertAdjacentHTML('beforeend', rangee('que buena partida', 6));
+    await attendre(60);
+    expect(recues.filter((x) => x.startsWith('ow:'))).toEqual([]);
+  });
+});
+
 describe('a live paused by the same change that keeps deleted lines', () => {
   it('leaves the next one read when the page is already on it', async () => {
     page(chat('kt_actif'));
