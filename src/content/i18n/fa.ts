@@ -52,7 +52,7 @@ export const fa: Record<string, string> = {
   skipNoModel: 'هنوز مدلی روی دستگاه برای زبان آن نیست',
   skipNoise: 'فقط ایموجی، نماد یا خنده است',
   skipPrefix: 'ترجمه نشد: $REASON$',
-  skipReadLang: 'زبان آن را از قبل می‌خوانید',
+  skipReadLang: 'زبان آن را بلدید',
   skipSame: 'ترجمه با متن اصلی یکی بود',
   skipSameLang: 'از قبل به زبان شماست',
   skipSlang: 'فقط اصطلاحات عامیانه چت است',

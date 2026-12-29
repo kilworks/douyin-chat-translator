@@ -64,7 +64,7 @@ export const sl: Record<string, string> = {
   toastCopied: 'Prevod je kopiran. Prilepite ga s Ctrl+V.',
   toastQuota: 'Kvota ponudnika $PROVIDER$ je dosežena. Preklop na naslednjega ponudnika.',
   toastSwitched: 'Preklop na $PROVIDER$',
-  usageAskBody: 'Enkrat na dan anonimni števci: uporabljene storitve, napake, hitrost. Nikoli vaša sporočila, imena ali kanali.',
+  usageAskBody: 'Enkrat na dan anonimno štetje: uporabljene storitve, napake, hitrost. Brez vaših sporočil, imen in kanalov.',
   usageAskNo: 'Ne, hvala',
   usageAskShare: 'Deli',
   usageAskTitle: 'Nam pomagate izboljšati $NAME$?',

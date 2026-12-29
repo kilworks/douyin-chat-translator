@@ -59,7 +59,7 @@ export const th: Record<string, string> = {
   skipCommand: 'เป็นคำสั่งสำหรับบอตในแชท',
   skipTooLong: 'ยาวเกินขีดจำกัดขนาด',
   skipTooShort: 'สั้นกว่าจำนวนอักขระขั้นต่ำของคุณ ($COUNT$)',
-  toastAllDown: 'บริการแปลทุกตัวใช้ไม่ได้ จะลองใหม่เร็ว ๆ นี้',
+  toastAllDown: 'บริการแปลทุกตัวใช้ไม่ได้ จะลองใหม่ในอีกสักครู่',
   toastChatNotFound: '$NAME$: ไม่พบแชท อาจต้องอัปเดต',
   toastCopied: 'คัดลอกคำแปลแล้ว วางด้วย Ctrl+V',
   toastQuota: 'โควตา $PROVIDER$ เต็มแล้ว สลับไปใช้บริการถัดไป',
