@@ -251,7 +251,7 @@ npm run icons            # the PNG icons, from the SVG
 
 Stack: Manifest V3, Vite 8, TypeScript 7, Preact 11, Tailwind 4, built on Node 26.
 
-Beyond the unit tests, 44 offline gates load the built extension into a real browser, drive it and assert what it does, with
+Beyond the unit tests, 45 offline gates load the built extension into a real browser, drive it and assert what it does, with
 a Douyin page and the translation engine both answered locally (`test/e2e/douyin-dom.mjs`, cut from the recon). They need
 Playwright, which is deliberately not a dependency: point `UX_KIT` at a folder whose `node_modules` holds it, or run
 `npm i -D playwright`.
@@ -269,8 +269,8 @@ live: it adds made-up rows the extension reads like real ones.
 ### Files shared with the sister extensions
 
 The files listed in [sister.txt](sister.txt) are shared with Twitch Chat Translator, byte for byte: engines, cache,
-language detection, settings, popup, options. Never edit one here: fix it there, then copy it. 294 of the 346 are the
-same today. The 52 others wait for the button that reports a translation, which Douyin does not have (42 language files
+language detection, settings, popup, options. Never edit one here: fix it there, then copy it. Fixes brought from Kick
+Chat Translator on 2026-12-29 came without its new features, so some of them differ. Others wait for the button that reports a translation, which Douyin does not have (42 language files
 and 5 missing ones), for the option that keeps deleted messages (1 test), or say what differs here (4 files): on-device
 only sends nothing at all, and Douyin draws its rows its own way. The check compares the two, also on every pull request
 (`.github/workflows/sister.yml`), and stays red until then:

@@ -35,7 +35,7 @@ function blockOf(row: Element, list: Element): Element | undefined {
   const same = [...list.querySelectorAll(`.${KEPT_CLASS}`)].filter((b) => b.querySelector('.kt-kept-text')?.textContent === text);
   const own = same.map((b) => b.querySelector('.kt-kept-tr'));
   for (const tr of own) tr?.remove();
-  translateKept(row, text, `${text} `);
+  translateKept(row, text, `${text} `, '');
   const block = same.find((b) => b.querySelector('.kt-kept-tr'));
   block?.querySelector('.kt-kept-tr')?.remove();
   same.forEach((b, i) => own[i] && b.append(own[i]));

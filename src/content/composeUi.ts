@@ -13,7 +13,7 @@ import { flagEl } from '~/shared/flags';
 import { computePanelGeom } from './composeLogic';
 import { send } from '~/shared/messages';
 import { showToast } from './injector';
-import { msg } from './msg';
+import { chatLang, msg } from './msg';
 
 const COMPOSE_ID = 'kt-compose-bar';
 
@@ -37,6 +37,8 @@ interface ComposeUi {
 }
 
 let ui: ComposeUi | undefined;
+/** The language of the message in the preview, which its badge shows. */
+let writingIn = '';
 
 /** Read the plain text currently in the composer (textarea/input value or contenteditable text). */
 export function readComposerText(el: HTMLElement): string {
@@ -73,6 +75,7 @@ export function mountComposePreview(
   panel.id = COMPOSE_ID;
   panel.className = 'kt-compose';
   panel.dataset.state = 'hidden';
+  panel.lang = chatLang();
 
   // Read-only badge of the auto-detected output language (the channel's language).
   // No manual picker, the target is detected, not configured.
@@ -234,7 +237,7 @@ export function updateComposePreview(state: ComposeUiState): void {
       return;
     case 'ready':
       // Emotes read as their name, not as Kick's [emote:id:name] markup.
-      setChatWords(textEl, state.text.replace(/\[emote:\d+:([^\]\s]+)\]/g, '$1'));
+      setChatWords(textEl, state.text.replace(/\[emote:\d+:([^\]\s]+)\]/g, '$1'), writingIn);
       if (panel.dataset.state === 'hidden') noteHintShown();
       panel.dataset.state = 'ready';
       ui.reposition();
@@ -373,6 +376,7 @@ export function setComposeTargetLang(lang: string): void {
 }
 
 function setTargetBadge(el: HTMLElement, lang: string): void {
+  writingIn = lang;
   el.replaceChildren(flagEl(lang) ?? lang.toUpperCase().slice(0, 2));
   el.title = msg('composeAutoTip', 'Auto · writing in $LANG$', [
     getLang(lang)?.native ?? lang.toUpperCase(),
@@ -407,6 +411,11 @@ export function unmountComposePreview(): void {
 
 // ─── Writing the translation back into Douyin's message box ──────────────────
 
+/** A write still on its way: the box holds the old words until `done`. */
+export interface PendingWrite {
+  done: Promise<unknown>;
+}
+
 /**
  * Insert `text` into the composer, replacing its current content. Falls back to
  * the clipboard (with a toast) when the editor genuinely doesn't accept the write.
@@ -416,7 +425,7 @@ export function unmountComposePreview(): void {
  * `beforeinput`/insertText over a full selection as the fallback. Either way the page may
  * refuse, cut or undo the write a frame later, so success is checked async.
  */
-export function insertIntoComposer(el: HTMLElement, text: string, mode: 'insert' | 'copy'): void {
+export function insertIntoComposer(el: HTMLElement, text: string, mode: 'insert' | 'copy'): PendingWrite | void {
   if (mode === 'copy') {
     copyAndToast(text);
     return;
@@ -440,7 +449,7 @@ export function insertIntoComposer(el: HTMLElement, text: string, mode: 'insert'
     // reachable there (a browser without world MAIN): the DOM replace.
     for (const old of document.querySelectorAll('[data-kt-composer]')) old.removeAttribute('data-kt-composer');
     el.dataset.ktComposer = '';
-    void send({ type: 'compose.write', text, before: raw })
+    const done = send({ type: 'compose.write', text, before: raw })
       .then((r) => r.type === 'ack', () => false)
       .then((written) => {
         if (!written && el.textContent !== raw) {
@@ -451,6 +460,7 @@ export function insertIntoComposer(el: HTMLElement, text: string, mode: 'insert'
         if (!written) replaceAll(el, text);
         rescueIfLost(el, before, text);
       });
+    return { done };
   } catch {
     copyAndToast(text);
   }

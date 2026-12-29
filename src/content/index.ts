@@ -5,6 +5,7 @@ import type { Settings } from '~/shared/settings';
 import { fetchSettings, patchSettings, watchSettings } from '~/shared/settingsClient';
 import { rootLogger } from '~/shared/logger';
 import { TranslationPipeline } from './pipeline';
+import { isAsking } from './asking';
 import {
   HANDLED_SELECTOR,
   applyChatScheme,
@@ -41,7 +42,7 @@ import { FILTER_KEYS, LANG_BLOCKED_ASK, settingsDiffer, START_ASK, START_SET } f
 import { localEngine } from './localEngine';
 import { channelFromPath as extractChannelSlug, logPlatform, refresh7TV, ROW_SELECTOR } from './platform';
 import { resolveBrowserLang, withFavorite } from '~/shared/languages';
-import { memoriserLangueChaine, vueDeChaine } from '~/shared/channelLang';
+import { memoriserLangueChaine, vueDeChaine, type ChannelPause } from '~/shared/channelLang';
 import { readStarted, setStarted } from '~/shared/startedChannels';
 import { EXT_NAME, PAUSED_CHANNELS_MAX, ROUTE_POLL_MS } from '~/shared/constants';
 import { msg as localised, setChatTable, setContentLocale } from './msg';
@@ -125,6 +126,8 @@ async function main(): Promise<void> {
   // reads this, and so do the language names in the chip menu.
   // Awaited: nothing is mounted yet, so the chat never shows English first.
   await loadChatTable(setContentLocale(settings.uiLang));
+  // Another copy may have come during this wait too: nothing is mounted yet.
+  if (document.documentElement.getAttribute(ATTR_INSTANCE) !== INSTANCE) return;
 
   // The 58 KB stylesheet goes in with the first thing that draws (a chat route,
   // the bar): home, browse and search pages do not get it for nothing.
@@ -158,6 +161,9 @@ async function main(): Promise<void> {
    * il ajoute ou retire la chaine courante de `pausedChannels`. Avant, mettre en
    * pause sur un stream eteignait le produit sur tous les autres, dans tous les
    * onglets, et durablement.
+   *
+   * Seule exception : allumer depuis le bandeau pendant que l'interrupteur
+   * general est eteint le rallume aussi, sinon le bouton ne fait rien.
    *
    * Tout ce qui lit `enabled` recoit cette vue : le pipeline, la composition et
    * le bandeau. Aucun de ces modules n'a eu a changer. La langue retenue pour
@@ -251,6 +257,15 @@ async function main(): Promise<void> {
   }
   localEngine.onChange(refreshChip);
 
+  const paintBar = (): void => updateFloatingBar(vueLocale(), isWaiting(), !settings.enabled);
+  /** A change made on the bar, which shows it before it is written: refused (sync quota), the bar goes back to what is true. */
+  const patchFromBar = (patch: Partial<Settings>, pause?: ChannelPause, undo?: () => void): void =>
+    void patchSettings(patch, pause).catch(() => {
+      if (estOrphelin()) return;
+      undo?.();
+      paintBar();
+    });
+
   let barPolling = false;
   function mountBar(): void {
     if (!settings.showFloatingBar) return;
@@ -261,6 +276,8 @@ async function main(): Promise<void> {
     if (barPolling) return; // a host-search loop is already running
     barPolling = true;
     const tryMount = (attempt = 0): void => {
+      // From a timer set before an update: the new copy would take this bar, whose buttons are dead, for its own.
+      if (estOrphelin()) return;
       const host = findChatPanel();
       if (host) {
         // A bar left behind in the hidden copy of the panel is not a mounted bar.
@@ -275,18 +292,31 @@ async function main(): Promise<void> {
         }
         mountFloatingBar(host, vueLocale(), {
           onToggle: (enabled) => {
-            const slug = currentSlug;
+            // Nothing attached the route yet when translation and the writing preview were both off.
+            const slug = currentSlug ?? extractChannelSlug(location.pathname);
             // Hors d'une chaine il n'y a rien a mettre en pause localement, donc
             // le bouton retombe sur l'interrupteur general.
-            if (!slug) return void patchSettings({ enabled });
+            if (!slug) return patchFromBar({ enabled });
+            // Switched off for every channel (popup, shortcut): on here means on again, or the
+            // bar read "Translating" over a chat nothing reads.
+            const general = enabled && !settings.enabled ? { enabled } : {};
             // Manual start: the bar switches the open channel on or off for this tab. Nothing is written to the settings.
-            if (settings.startMode === 'manual') return void startHere(slug, enabled);
             const sansElle = settings.pausedChannels.filter((c) => c !== slug);
-            void patchSettings({
-              pausedChannels: enabled
-                ? sansElle
-                : [slug, ...sansElle].slice(0, PAUSED_CHANNELS_MAX),
-            });
+            if (settings.startMode === 'manual') {
+              const waited = !started.has(slug);
+              startHere(slug, enabled);
+              // Paused before manual start was chosen: starting it here lifts that too.
+              const resume = enabled && settings.pausedChannels.includes(slug) ? { slug, on: false } : undefined;
+              if (resume || Object.keys(general).length > 0) patchFromBar(general, resume, () => waited && startHere(slug, false));
+              return;
+            }
+            // Full: dropping the oldest would turn that channel back on without a word.
+            if (!enabled && sansElle.length >= PAUSED_CHANNELS_MAX) {
+              paintBar();
+              showToast(localised('barPausedFull', 'Not paused: $N$ channels are already paused', [String(sansElle.length)]));
+              return;
+            }
+            patchFromBar(general, { slug, on: !enabled });
           },
           // Picking on the bar seeds the favourites, the same way picking in
           // the composer already did. That is the whole configuration step for
@@ -294,7 +324,7 @@ async function main(): Promise<void> {
           // switches between rise to the top by being used, and nobody has to
           // go and declare them on a settings page.
           onTargetLang: (targetLang) =>
-            void patchSettings({
+            patchFromBar({
               targetLang,
               ...(settings.rememberChannelLang && currentSlug
                 ? {
@@ -318,7 +348,7 @@ async function main(): Promise<void> {
             void localEngine.download(pairs.length ? pairs : localEngine.downloadablePairs());
           },
           onUsageAnswer: (share) => void patchSettings({ usageStats: share, usageStatsAsked: true }),
-        }, isWaiting());
+        }, isWaiting(), !settings.enabled);
         refreshChip();
         barPolling = false;
         return;
@@ -404,7 +434,7 @@ async function main(): Promise<void> {
     pipeline.updateSettings(vue);
     compose.updateSettings(vue);
     syncKept(vue);
-    updateFloatingBar(vue, isWaiting());
+    updateFloatingBar(vue, isWaiting(), !settings.enabled);
 
     if (!slug) {
       observer.stop();
@@ -489,6 +519,19 @@ async function main(): Promise<void> {
   );
 
   /**
+   * The lines to read again, or undefined when the chat is not to be read. The address may name another channel
+   * that the poll has not seen yet: caught up with first, while the marks still say where each line was read.
+   * A line that this has just read is left out: its answer is on the way.
+   */
+  function handledRows(root: ParentNode): HTMLElement[] | undefined {
+    const marks = new Map<HTMLElement, string | null>();
+    for (const row of root.querySelectorAll<HTMLElement>(`:is(${ROW_SELECTOR})[data-kt-id]`)) marks.set(row, row.getAttribute('data-kt-id'));
+    if (extractChannelSlug(location.pathname) !== currentSlug) attachForRoute();
+    if (!currentSlug || !vueLocale().enabled) return undefined;
+    return [...marks].filter(([row, mark]) => row.getAttribute('data-kt-id') === mark).map(([row]) => row);
+  }
+
+  /**
    * Hand back to the observer every line it marked but never translated.
    *
    * A row is marked as soon as the observer sees it, whatever the pipeline then
@@ -505,18 +548,23 @@ async function main(): Promise<void> {
    * to reach the same verdict.
    */
   function retryUntranslated(root: ParentNode, why: string): void {
-    const retried = forgetUntranslated(root);
+    const handled = handledRows(root);
+    if (!handled) return;
+    const retried = forgetUntranslated(handled);
     if (retried === 0) return;
     log.debug(`${why}: retrying ${retried} untranslated rows`);
     readAgain();
   }
 
   /** Unmarks those rows, so that the next scan reads them; how many. */
-  function forgetUntranslated(root: ParentNode): number {
+  function forgetUntranslated(rows: Iterable<HTMLElement>): number {
     let retried = 0;
-    for (const row of root.querySelectorAll<HTMLElement>(`:is(${ROW_SELECTOR})[data-kt-id]`)) {
+    for (const row of rows) {
       if (row.style.display === 'none') continue;
       if (row.querySelector(HANDLED_SELECTOR)) continue;
+      // Still waiting for its answer, its "…" not drawn yet: the site's own scroll to a new line is a
+      // scroll too, and the sweep that follows it asked a slow line a second time.
+      if (isAsking(row)) continue;
       if (pickInjectionTarget(row).hasAttribute('title')) continue;
       row.removeAttribute('data-kt-id');
       retried++;
@@ -555,7 +603,7 @@ async function main(): Promise<void> {
       stoppedWhileHidden = false;
       // Unmarked before the one scan below: a line that scan reads is still waiting for its answer,
       // so a retry after it took the same line for one left alone and read it a second time.
-      const retried = vueLocale().enabled && settings.pauseWhenHidden ? forgetUntranslated(document) : 0;
+      const retried = vueLocale().enabled && settings.pauseWhenHidden ? forgetUntranslated(document.querySelectorAll<HTMLElement>(`:is(${ROW_SELECTOR})[data-kt-id]`)) : 0;
       // Whatever the settings say now: it was this handler that stopped it.
       // Started already when a setting changed meanwhile, and polling: it reads the lines now.
       if ((stopped && vueLocale().enabled) || retried > 0) {
@@ -635,7 +683,8 @@ async function main(): Promise<void> {
    * line from memory and reaches no engine.
    */
   function retranslateHandledRows(): void {
-    const rows = document.querySelectorAll(`:is(${ROW_SELECTOR})[data-kt-id]`);
+    const rows = handledRows(document);
+    if (!rows) return;
     for (const row of rows) {
       removeAllArtifacts(pickInjectionTarget(row));
       row.removeAttribute('data-kt-id');
@@ -680,7 +729,7 @@ async function main(): Promise<void> {
     // Ahead of everything that redraws below, so the bar and the chip come back
     // in the language that was just chosen rather than one change late.
     const locale = setContentLocale(next.uiLang);
-    updateFloatingBar(vue, isWaiting());
+    updateFloatingBar(vue, isWaiting(), !settings.enabled);
     applyShowOriginal(next.showOriginal);
     applyDisplayStyle(next.displayStyle);
     // Off, here or for this live, takes every kept line away at once.
@@ -689,7 +738,7 @@ async function main(): Promise<void> {
     refreshChip();
     void loadChatTable(locale).then(() => {
       if (estOrphelin()) return;
-      updateFloatingBar(vueLocale(), isWaiting());
+      paintBar();
       refreshChip();
       relabelKept(document);
     });
@@ -707,6 +756,15 @@ async function main(): Promise<void> {
     // A hidden and paused tab does this when it is shown again.
     else if (vue.enabled && !(document.hidden && vue.pauseWhenHidden) && settingsDiffer(read, vue, HIDING_KEYS)) {
       retryUntranslated(document, 'filters changed');
+    }
+
+    // "Pause when hidden" turned off from the popup or the options while this tab is hidden: its chat is wanted now.
+    if (vue.enabled && wasEnabled && document.hidden && prev.pauseWhenHidden && !vue.pauseWhenHidden) {
+      const handled = handledRows(document);
+      if (handled) {
+        forgetUntranslated(handled);
+        readAgain();
+      }
     }
 
     if (vue.enabled && !wasEnabled) attachForRoute(true);
