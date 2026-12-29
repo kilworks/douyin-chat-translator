@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import type { CloudProviderId, Settings } from '~/shared/settings';
 import { send } from '~/shared/messages';
 import type { ProviderStatus } from '~/shared/types';
+import { localNumber } from '~/shared/i18n';
 import { useT } from '~/shared/i18nContext';
 import { Check } from '../components/Check';
 import { EngineCard } from './EngineCard';
@@ -36,7 +37,7 @@ interface Props {
  * pas une valeur locale, et le rafraichir en continu depenserait du quota pour
  * mesurer du quota.
  */
-function DeeplQuota({ apiKey, plan }: { apiKey: string; plan: Settings['deeplPlan'] }) {
+function DeeplQuota({ apiKey, plan, uiLang }: { apiKey: string; plan: Settings['deeplPlan']; uiLang: string }) {
   const t = useT();
   const configured = apiKey !== '';
   const [usage, setUsage] = useState<{ count: number; limit: number } | undefined>(undefined);
@@ -71,7 +72,7 @@ function DeeplQuota({ apiKey, plan }: { apiKey: string; plan: Settings['deeplPla
       <div class="mb-1 flex items-baseline justify-between text-[12px]">
         <span class="text-kick-muted">{t('used this month')}</span>
         <span class="tabular-nums text-kick-text">
-          {usage.count.toLocaleString()} / {usage.limit.toLocaleString()} ({pct}%)
+          {localNumber(usage.count, uiLang)} / {localNumber(usage.limit, uiLang)} ({pct}%)
         </span>
       </div>
       {/* La barre double le chiffre, elle ne le remplace pas : une jauge seule
@@ -263,7 +264,7 @@ export function ProviderSection({ settings, providers, onPatch }: Props) {
       <section class="kt-card space-y-3">
         <h2 class="kt-section">DeepL</h2>
         {/* Quota lives next to the key and plan so the reader sees remaining allowance where they configure it. */}
-        <DeeplQuota apiKey={settings.deeplApiKey} plan={settings.deeplPlan} />
+        <DeeplQuota apiKey={settings.deeplApiKey} plan={settings.deeplPlan} uiLang={settings.uiLang} />
         <div class="kt-row">
           <label class="kt-label" for={keyId}>{t('API key')}</label>
           <div class="flex items-center gap-2">
