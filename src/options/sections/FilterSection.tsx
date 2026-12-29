@@ -10,7 +10,7 @@ import { flagClass } from '~/shared/flags';
 import { forSearch, splitWords } from '~/shared/normalize';
 import { roomFromAddress } from '~/content/platform/douyin';
 import { ignoredGlossaryLines } from '~/shared/glossary';
-import { numberField } from '../numberField';
+import { NumberInput } from '../components/NumberInput';
 
 interface Props {
   settings: Settings;
@@ -98,17 +98,7 @@ export function FilterSection({ settings, onPatch, stats }: Props) {
               )}
             </div>
           </div>
-          {/* The heading beside it is a plain div, so nothing connects the two
-              for a screen reader: axe reports the field as unlabelled. */}
-          <input
-            aria-label={t('Minimum message length')}
-            type="number"
-            class="kt-input"
-            min={1}
-            max={50}
-            value={settings.minTextLength}
-            {...numberField(1, 50, settings.minTextLength, (n) => onPatch({ minTextLength: n }))}
-          />
+          <NumberInput label={t('Minimum message length')} min={1} max={50} value={settings.minTextLength} onCommit={(v) => onPatch({ minTextLength: v })} />
         </div>
       </section>
 

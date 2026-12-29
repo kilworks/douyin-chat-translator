@@ -24,6 +24,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - The lines of the live you just left, still on screen, are no longer taken for those of a paused live you open, when you change a setting or stop scrolling in the same half second. They were translated, as if said there, once you resumed it.
+- The switches of the popup and its "order in options" link are easier to press with a finger: 24 px high instead of 20 and 16, at the same popup size.
+- Japanese and Korean chat: `ﾅｲｽ` handed back as `ナイス` is no longer shown as a translation, an English line with `(づ￣ ³￣)づ` or `ヾ(´〇`)ノ` is no longer taken for Japanese, a name such as `yabai123` stays as typed inside a line of Japanese in Latin letters, and a Korean particle typed right after a link with a query goes back to the sentence.
+- Firefox: closing the options with a number half typed saved it. 190 on the way to 19000 in the cache size deleted most of the cache. Only a higher number is kept then, and in Chrome too, where a number still being typed was lost.
+- Firefox: every page, popup and chat opened left a "blocked eval" error in the console. The settings reader no longer tries it.
+- Firefox, in Korean, on a very narrow options page: the title of the engine card was cut in two.
 - In the writing preview, words in Chinese, Japanese, Korean or another script written without spaces, glued behind a bare www address ("www.example.comで見て"), are translated. With a path, a query, a fragment or a sign-in, nothing of it is sent.
 - A line MyMemory reads as Traditional Chinese is badged as such, and no longer as Simplified Chinese.
 - The tooltip of a line left for being too short is written in the language of the chat, and no longer in English.
@@ -84,6 +89,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - After an update of the extension with the chat open, the bar could stay on screen with buttons that did nothing until the page was reloaded.
 - A settings file is no longer refused whole for one value this version cannot read: that setting stays as it was. An old one no longer brings back the old default engine.
 - A JSON file that is no settings file ("{"foo":1}") is refused with a message. It was accepted, and put every setting back to its default.
+- When Google refused and the next service had nothing to say about a line (too long for it, or left blank), the bar went on saying "Translating" over a chat left as it was. The refusal is now what counts.
+- Pausing translation while a translation was still being written into the message box did not stop it: the text could change after the pause.
+- A file of another program that shares one setting name with ours ("targetLang", "enabled") was accepted as a settings file, and put every other setting back to its default. It is refused; the files exported by every published version still come in.
 - On a full disk, the first start of the day stopped halfway, and old translations were no longer cleaned up.
 - Writing Korean, Vietnamese or Chinese in Chrome on a Mac: Cmd+Enter over a word still open inserts the translation once the word closes. The key was lost, and nothing happened.
 - Options: with "On-device only" in a browser that cannot translate on your computer, the page says that the chat is not translated. It said that the online engines translate everything. The texts about saving DeepL, skipping your own language and the writing preview say what the extension really does.
@@ -169,7 +177,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Searching a language by its Korean name found nothing until each syllable was whole.
 - Korean text of the site itself was broken at its spaces only, a rule meant for our own text.
 - One damaged language in the stored settings put every setting back to its default.
-- With the default budget, a long fast chat spent its requests a little faster than it came back, then lost lines. Under a quarter of the budget, lines are grouped a little more instead.
+- With the default budget, a long fast chat spent its requests a little faster than it came back, then lost lines. Under a quarter of the budget, lines are grouped a little more instead, and only as long as the budget asks for.
 - While every translation service rested, each line it refused still used up the budget, and the lines after the rest were refused too.
 - The interface in 42 languages was read line by line and about a thousand texts were corrected. Four of them said the opposite of the English in Hungarian, Vietnamese, Tamil and Bulgarian, among them "chat text is never encrypted". The last texts added spoke to the reader formally in catalogues written informally, and options such as "On-device" were used as if they were the subject of a sentence.
 - After an outage, one line no service can translate stopped all the other lines waiting from being asked again. They now go on without it.
