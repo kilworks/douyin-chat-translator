@@ -455,8 +455,12 @@ export function insertIntoComposer(el: HTMLElement, text: string, mode: 'insert'
   }
 }
 
+/** Ends the write on its way, if there is one. */
+let endWrite = (): void => undefined;
+
 /** The box was left for another one, or the preview is off: what is on its way to it is neither written nor copied. */
 export function abandonWrite(): void {
+  endWrite();
   document.querySelector('[data-kt-composer]')?.removeAttribute('data-kt-composer');
 }
 
@@ -474,6 +478,7 @@ function writeFromPage(el: HTMLElement, text: string, before: string, raw: strin
   };
   let change = (_end: string): void => undefined;
   const changed = new Promise<string>((ok) => (change = ok));
+  endWrite = () => change('changed');
   const changes = new MutationObserver(() => {
     // The mark gone, the words that move are the page script's: its answer follows.
     if (!unwritten() || readComposerText(el).trim() === before) return;
