@@ -12,7 +12,7 @@ import {
 } from './langMenu';
 import { CHAT_PANEL_SELECTOR, findChatPanel } from './selectors';
 import { firstKept } from './kept';
-import { chatDir, msg } from './msg';
+import { chatDir, chatLang, msg } from './msg';
 import { EXT_NAME } from '~/shared/constants';
 import { channelBlockedBy } from './filters';
 import { channelFromPath as extractChannelSlug } from './platform';
@@ -58,6 +58,7 @@ export function showToast(message: string): void {
   // would flip its inset too, and send it across the page from the chat.
   const text = document.createElement('div');
   text.dir = chatDir();
+  text.lang = chatLang();
   text.textContent = message;
   el.appendChild(text);
   document.body.appendChild(el);
@@ -373,7 +374,8 @@ export function inject(
   const inline = style === 'inline';
   const el = document.createElement(inline || replace ? 'span' : 'div');
   el.className = replace ? TRANS_REPLACE_CLASS : inline ? TRANS_INLINE_CLASS : TRANS_CLASS;
-  el.appendChild(withBadges(result.translatedText, flag, provider, result.detectedLang));
+  const target = settings.targetLang === 'auto' ? resolveBrowserLang() : settings.targetLang;
+  el.appendChild(withBadges(result.translatedText, target, flag, provider, result.detectedLang));
   if (onRetry) el.appendChild(makeRetry(onRetry));
   // #8, Click-to-copy translation.
   attachCopyHandler(el as HTMLElement, result.translatedText);
@@ -391,7 +393,7 @@ function badgeLangue(code: string): HTMLElement {
   return el;
 }
 
-function withBadges(text: string, flag: string, provider: string, detectedLang?: string): DocumentFragment {
+function withBadges(text: string, lang: string, flag: string, provider: string, detectedLang?: string): DocumentFragment {
   const frag = document.createDocumentFragment();
   if (flag) {
     const f = badgeLangue(flag);
@@ -403,7 +405,7 @@ function withBadges(text: string, flag: string, provider: string, detectedLang?:
     frag.appendChild(f);
   }
   const t = document.createElement('span');
-  setChatWords(t, text);
+  setChatWords(t, text, lang);
   frag.appendChild(t);
   if (provider) {
     const p = document.createElement('span');
@@ -519,6 +521,7 @@ function showUsageAsk(bar: HTMLElement): void {
   ask.id = USAGE_ASK_ID;
   ask.className = 'kt-ask';
   ask.dir = chatDir();
+  ask.lang = chatLang();
   const title = document.createElement('strong');
   title.textContent = msg('usageAskTitle', 'Help improve $NAME$?', [EXT_NAME]);
   ask.setAttribute('aria-label', title.textContent);
@@ -571,6 +574,7 @@ export function mountFloatingBar(container: Element, settings: Settings, h: Floa
   bar.id = FLOAT_ID;
   liveBar = bar;
   bar.className = 'kt-float';
+  bar.lang = chatLang();
 
   const dot = document.createElement('span');
   dot.className = 'kt-float-dot';
@@ -700,6 +704,7 @@ export function mountFloatingBar(container: Element, settings: Settings, h: Floa
   // and the chip's menu already use: hang it off the body, where `fixed` means
   // what the placement code assumes. It also survives Kick adding a transform
   // anywhere above the bar, which no amount of care inside the bar would.
+  langMenu.lang = chatLang();
   document.body.appendChild(langMenu);
 
   const count = document.createElement('span');

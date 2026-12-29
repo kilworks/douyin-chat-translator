@@ -460,7 +460,7 @@ describe('keeping a deleted message', () => {
     const row = rowsNow()[1]!;
     takeOff(row);
     expect(line(blocks()[0], 'tr')).toBeUndefined();
-    translateKept(row, '你说得对', 'you are right');
+    translateKept(row, '你说得对', 'you are right', 'en');
     const tr = blocks()[0]!.querySelector('.kt-kept-tr')!;
     const late = { target: blocks()[0]!, addedNodes: [tr] as unknown as NodeList };
     fire([late]);
@@ -492,7 +492,7 @@ describe('keeping a deleted message', () => {
     const row = rowsNow()[1]!;
     takeOff(row);
     obs.stop();
-    translateKept(row, '对', 'right');
+    translateKept(row, '对', 'right', 'en');
     obs.start();
     obs.stop();
     expect(line(blocks()[0], 'tr')).toBe('@bbb right');
