@@ -83,6 +83,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - An Arabic, Persian or Hebrew translation that starts with a link was drawn left to right. It now reads right to left.
 - After an update of the extension with the chat open, the bar could stay on screen with buttons that did nothing until the page was reloaded.
 - A settings file is no longer refused whole for one value this version cannot read: that setting stays as it was. An old one no longer brings back the old default engine.
+- A JSON file that is no settings file ("{"foo":1}") is refused with a message. It was accepted, and put every setting back to its default.
 - On a full disk, the first start of the day stopped halfway, and old translations were no longer cleaned up.
 - Writing Korean, Vietnamese or Chinese in Chrome on a Mac: Cmd+Enter over a word still open inserts the translation once the word closes. The key was lost, and nothing happened.
 - Options: with "On-device only" in a browser that cannot translate on your computer, the page says that the chat is not translated. It said that the online engines translate everything. The texts about saving DeepL, skipping your own language and the writing preview say what the extension really does.
@@ -177,6 +178,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The options page stayed empty when the settings could not be read at first: it now asks again until they come.
 - A face drawn with one sign was sent as words when it had arms, "m(**)m" or "＼(**)／", and a bow right after a Japanese or Korean word left its second "m".
 - "(★★★☆☆)", "($$/$$$)", "($$$+)" and "(+/-)" were taken for faces and left out of the translation.
+- So were "($$ - $$$)", "($/€/£)" and "(★/★★★)". And "ありがとうo(^_^)o" left its first "o" as a word.
 - Searching a language by its Korean name found nothing on the first consonant of a syllable.
 - Two quick changes of interface language could leave the bar in the first one, marked as the second.
 - A line refused because all channels together had reached the limit still used up one request of its own channel.
