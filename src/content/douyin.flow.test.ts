@@ -58,13 +58,13 @@ describe('a translated row whose text is replaced where it stands', () => {
     run();
     await flush();
     expect(translations()).toEqual(['EN:今天的直播真的很好看']);
-    document.querySelector('.webcast-chatroom___content-with-emoji-text')!.textContent = '主播唱歌的声音太好听了';
+    document.querySelector('.webcast-chatroom___content-with-emoji-text')!.textContent = '歌手唱歌的声音太好听了';
     await flush();
-    expect(translations()).toEqual(['EN:主播唱歌的声音太好听了']);
+    expect(translations()).toEqual(['EN:歌手唱歌的声音太好听了']);
   });
 
   const A = '今天的直播真的很好看';
-  const B = '主播唱歌的声音太好听了';
+  const B = '歌手唱歌的声音太好听了';
   const body = (): Element => document.querySelector('.webcast-chatroom___content-with-emoji-text')!;
   const start = async (): Promise<void> => {
     document.body.innerHTML = douyinChat(messageRow(A, '观众甲'));
@@ -166,7 +166,7 @@ describe('lines that are not a viewer speaking', () => {
       document.body.innerHTML = douyinChat(messageRow(text, '观众甲'));
       run();
       await flush();
-      expect(translations()).toEqual([`EN:${text}`]);
+      expect(translations()).toEqual([`EN:${text.replace('主播', 'streamer')}`]);
     },
   );
 });

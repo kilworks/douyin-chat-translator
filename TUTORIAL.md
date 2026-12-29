@@ -138,7 +138,6 @@ Where it isn't available, the extension uses the cloud chain instead. Nothing to
 ## Handy options
 
 In **Options**:
-   The bar then says **"Chat in your language"**.
 
 - **Filters**: skip bots, mute users or rooms, hide lines containing a word, or translate only
   the languages you pick. *(Leave these empty if you want everything translated.)*
@@ -162,6 +161,7 @@ Run down this list:
    hiding everything. Clear them, or use **Options, Advanced, Reset all settings to defaults**.
 5. **Same language**: messages already in your target language aren't translated. Douyin chat is almost
    all Chinese, so a Chinese reading language leaves nearly everything alone.
+   The bar then says **"Chat in your language"**.
 6. **DeepL not used?** Make sure the key is pasted **and** DeepL is in the chain (Options,
    Providers), with **Plan = Free** for an `:fx` key.
 
