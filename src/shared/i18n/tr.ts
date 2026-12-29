@@ -278,4 +278,6 @@ export const tr: Record<string, string> = {
   "When off, lines clearly in your language are still skipped. Only the doubtful ones may be translated.": "Kapalıyken de açıkça senin dilinde olan satırlar atlanır. Yalnızca şüpheli olanlar çevrilebilir.",
   "This browser cannot translate on your computer: with this strategy, incoming chat is not translated.": "Bu tarayıcı bilgisayarında çeviri yapamıyor: bu stratejiyle gelen sohbet çevrilmez.",
   "Keep messages deleted by a moderator": "Moderatörün sildiği mesajları sakla",
+  "Translate slang": "Argoyu çevir",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "Argo ve kısaltmalar önce sade sözlerle yazılır: \"tysm for the sub\", \"abonelik için çok teşekkürler\" olarak okunur. Kapalıyken mesajlar yazıldığı gibi çevrilir.",
 };

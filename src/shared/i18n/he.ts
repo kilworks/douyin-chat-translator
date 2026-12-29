@@ -278,4 +278,6 @@ export const he: Record<string, string> = {
   "When off, lines clearly in your language are still skipped. Only the doubtful ones may be translated.": "כשזה כבוי, שורות שהן בבירור בשפה שלך עדיין מדולגות. רק שורות שיש בהן ספק עשויות להיות מתורגמות.",
   "This browser cannot translate on your computer: with this strategy, incoming chat is not translated.": "הדפדפן הזה לא יכול לתרגם במחשב שלך: עם האסטרטגיה הזו הצ'אט הנכנס לא מתורגם.",
   "Keep messages deleted by a moderator": "השאר הודעות שנמחקו על ידי מודרטור",
+  "Translate slang": "תרגום סלנג",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "סלנג וקיצורים נכתבים קודם במילים פשוטות: \"tysm for the sub\" נקרא \"תודה רבה על המינוי\". כשהאפשרות כבויה, ההודעות מתורגמות כפי שנכתבו.",
 };

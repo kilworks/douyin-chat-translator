@@ -278,4 +278,6 @@ export const ja: Record<string, string> = {
   "When off, lines clearly in your language are still skipped. Only the doubtful ones may be translated.": "オフにしても、明らかにあなたの言語で書かれた行はスキップされます。翻訳されることがあるのは、判断がつかない行だけです。",
   "This browser cannot translate on your computer: with this strategy, incoming chat is not translated.": "このブラウザでは端末上で翻訳できません。この翻訳方法では、受信チャットは翻訳されません。",
   "Keep messages deleted by a moderator": "モデレーターが削除したメッセージを残す",
+  "Translate slang": "スラングを翻訳",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "スラングや略語を、先に普通の言葉に直します。「tysm for the sub」は「サブスク本当にありがとう」と読み取ります。オフにすると、入力されたまま翻訳します。",
 };

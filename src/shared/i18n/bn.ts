@@ -278,4 +278,6 @@ export const bn: Record<string, string> = {
   "When off, lines clearly in your language are still skipped. Only the doubtful ones may be translated.": "বন্ধ থাকলেও যে লাইন স্পষ্টতই আপনার ভাষায়, তা বাদ যায়। শুধু সন্দেহজনক লাইনগুলো অনুবাদ হতে পারে।",
   "This browser cannot translate on your computer: with this strategy, incoming chat is not translated.": "এই ব্রাউজার আপনার কম্পিউটারে অনুবাদ করতে পারে না: এই কৌশলে আসা চ্যাট অনুবাদ হয় না।",
   "Keep messages deleted by a moderator": "মডারেটরের মুছে ফেলা মেসেজ রাখুন",
+  "Translate slang": "স্ল্যাং অনুবাদ",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "স্ল্যাং ও সংক্ষিপ্ত শব্দ আগে সহজ কথায় লেখা হয়: \"tysm for the sub\" পড়া হয় \"সাবস্ক্রিপশনের জন্য অনেক ধন্যবাদ\"। বন্ধ থাকলে বার্তা যেমন লেখা তেমনই অনুবাদ হয়।",
 };

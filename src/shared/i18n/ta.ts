@@ -278,4 +278,6 @@ export const ta: Record<string, string> = {
   "When off, lines clearly in your language are still skipped. Only the doubtful ones may be translated.": "முடக்கினாலும், தெளிவாக உங்கள் மொழியில் உள்ள வரிகள் தவிர்க்கப்படும். சந்தேகமானவை மட்டுமே மொழிபெயர்க்கப்படலாம்.",
   "This browser cannot translate on your computer: with this strategy, incoming chat is not translated.": "இந்த உலாவியால் உங்கள் கணினியில் மொழிபெயர்க்க முடியாது: இந்த உத்தியில் வரும் அரட்டை மொழிபெயர்க்கப்படாது.",
   "Keep messages deleted by a moderator": "மாடரேட்டர் நீக்கிய செய்திகளை வைத்திருக்கவும்",
+  "Translate slang": "கொச்சையை மொழிபெயர்",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "கொச்சைச் சொற்களும் சுருக்கங்களும் முதலில் எளிய சொற்களில் எழுதப்படும்: \"tysm for the sub\" என்பது \"சந்தாவுக்கு மிக்க நன்றி\" என்று படிக்கப்படும். அணைத்தால், செய்திகள் தட்டச்சு செய்தபடியே மொழிபெயர்க்கப்படும்.",
 };

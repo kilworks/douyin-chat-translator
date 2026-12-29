@@ -278,4 +278,6 @@ export const ar: Record<string, string> = {
   "When off, lines clearly in your language are still skipped. Only the doubtful ones may be translated.": "عند الإيقاف، يستمر تخطي الأسطر التي هي بلغتك بوضوح. الأسطر المشكوك فيها وحدها قد تُترجم.",
   "This browser cannot translate on your computer: with this strategy, incoming chat is not translated.": "لا يستطيع هذا المتصفح الترجمة على جهازك: مع هذا الأسلوب لا تُترجم الدردشة الواردة.",
   "Keep messages deleted by a moderator": "الاحتفاظ بالرسائل التي حذفها مشرف",
+  "Translate slang": "ترجمة العامية",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "تُكتب العامية والاختصارات بكلمات واضحة أولًا: «tysm for the sub» تُقرأ «شكرًا جزيلًا على الاشتراك». عند الإيقاف، تُترجم الرسائل كما كُتبت.",
 };

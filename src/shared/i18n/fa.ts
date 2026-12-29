@@ -278,4 +278,6 @@ export const fa: Record<string, string> = {
   "When off, lines clearly in your language are still skipped. Only the doubtful ones may be translated.": "اگر خاموش باشد، خط‌هایی که به‌روشنی به زبان شما هستند باز هم رد می‌شوند. فقط موارد مشکوک ممکن است ترجمه شوند.",
   "This browser cannot translate on your computer: with this strategy, incoming chat is not translated.": "این مرورگر نمی‌تواند روی رایانه شما ترجمه کند: با این روش چت ورودی ترجمه نمی‌شود.",
   "Keep messages deleted by a moderator": "نگه داشتن پیام‌هایی که مدیر چت حذف کرده است",
+  "Translate slang": "ترجمهٔ عامیانه",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "اصطلاحات عامیانه و مخفف‌ها اول به زبان ساده نوشته می‌شوند: «tysm for the sub» به‌صورت «خیلی ممنون بابت اشتراک» خوانده می‌شود. وقتی خاموش است، پیام‌ها همان‌طور که نوشته شده‌اند ترجمه می‌شوند.",
 };

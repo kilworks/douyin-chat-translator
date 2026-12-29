@@ -278,4 +278,6 @@ export const th: Record<string, string> = {
   "When off, lines clearly in your language are still skipped. Only the doubtful ones may be translated.": "เมื่อปิด บรรทัดที่เป็นภาษาของคุณอย่างชัดเจนจะยังถูกข้าม มีเพียงบรรทัดที่ไม่แน่ใจเท่านั้นที่อาจถูกแปล",
   "This browser cannot translate on your computer: with this strategy, incoming chat is not translated.": "เบราว์เซอร์นี้แปลบนคอมพิวเตอร์ของคุณไม่ได้ เมื่อใช้กลยุทธ์นี้ แชทที่เข้ามาจะไม่ถูกแปล",
   "Keep messages deleted by a moderator": "เก็บข้อความที่ถูกลบโดยผู้ดูแล",
+  "Translate slang": "แปลสแลง",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "สแลงและตัวย่อจะถูกเขียนเป็นคำธรรมดาก่อน: \"tysm for the sub\" อ่านเป็น \"ขอบคุณมากสำหรับการสมัครสมาชิก\" เมื่อปิด ข้อความจะถูกแปลตามที่พิมพ์",
 };

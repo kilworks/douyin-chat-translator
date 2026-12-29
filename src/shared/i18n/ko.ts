@@ -278,4 +278,6 @@ export const ko: Record<string, string> = {
   "When off, lines clearly in your language are still skipped. Only the doubtful ones may be translated.": "꺼도 내 언어인 것이 분명한 줄은 계속 건너뜁니다. 확실하지 않은 줄만 번역될 수 있습니다.",
   "This browser cannot translate on your computer: with this strategy, incoming chat is not translated.": "이 브라우저는 컴퓨터에서 직접 번역할 수 없습니다. 이 번역 방식에서는 받은 채팅이 번역되지 않습니다.",
   "Keep messages deleted by a moderator": "모더레이터가 삭제한 메시지 유지",
+  "Translate slang": "은어 번역",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "은어와 줄임말을 먼저 쉬운 말로 풀어 씁니다. \"tysm for the sub\"는 \"구독 정말 고마워요\"로 읽습니다. 끄면 메시지를 입력된 그대로 번역합니다.",
 };

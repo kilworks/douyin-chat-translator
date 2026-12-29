@@ -278,4 +278,6 @@ export const ms: Record<string, string> = {
   "When off, lines clearly in your language are still skipped. Only the doubtful ones may be translated.": "Apabila dimatikan, baris yang jelas dalam bahasa anda tetap dilangkau. Hanya yang meragukan mungkin diterjemah.",
   "This browser cannot translate on your computer: with this strategy, incoming chat is not translated.": "Pelayar ini tidak boleh menterjemah pada komputer anda: dengan strategi ini, sembang masuk tidak diterjemah.",
   "Keep messages deleted by a moderator": "Simpan mesej yang dipadam oleh moderator",
+  "Translate slang": "Terjemah slanga",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "Slanga dan singkatan ditulis dahulu dalam perkataan biasa: \"tysm for the sub\" dibaca \"terima kasih banyak atas langganan\". Jika dimatikan, mesej diterjemah seperti yang ditaip.",
 };

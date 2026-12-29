@@ -278,4 +278,6 @@ export const it: Record<string, string> = {
   "When off, lines clearly in your language are still skipped. Only the doubtful ones may be translated.": "Se è disattivato, le righe chiaramente nella tua lingua vengono comunque ignorate. Solo quelle dubbie possono essere tradotte.",
   "This browser cannot translate on your computer: with this strategy, incoming chat is not translated.": "Questo browser non può tradurre sul tuo computer: con questa strategia la chat in arrivo non viene tradotta.",
   "Keep messages deleted by a moderator": "Mantieni i messaggi eliminati da un moderatore",
+  "Translate slang": "Traduci lo slang",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "Slang e abbreviazioni vengono prima scritti in parole chiare: «tysm for the sub» si legge «grazie mille per l'abbonamento». Se disattivato, i messaggi vengono tradotti così come sono stati scritti.",
 };
