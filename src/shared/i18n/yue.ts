@@ -307,4 +307,6 @@ export const yue: Record<string, string> = {
   "When off, lines clearly in your language are still skipped. Only the doubtful ones may be translated.": "熄咗之後，明顯係你語言嘅訊息仍然會略過。只有唔肯定嘅先有可能翻譯。",
   "This browser cannot translate on your computer: with this strategy, incoming chat is not translated.": "呢個瀏覽器冇辦法喺你部電腦上翻譯：用呢個策略，收到嘅聊天唔會翻譯。",
   "Keep messages deleted by a moderator": "保留管理員刪除咗嘅訊息",
+  "Translate slang": "翻譯潮語",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "潮語同縮寫會先寫成易明嘅字：「tysm for the sub」會讀成「好多謝你訂閱」。熄咗嘅話，訊息會照原文翻譯。",
 };

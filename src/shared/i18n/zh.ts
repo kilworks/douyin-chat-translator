@@ -307,4 +307,6 @@ export const zh: Record<string, string> = {
   "When off, lines clearly in your language are still skipped. Only the doubtful ones may be translated.": "关闭后，明显是你的语言的消息仍会跳过。只有不确定的消息才可能被翻译。",
   "This browser cannot translate on your computer: with this strategy, incoming chat is not translated.": "此浏览器无法在你的电脑上翻译：使用此策略时，收到的聊天不会被翻译。",
   "Keep messages deleted by a moderator": "保留被管理员删除的消息",
+  "Translate slang": "翻译俚语",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "俚语和缩写会先改写成通俗的说法：“tysm for the sub”会读作“非常感谢你的订阅”。关闭后，消息按原文翻译。",
 };

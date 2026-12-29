@@ -313,4 +313,6 @@ export const pl: Record<string, string> = {
   "When off, lines clearly in your language are still skipped. Only the doubtful ones may be translated.": "Gdy to wyłączysz, wiersze wyraźnie w twoim języku nadal są pomijane. Przetłumaczone mogą zostać tylko te niepewne.",
   "This browser cannot translate on your computer: with this strategy, incoming chat is not translated.": "Ta przeglądarka nie potrafi tłumaczyć na komputerze: przy tej strategii przychodzący czat nie jest tłumaczony.",
   "Keep messages deleted by a moderator": "Zachowaj wiadomości usunięte przez moderatora",
+  "Translate slang": "Tłumacz slang",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "Slang i skróty są najpierw zapisywane zwykłymi słowami: „tysm for the sub” jest czytane jako „bardzo dziękuję za subskrypcję”. Po wyłączeniu wiadomości są tłumaczone tak, jak je napisano.",
 };

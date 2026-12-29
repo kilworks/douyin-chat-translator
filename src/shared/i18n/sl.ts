@@ -278,4 +278,6 @@ export const sl: Record<string, string> = {
   "When off, lines clearly in your language are still skipped. Only the doubtful ones may be translated.": "Ko je izklopljeno, se vrstice, ki so očitno v vašem jeziku, še vedno preskočijo. Prevedejo se lahko samo dvomljive.",
   "This browser cannot translate on your computer: with this strategy, incoming chat is not translated.": "Ta brskalnik ne more prevajati v vašem računalniku: s to strategijo se dohodni klepet ne prevaja.",
   "Keep messages deleted by a moderator": "Ohrani sporočila, ki jih je izbrisal moderator",
+  "Translate slang": "Prevajaj sleng",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "Sleng in okrajšave se najprej zapišejo z običajnimi besedami: »tysm for the sub« se prebere kot »najlepša hvala za naročnino«. Ko je izklopljeno, se sporočila prevedejo, kot so napisana.",
 };

@@ -278,4 +278,6 @@ export const tl: Record<string, string> = {
   "When off, lines clearly in your language are still skipped. Only the doubtful ones may be translated.": "Kapag naka-off, nilalaktawan pa rin ang mga linyang malinaw na nasa wika mo. Ang mga alanganin lang ang maaaring isalin.",
   "This browser cannot translate on your computer: with this strategy, incoming chat is not translated.": "Hindi makapagsalin ang browser na ito sa computer mo: sa paraang ito, hindi isinasalin ang papasok na chat.",
   "Keep messages deleted by a moderator": "Panatilihin ang mga mensaheng binura ng moderator",
+  "Translate slang": "Isalin ang slang",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "Isinusulat muna sa karaniwang salita ang slang at mga daglat: binabasa ang \"tysm for the sub\" bilang \"maraming salamat sa subscription\". Kapag naka-off, isinasalin ang mga mensahe ayon sa pagkaka-type.",
 };

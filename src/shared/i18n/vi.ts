@@ -278,4 +278,6 @@ export const vi: Record<string, string> = {
   "When off, lines clearly in your language are still skipped. Only the doubtful ones may be translated.": "Khi tắt, những dòng rõ ràng bằng ngôn ngữ của bạn vẫn bị bỏ qua. Chỉ những dòng chưa chắc chắn mới có thể được dịch.",
   "This browser cannot translate on your computer: with this strategy, incoming chat is not translated.": "Trình duyệt này không dịch được trên máy bạn: với lựa chọn này, chat đến không được dịch.",
   "Keep messages deleted by a moderator": "Giữ tin nhắn bị người kiểm duyệt xóa",
+  "Translate slang": "Dịch tiếng lóng",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "Tiếng lóng và từ viết tắt được viết lại bằng từ dễ hiểu trước: \"tysm for the sub\" được đọc là \"cảm ơn rất nhiều vì đã đăng ký\". Khi tắt, tin nhắn được dịch đúng như đã gõ.",
 };

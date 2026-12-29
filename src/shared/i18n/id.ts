@@ -278,4 +278,6 @@ export const id: Record<string, string> = {
   "When off, lines clearly in your language are still skipped. Only the doubtful ones may be translated.": "Saat nonaktif, baris yang jelas dalam bahasa Anda tetap dilewati. Hanya yang meragukan yang mungkin diterjemahkan.",
   "This browser cannot translate on your computer: with this strategy, incoming chat is not translated.": "Browser ini tidak bisa menerjemahkan di komputer Anda: dengan strategi ini, chat masuk tidak diterjemahkan.",
   "Keep messages deleted by a moderator": "Simpan pesan yang dihapus moderator",
+  "Translate slang": "Terjemahkan bahasa gaul",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "Bahasa gaul dan singkatan ditulis dulu dengan kata biasa: \"tysm for the sub\" dibaca \"terima kasih banyak atas langganannya\". Jika dimatikan, pesan diterjemahkan seperti yang diketik.",
 };

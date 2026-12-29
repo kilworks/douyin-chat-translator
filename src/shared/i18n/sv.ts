@@ -464,4 +464,6 @@ export const sv: Record<string, string> = {
   "When off, lines clearly in your language are still skipped. Only the doubtful ones may be translated.": "När detta är av hoppas rader som tydligt är på ditt språk fortfarande över. Bara de osäkra kan översättas.",
   "This browser cannot translate on your computer: with this strategy, incoming chat is not translated.": "Den här webbläsaren kan inte översätta på din dator: med den här strategin översätts inte inkommande chatt.",
   "Keep messages deleted by a moderator": "Behåll meddelanden som en moderator har raderat",
+  "Translate slang": "Översätt slang",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "Slang och förkortningar skrivs först om till vanliga ord: ”tysm for the sub” läses som ”tack så mycket för prenumerationen”. När det är av översätts meddelanden som de är skrivna.",
 };

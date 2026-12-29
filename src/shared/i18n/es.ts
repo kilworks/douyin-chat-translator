@@ -278,4 +278,6 @@ export const es: Record<string, string> = {
   "When off, lines clearly in your language are still skipped. Only the doubtful ones may be translated.": "Si está desactivado, las líneas que están claramente en tu idioma se omiten igual. Solo las dudosas pueden traducirse.",
   "This browser cannot translate on your computer: with this strategy, incoming chat is not translated.": "Este navegador no puede traducir en tu ordenador: con esta estrategia, el chat entrante no se traduce.",
   "Keep messages deleted by a moderator": "Mantener los mensajes eliminados por un moderador",
+  "Translate slang": "Traducir la jerga",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "La jerga y las abreviaturas se pasan primero a palabras claras: «tysm for the sub» se lee como «muchas gracias por la suscripción». Si está desactivado, los mensajes se traducen tal como se escribieron.",
 };

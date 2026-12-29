@@ -278,4 +278,6 @@ export const hu: Record<string, string> = {
   "When off, lines clearly in your language are still skipped. Only the doubtful ones may be translated.": "Kikapcsolva is kimaradnak azok a sorok, amelyek egyértelműen a te nyelveden vannak. Csak a kétségesek kerülhetnek fordításra.",
   "This browser cannot translate on your computer: with this strategy, incoming chat is not translated.": "Ez a böngésző nem tud a számítógépeden fordítani: ezzel a stratégiával a beérkező csevegés nem lesz lefordítva.",
   "Keep messages deleted by a moderator": "A moderátor által törölt üzenetek megtartása",
+  "Translate slang": "Szleng fordítása",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "A szleng és a rövidítések előbb közérthető szavakat kapnak: a „tysm for the sub” jelentése „nagyon köszönöm az előfizetést”. Kikapcsolva az üzenetek úgy kerülnek fordításra, ahogy beírták őket.",
 };

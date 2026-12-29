@@ -138,6 +138,7 @@ Where it isn't available, the extension uses the cloud chain instead. Nothing to
 ## Handy options
 
 In **Options**:
+   The bar then says **"Chat in your language"**.
 
 - **Filters**: skip bots, mute users or rooms, hide lines containing a word, or translate only
   the languages you pick. *(Leave these empty if you want everything translated.)*

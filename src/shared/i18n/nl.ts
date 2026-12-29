@@ -278,4 +278,6 @@ export const nl: Record<string, string> = {
   "When off, lines clearly in your language are still skipped. Only the doubtful ones may be translated.": "Als dit uit staat, worden regels die duidelijk in jouw taal zijn nog steeds overgeslagen. Alleen twijfelgevallen kunnen worden vertaald.",
   "This browser cannot translate on your computer: with this strategy, incoming chat is not translated.": "Deze browser kan niet op je computer vertalen: met deze strategie wordt de binnenkomende chat niet vertaald.",
   "Keep messages deleted by a moderator": "Berichten bewaren die een moderator heeft verwijderd",
+  "Translate slang": "Straattaal vertalen",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "Straattaal en afkortingen worden eerst in gewone woorden gezet: \"tysm for the sub\" wordt gelezen als \"heel erg bedankt voor het abonnement\". Staat dit uit, dan worden berichten vertaald zoals ze zijn getypt.",
 };

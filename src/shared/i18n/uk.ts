@@ -278,4 +278,6 @@ export const uk: Record<string, string> = {
   "When off, lines clearly in your language are still skipped. Only the doubtful ones may be translated.": "Якщо вимкнути, рядки, явно написані вашою мовою, все одно пропускаються. Перекладатися можуть лише сумнівні.",
   "This browser cannot translate on your computer: with this strategy, incoming chat is not translated.": "Цей браузер не вміє перекладати на вашому комп’ютері: з цією стратегією вхідний чат не перекладається.",
   "Keep messages deleted by a moderator": "Зберігати повідомлення, видалені модератором",
+  "Translate slang": "Перекладати сленг",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "Сленг і скорочення спершу записуються звичайними словами: «tysm for the sub» читається як «дуже дякую за підписку». Якщо вимкнено, повідомлення перекладаються так, як набрані.",
 };

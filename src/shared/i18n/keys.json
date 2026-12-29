@@ -276,5 +276,7 @@
   "Start",
   "When off, lines clearly in your language are still skipped. Only the doubtful ones may be translated.",
   "This browser cannot translate on your computer: with this strategy, incoming chat is not translated.",
-  "Keep messages deleted by a moderator"
+  "Keep messages deleted by a moderator",
+  "Translate slang",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed."
 ]
