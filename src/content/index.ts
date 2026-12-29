@@ -126,6 +126,8 @@ async function main(): Promise<void> {
   // reads this, and so do the language names in the chip menu.
   // Awaited: nothing is mounted yet, so the chat never shows English first.
   await loadChatTable(setContentLocale(settings.uiLang));
+  // Another copy may have come during this wait too: nothing is mounted yet.
+  if (document.documentElement.getAttribute(ATTR_INSTANCE) !== INSTANCE) return;
 
   // The 58 KB stylesheet goes in with the first thing that draws (a chat route,
   // the bar): home, browse and search pages do not get it for nothing.
@@ -274,6 +276,8 @@ async function main(): Promise<void> {
     if (barPolling) return; // a host-search loop is already running
     barPolling = true;
     const tryMount = (attempt = 0): void => {
+      // From a timer set before an update: the new copy would take this bar, whose buttons are dead, for its own.
+      if (estOrphelin()) return;
       const host = findChatPanel();
       if (host) {
         // A bar left behind in the hidden copy of the panel is not a mounted bar.

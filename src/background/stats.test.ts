@@ -198,3 +198,23 @@ describe('StatsTracker.recordRequest, keys that name a prototype member', () => 
     await t.flush();
   });
 });
+
+describe('StatsTracker on a full disk', () => {
+  it('says that a reset was refused, and writes a refused day later', async () => {
+    vi.useFakeTimers();
+    let full = true;
+    const set = vi.fn(async () => (full ? Promise.reject(new Error('quota')) : undefined));
+    vi.stubGlobal('chrome', { storage: { local: { get: async () => ({}), set } } });
+    try {
+      const t = new StatsTracker();
+      await t.load();
+      await expect(t.reset()).rejects.toThrow('quota');
+      full = false;
+      await vi.advanceTimersByTimeAsync(20_000);
+      expect(set).toHaveBeenCalledTimes(3);
+    } finally {
+      vi.useRealTimers();
+      vi.unstubAllGlobals();
+    }
+  });
+});
