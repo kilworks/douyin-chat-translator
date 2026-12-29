@@ -574,7 +574,6 @@ export function mountFloatingBar(container: Element, settings: Settings, h: Floa
   bar.id = FLOAT_ID;
   liveBar = bar;
   bar.className = 'kt-float';
-  bar.lang = chatLang();
 
   const dot = document.createElement('span');
   dot.className = 'kt-float-dot';
@@ -600,7 +599,6 @@ export function mountFloatingBar(container: Element, settings: Settings, h: Floa
   const langPick = document.createElement('button');
   langPick.type = 'button';
   langPick.className = 'kt-float-lang';
-  langPick.title = msg('barLangDir', 'Chat from other viewers, translated for you');
   langPick.setAttribute('aria-haspopup', 'listbox');
   langPick.setAttribute('aria-expanded', 'false');
 
@@ -743,9 +741,7 @@ export function mountFloatingBar(container: Element, settings: Settings, h: Floa
   const opts = document.createElement('button');
   opts.type = 'button';
   opts.className = 'kt-float-opts';
-  opts.title = msg('barOptionsTip', 'Options');
   // A name for assistive tech, else it reads the glyph; U+FE0E keeps the glyph out of emoji presentation.
-  opts.setAttribute('aria-label', opts.title);
   opts.textContent = '⚙︎';
   opts.addEventListener('click', (e) => {
     e.preventDefault();
@@ -760,6 +756,7 @@ export function mountFloatingBar(container: Element, settings: Settings, h: Floa
   usageAnswer = settings.usageStatsAsked ? undefined : h.onUsageAnswer;
 
   // Appended, shown on top by `order: -1`: the panel's first child stays the site's own.
+  nameParts(bar);
   host.appendChild(bar);
 }
 
@@ -890,11 +887,26 @@ function setBarEnabled(
   }
 }
 
+/** The bar's language, and the names it was drawn with: both follow a change of interface language. */
+function nameParts(bar: HTMLElement): void {
+  bar.lang = chatLang();
+  const pick = bar.querySelector<HTMLElement>('.kt-float-lang');
+  if (pick) pick.title = msg('barLangDir', 'Chat from other viewers, translated for you');
+  const named = [['.kt-float-opts', msg('barOptionsTip', 'Options')], ['.kt-float-throttle', msg('barThrottled', 'Rate-limited, some messages skipped')]] as const;
+  for (const [part, name] of named) {
+    const el = bar.querySelector<HTMLElement>(part);
+    if (!el) continue;
+    el.title = name;
+    el.setAttribute('aria-label', name);
+  }
+}
+
 /** `offAll`: the general switch is off, so the button turns every channel on, not this one alone. */
 export function updateFloatingBar(settings: Settings, waiting = false, offAll = false): void {
   const bar = findBar();
   const label = bar?.querySelector<HTMLElement>('.kt-float-label');
   if (bar) {
+    nameParts(bar);
     bar.dataset.waiting = String(waiting);
     bar.dataset.offAll = String(offAll);
   }
@@ -928,10 +940,7 @@ export function showThrottleIndicator(throttled: boolean): void {
     ind.className = 'kt-float-throttle';
     // An icon, not the hourglass emoji: the UI carries none. Verbatim lucide
     // "hourglass", named for assistive tech since it has no text.
-    const name = msg('barThrottled', 'Rate-limited, some messages skipped');
     ind.setAttribute('role', 'img');
-    ind.setAttribute('aria-label', name);
-    ind.title = name;
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('viewBox', '0 0 24 24');
     svg.setAttribute('aria-hidden', 'true');
@@ -942,6 +951,7 @@ export function showThrottleIndicator(throttled: boolean): void {
     const count = bar.querySelector('.kt-float-count');
     if (count) count.before(ind);
     else bar.appendChild(ind);
+    nameParts(bar);
   } else if (!throttled && ind) {
     ind.remove();
   }
