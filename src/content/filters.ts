@@ -828,3 +828,4 @@ export function sourceHintForStream(
   return prior === 'ja' && saysChineseWords(text) ? 'zh' : prior;
 }
 
+// changed by hand, to see the Sister check red
