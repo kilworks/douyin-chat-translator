@@ -273,6 +273,13 @@ node test/e2e/store-shots-fixture.mjs --gif     # the store images, the images o
 node scripts/dom-drift-selftest.mjs             # proves the drift check can turn red
 ```
 
+One more check opens the Firefox build in a real Firefox, headless. It needs Firefox, geckodriver and openssl, not Playwright,
+and leaves the Firefox bundle in `dist/`: run `npm run build` again before the commands above.
+
+```bash
+npm run build:firefox && node test/e2e/firefox-load.mjs
+```
+
 `translate-seventv` belongs to the shared list of gates and has no object here (7TV does not exist on Douyin): it says so and
 passes. To try a build by hand without waiting for a busy room, paste `scripts/douyin-fake-chat.js` in the console of a
 live: it adds made-up rows the extension reads like real ones.

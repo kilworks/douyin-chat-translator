@@ -44,6 +44,14 @@ describe('readability settings', () => {
     expect(css).toContain('font-family: var(--kt-tr-font, inherit);');
   });
 
+  // Douyin's chat names "PingFang SC" alone, which only a Mac has: on Windows a line in Latin letters came out in Times New Roman.
+  it('names a face after the one of the chat, for every line it writes', () => {
+    const css = feuille('src/content/inject.css');
+    const last = (selector: string) => css.slice(css.lastIndexOf(selector)).match(/font-family: ([^;]+);/)?.[1];
+    expect(last(':root :is(.kt-translation, .kt-translation-inline, .kt-translation-replace)')).toBe("var(--kt-tr-font, 'PingFang SC', var(--kt-font-ui))");
+    expect(last(':root .kt-error')).toBe("'PingFang SC', var(--kt-font-ui)");
+  });
+
   it('writes the three properties on the document root', () => {
     applyTypography({
       translatedFontScale: 1.2,

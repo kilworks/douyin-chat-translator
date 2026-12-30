@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- On Windows, translations in Latin letters were drawn in Times New Roman, because Douyin's chat only names a font found on a Mac. They now use the font of the extension's bar there, and Douyin's own where it exists.
 - Popup, with "Translate a channel only after I switch it on in the bar": a channel you started, then paused from the bar, reads "Paused on this channel" with Resume, not "Not started". Resume takes one click on a channel you had also paused before choosing that option. In Chinese and Cantonese, the card names the channel with the same word in both cases.
 - English slang read by the words around it: "drop W to reset Q" names a key, "smurfing this game" is dominating it, "alr spoke about it" is already, "make ure" is make sure. A name, a thing or a word cut by an emote stays as typed ("on np", "tmi list", "L OMEGALUL SER").
 - Popup: in the longest languages (Tamil), a button could stick out of its card, cut by the popup's edge, and the popup could pass its 600 px and scroll. Options, About: a long word no longer runs out of its card at high zoom.
