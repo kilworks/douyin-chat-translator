@@ -9,7 +9,7 @@ describe('channelFromPath', () => {
   });
 
   // Only numeric rooms were seen (recon 2026-12-14); a named one is not ruled out, and the
-  // shared tests (sister.txt) key a channel by a word.
+  // shared tests (shared.sha256) key a channel by a word.
   it('reads a room named by a word as well', () => {
     expect(channelFromPath('/chaine')).toBe('chaine');
     expect(channelFromPath('/some_room')).toBe('some_room');

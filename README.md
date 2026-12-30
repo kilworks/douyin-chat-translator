@@ -277,17 +277,15 @@ node scripts/dom-drift-selftest.mjs             # proves the drift check can tur
 passes. To try a build by hand without waiting for a busy room, paste `scripts/douyin-fake-chat.js` in the console of a
 live: it adds made-up rows the extension reads like real ones.
 
-### Files shared with the sister extensions
+### Files shared with the other extensions
 
-The files listed in [sister.txt](sister.txt) are shared with Twitch Chat Translator, byte for byte: engines, cache,
-language detection, settings, popup, options. Never edit one here: fix it there, then copy it. Fixes brought from Kick
-Chat Translator on 2026-12-29 came without its new features, so some of them differ. Others wait for the button that reports a translation, which Douyin does not have (42 language files
-and 5 missing ones), for the option that keeps deleted messages (1 test), or say what differs here (4 files): on-device
-only sends nothing at all, and Douyin draws its rows its own way. The check compares the two, also on every pull request
-(`.github/workflows/sister.yml`), and stays red until then:
+The files listed in [shared.sha256](shared.sha256) come from the source common to the SOOP, Bilibili, YouTube and Douyin
+extensions: engines, cache, language detection, settings, popup, options, most tests. Never edit one here: the fix is made in
+the common source, whose tool writes the files and their SHA-256 in each repository. On every pull request
+(`.github/workflows/sister.yml`), the check fails when one of them was changed or removed by hand:
 
 ```bash
-node scripts/sister.mjs check ../twitch-chat-translator
+sha256sum --check --quiet shared.sha256
 ```
 
 What belongs to Douyin alone: the platform layer, the chat script that drives it, the message box writer
