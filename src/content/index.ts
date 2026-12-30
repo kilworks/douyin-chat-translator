@@ -579,7 +579,7 @@ async function main(): Promise<void> {
     observer.reset();
     // A row read by the reset can be the first of a paused live: it stopped the observer, which stays so.
     if (vueLocale().enabled) observer.start();
-    // A line drawn while nothing was read may hold a word blocked since: it is hidden too.
+    // A line deleted meanwhile was just drawn: the words blocked meanwhile hide it too.
     pipeline.reapplyBlocked();
   }
 

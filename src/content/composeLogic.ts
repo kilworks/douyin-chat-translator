@@ -5,6 +5,7 @@
  * (`composeUi.ts`) so the fluidity-critical bits, what to translate, request
  * ordering, and rate limiting, are deterministic and unit-testable in isolation.
  */
+import { COMMAND, isBareCommand } from './botCommand';
 import { chatLength, isNoise, isSameLanguageAsTarget } from './filters';
 import { isSlangOnly, protectNames, restoreNames } from '~/shared/glossary';
 import { GLUED, hasBrackets, LINK_RE, linkMark, linksIn, placeholders, placeLinks, trimLink, WIDE_STOP, withoutMarks, wordsAlone } from '~/shared/links';
@@ -26,6 +27,7 @@ export const WRITE_UNANSWERED_MS = 3_000;
 
 export type ComposeAction =
   | 'translate'
+  | 'skip-command'
   | 'skip-empty'
   | 'skip-short'
   | 'skip-long'
@@ -172,6 +174,26 @@ export function rienAEchanger(source: string, traduit: string): boolean {
   return n(source) === n(traduit);
 }
 
+
+/**
+ * The command at the head of the message, kept as typed, and the sentence behind it, the
+ * only part an engine may see. `undefined`: a command to leave whole, a bot of the chat reads
+ * all of it (`!sr title`, `/ban name`). `/me` and `!tts` carry a sentence to
+ * the chat, and the incoming side translates those too (`isBareCommand`).
+ */
+export function splitCommand(text: string): { command: string; body: string } | undefined {
+  const full = text.trim();
+  const name = COMMAND.exec(full)?.[0];
+  if (!name) return { command: '', body: full };
+  // Its name ends where the letters do, or its suffix ("!tts-es"): "!好，大家" has no space before its sentence.
+  const command = `${name}${/^(?:-[\p{L}\p{M}\d_]+)*\s*/u.exec(full.slice(name.length))![0]}`;
+  const body = full.slice(command.length);
+  // Counted like the incoming side: a name, a link or an emote is not a word of the sentence.
+  const words = withoutMarks(markKept(body).marked).replace(ANY_EMOTE_RE, ' ');
+  const leave = full.startsWith('/') ? !body || !/^\/me\s*$/i.test(command) : isBareCommand(`${name} ${words}`);
+  return leave ? undefined : { command, body };
+}
+
 /** The words only: what language detection and the length/noise gates look at. */
 export function sansEmotes(text: string): string {
   const { marked, kept } = markKept(text);
@@ -226,8 +248,10 @@ export function decideComposeAction(
   minLen: number = COMPOSE_MIN_LEN,
 ): ComposeAction {
   const full = text.trim();
+  const split = splitCommand(full);
+  if (!split) return 'skip-command';
   // Gates judge the words: an emote-only message has nothing to translate.
-  const t = sansEmotes(full);
+  const t = sansEmotes(split.body);
   if (t.length === 0) return 'skip-empty';
   // As the chat counts it: "好" and "네" are whole words. Laughter in one character is noise, below.
   if (chatLength(t) < minLen) return 'skip-short';
@@ -308,6 +332,28 @@ export function computePanelGeom(
   bottom = Math.min(bottom, vp.innerHeight - COMPOSE_PANEL_TOP_MARGIN);
   bottom = Math.max(bottom, keyboardFloor);
   return { left, width, bottom };
+}
+
+/**
+ * Whether an open popup takes the place the preview would use: standing on the
+ * composer, over its width. Anything else leaves the preview where it is. Only
+ * the vertical side was asked before, so our own language menu at the top of
+ * the chat, or a dialog beside it, pulled the preview up there.
+ *
+ * @param panelTop viewport Y the preview's top edge has with no popup open
+ */
+export function overlayCoversPanel(
+  box: { left: number; right: number; top: number; bottom: number },
+  composer: { left: number; top: number; width: number },
+  panelTop: number,
+): boolean {
+  return (
+    box.top < composer.top &&
+    box.bottom <= composer.top + 8 &&
+    box.bottom > panelTop &&
+    box.left < composer.left + composer.width &&
+    box.right > composer.left
+  );
 }
 
 /** Sliding-window rate limiter. */

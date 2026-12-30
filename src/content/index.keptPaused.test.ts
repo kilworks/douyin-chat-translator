@@ -2,7 +2,10 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { defaultSettings } from '~/shared/settings';
 import { messageRow, douyinChat } from './douyinFixtures';
 
-/** A live left to start on demand is not translated: a deleted message there must not be drawn back. */
+/**
+ * A live left to start on demand is not translated, yet its chat is still read so that starting it
+ * picks up the lines on screen. A deleted message there must not be drawn back: the extension is idle.
+ */
 const manual = { ...defaultSettings(), enabled: true, keepDeleted: true, startMode: 'manual' as const };
 vi.mock('~/shared/settingsClient', () => ({
   fetchSettings: () => Promise.resolve(manual),

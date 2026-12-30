@@ -33,6 +33,7 @@ import {
   unmaskProtected,
   toucheEchange,
   sansEmotes,
+  splitCommand,
   rienAEchanger,
   motsPourMoteur,
   remettreEmotes,
@@ -397,8 +398,8 @@ export class ComposeController {
     unmountLangChip();
     this.composer?.removeEventListener('input', this.onInput);
     this.composer?.removeEventListener('keyup', this.onInput);
-    this.composer?.removeEventListener('beforeinput', this.onInput);
     this.composer?.removeEventListener('focusout', this.onFocusOut);
+    this.composer?.removeEventListener('beforeinput', this.onInput);
     window.removeEventListener('keydown', this.onKeydown, true);
     window.removeEventListener('compositionupdate', this.onCompose, true);
     window.removeEventListener('compositionend', this.onCompose, true);
@@ -462,7 +463,9 @@ export class ComposeController {
       return;
     }
     const trimmed = raw.trim();
-    const words = sansEmotes(trimmed);
+    // The engine, the cache and every comparison see the sentence; the command goes back in front as typed.
+    const { command, body } = splitCommand(trimmed) ?? { command: '', body: '' };
+    const words = sansEmotes(body);
     const target = this.resolveTarget();
     const detected = words ? await detectLanguageWithBrowser(words) : undefined;
     // Drop if the user kept typing while the service worker / browser detector answered.
@@ -485,7 +488,7 @@ export class ComposeController {
       // 'skip-unchanged' → the panel already shows the right thing, leave it.
       if (action !== 'skip-unchanged') {
         updateComposePreview({ kind: 'hidden' });
-        // The last text may come back, once a word is typed again: it must not read as unchanged.
+        // The last text may come back, once a command is taken off or a word typed again: it must not read as unchanged.
         this.lastSource = undefined;
         if (action === 'skip-empty') this.sessionCounted = false;
       }
@@ -495,9 +498,9 @@ export class ComposeController {
     // Instant path: in-tab cache hit, zero network, no spinner.
     // Taken now: the settings may change while the answer is on its way.
     const reads = resolveTargetLang(this.settings.targetLang);
-    const draftKey = this.draftKey(target, reads, trimmed);
+    const draftKey = this.draftKey(target, reads, body);
     const cached = this.drafts.get(draftKey);
-    if (cached && rienAEchanger(trimmed, cached.translatedText)) {
+    if (cached && rienAEchanger(body, cached.translatedText)) {
       this.lastSource = trimmed;
       updateComposePreview({ kind: 'hidden' });
       return;
@@ -505,8 +508,8 @@ export class ComposeController {
     if (cached) {
       setComposeThrottle(false);
       this.lastSource = trimmed;
-      this.lastTranslation = cached.translatedText;
-      updateComposePreview({ kind: 'ready', text: cached.translatedText, provider: cached.provider });
+      this.lastTranslation = command + cached.translatedText;
+      updateComposePreview({ kind: 'ready', text: this.lastTranslation, provider: cached.provider });
       countUsage('compose_preview');
       if (!this.sessionCounted) {
         this.sessionCounted = true;
@@ -531,7 +534,7 @@ export class ComposeController {
     const id = this.seq.next();
     // Protect @handles, URLs and FACEIT from being translated/mangled in your own message,
     // and send the words without the emotes (see motsPourMoteur).
-    const sentence = motsPourMoteur(trimmed);
+    const sentence = motsPourMoteur(body);
     const { masked, tokens } = maskProtected(sentence);
     updateComposePreview({ kind: 'loading' });
     // The panel no longer shows the last text: coming back to it must bring its preview back, not read as unchanged.
@@ -588,7 +591,7 @@ export class ComposeController {
 
       if (res.type === 'translate.result' && res.payload.ok) {
         const r = res.payload.result;
-        const finalText = remettreEmotes(unmaskProtected(r.translatedText, tokens, sentence), trimmed);
+        const finalText = remettreEmotes(unmaskProtected(r.translatedText, tokens, sentence), body);
         setComposeThrottle(false);
         if (settled) {
           if (this.drafts.size >= DRAFTS_MAX) this.drafts.delete(this.drafts.keys().next().value!);
@@ -599,13 +602,13 @@ export class ComposeController {
           });
         }
         this.lastSource = trimmed;
-        if (rienAEchanger(trimmed, finalText)) {
+        if (rienAEchanger(body, finalText)) {
           this.lastTranslation = '';
           updateComposePreview({ kind: 'hidden' });
           return;
         }
-        this.lastTranslation = finalText;
-        updateComposePreview({ kind: 'ready', text: finalText, provider: r.provider });
+        this.lastTranslation = command + finalText;
+        updateComposePreview({ kind: 'ready', text: this.lastTranslation, provider: r.provider });
         countUsage('compose_preview');
         if (!this.sessionCounted) {
           this.sessionCounted = true;
@@ -684,7 +687,7 @@ export class ComposeController {
     // Typing on means a waiting Cmd+Enter was not meant for the word that closes next.
     if (e.key !== 'Meta') this.cancelInsert();
     // The box still holds what was typed: an Enter now, a second Ctrl+Enter as much as a plain one,
-    // would send it untranslated.
+    // would send it untranslated. The one that closes a word stays with the input method.
     if (this.writing && e.key === 'Enter' && !e.shiftKey && !imeHasKey(e) && e.target instanceof Node && this.composer?.contains(e.target)) {
       e.preventDefault();
       e.stopPropagation();

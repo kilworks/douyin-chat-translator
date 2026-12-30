@@ -10,7 +10,7 @@ const OTHERS = /twitch|\bkick\b|7tv|bttv|\bffz\b|\bslate\b/i;
 const keys = JSON.parse(readFileSync('src/shared/i18n/keys.json', 'utf8')) as string[];
 const catalogues = import.meta.glob<Record<string, Record<string, string>>>('./i18n/*.ts', { eager: true });
 
-// The tree came from the Twitch build: a leftover tells the reader to open the wrong site.
+// The tree came from the sister builds: a leftover tells the reader to open the wrong site.
 it('names no other platform in the interface, sister link apart', () => {
   expect(keys.filter((k) => OTHERS.test(k))).toEqual(SISTER);
   expect(Object.keys(catalogues)).toHaveLength(UI_LOCALES.length - 1);

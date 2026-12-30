@@ -120,7 +120,7 @@ it('follows on a tab that was hidden meanwhile, once it is shown', async () => {
   hidden.mockRestore();
 });
 
-// A paused room is the same as the main switch here: what changed meanwhile counts once reading goes on.
+// A paused channel is the same as the main switch here: what changed meanwhile counts once reading goes on.
 it.each<[string, Partial<Settings>]>([
   ['translation off', { enabled: false }],
   ['the room paused', { pausedChannels: ['aaa'] }],
