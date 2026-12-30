@@ -329,6 +329,15 @@ html[data-kt-display='replace'] div:has(> .kt-translation-replace) .webcast-chat
   font-style: normal;
   color: var(--kt-text);
 }
+
+/* Douyin's chat names one face, "PingFang SC", and only a Mac has it: elsewhere our lines in Latin
+   letters fell to the browser's default, Times New Roman. `:root` to pass `.kt-hide-original` above. */
+:root :is(.kt-translation, .kt-translation-inline, .kt-translation-replace) {
+  font-family: var(--kt-tr-font, 'PingFang SC', var(--kt-font-ui));
+}
+:root .kt-error {
+  font-family: 'PingFang SC', var(--kt-font-ui);
+}
 html[data-kt-scheme='light'].kt-hide-original .kt-translation,
 html[data-kt-scheme='light'].kt-hide-original .kt-translation-inline,
 html[data-kt-scheme='light'] .kt-translation-replace {
