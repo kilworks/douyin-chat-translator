@@ -303,7 +303,7 @@ export const zh_tw: Record<string, string> = {
   "Raises MyMemory's free limit from 5,000 to 50,000 words/day. Stays on this device.": '將 MyMemory 的免費額度從每天 5,000 個字詞提高到 50,000 個。電子郵件地址會儲存在此裝置上。',
   "Enter a valid email address, like name@example.com.": '請輸入有效的電子郵件地址，例如 name@example.com。',
   "No public server is built in. Enter your own https:// Lingva server to use it.": '沒有內建公用伺服器。如要使用，請輸入你自己的 https:// Lingva 伺服器。',
-  "Not started on this channel": "此頻道尚未開始",
+  "Not started on this channel": "此直播間尚未開始",
   "Start": "開始",
   "Keep messages deleted by a moderator": "保留管理員刪除的訊息",
   "Not tested with a real account: writing in Douyin chat requires a Douyin account.": "尚未使用真實帳號測試：在抖音聊天室發言需要抖音帳號。",

@@ -303,7 +303,7 @@ export const yue: Record<string, string> = {
   "Raises MyMemory's free limit from 5,000 to 50,000 words/day. Stays on this device.": '將 MyMemory 嘅免費額度由每日 5,000 個字詞加到 50,000 個。電郵地址會儲存喺呢部裝置。',
   "Enter a valid email address, like name@example.com.": '請輸入有效嘅電郵地址，例如 name@example.com。',
   "No public server is built in. Enter your own https:// Lingva server to use it.": '冇內置公用伺服器。要用嘅話，請輸入你自己嘅 https:// Lingva 伺服器。',
-  "Not started on this channel": "呢個頻道仲未開始",
+  "Not started on this channel": "呢個直播間仲未開始",
   "Start": "開始",
   "Keep messages deleted by a moderator": "保留管理員刪除咗嘅訊息",
   "Not tested with a real account: writing in Douyin chat requires a Douyin account.": "未用真實帳號測試過：喺抖音聊天室打字要有抖音帳號。",

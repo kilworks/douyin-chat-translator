@@ -304,7 +304,7 @@ export const zh: Record<string, string> = {
   "Enter a valid email address, like name@example.com.": "请输入有效的电子邮件地址，例如 name@example.com。",
   "No public server is built in. Enter your own https:// Lingva server to use it.": '没有内置公共服务器。如需使用，请填写你自己的 https:// Lingva 服务器。',
   "Keep messages deleted by a moderator": '保留被管理员删除的消息',
-  "Not started on this channel": "此频道尚未开始",
+  "Not started on this channel": "此直播间尚未开始",
   "Start": "开始",
   "Not tested with a real account: writing in Douyin chat requires a Douyin account.": "尚未使用真实账号测试：在抖音聊天中发言需要抖音账号。",
   "Translate slang": "翻译俚语",
