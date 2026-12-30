@@ -186,7 +186,7 @@ export const el: Record<string, string> = {
   'Only here': 'Μόνο εδώ',
   'Never here': 'Ποτέ εδώ',
   'No key yet, so DeepL is skipped and the chain moves on.': 'Δεν υπάρχει ακόμα κλειδί, οπότε το DeepL παραλείπεται και η αλυσίδα συνεχίζει.',
-  'used this month': 'χρήση αυτόν τον μήνα',
+  "characters used": "χαρακτήρες που χρησιμοποιήθηκαν",
   'messages translated': 'μηνύματα μεταφράστηκαν',
   'served from cache': 'από την προσωρινή μνήμη',
   'sent to a provider': 'εστάλησαν σε πάροχο',

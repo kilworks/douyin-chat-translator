@@ -186,7 +186,7 @@ export const et: Record<string, string> = {
   'Only here': 'Ainult siin',
   'Never here': 'Mitte siin',
   'No key yet, so DeepL is skipped and the chain moves on.': 'Võtit pole veel, seega DeepL jäetakse vahele ja ahel liigub edasi.',
-  'used this month': 'kasutatud sel kuul',
+  "characters used": "kasutatud märgid",
   'messages translated': 'sõnumit tõlgitud',
   'served from cache': 'vahemälust',
   'sent to a provider': 'saadetud teenusele',

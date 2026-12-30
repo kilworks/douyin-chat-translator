@@ -186,7 +186,7 @@ export const lv: Record<string, string> = {
   'Only here': 'Tikai šeit',
   'Never here': 'Nekad šeit',
   'No key yet, so DeepL is skipped and the chain moves on.': 'Atslēgas vēl nav, tāpēc DeepL tiek izlaists un ķēde turpina tālāk.',
-  'used this month': 'izmantots šomēnes',
+  "characters used": "izmantotās rakstzīmes",
   'messages translated': 'ziņu iztulkots',
   'served from cache': 'no kešatmiņas',
   'sent to a provider': 'nosūtīts pakalpojumam',

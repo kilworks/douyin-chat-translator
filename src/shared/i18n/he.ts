@@ -186,7 +186,7 @@ export const he: Record<string, string> = {
   'Only here': 'רק כאן',
   'Never here': 'אף פעם לא כאן',
   'No key yet, so DeepL is skipped and the chain moves on.': 'עוד אין מפתח, ולכן DeepL מדולג והשרשרת ממשיכה.',
-  'used this month': 'בשימוש החודש',
+  "characters used": "תווים שנוצלו",
   'messages translated': 'הודעות תורגמו',
   'served from cache': 'נלקחו מהמטמון',
   'sent to a provider': 'נשלחו לשירות',

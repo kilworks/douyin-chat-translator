@@ -82,7 +82,7 @@ function DeeplQuota({ apiKey, plan, uiLang }: { apiKey: string; plan: Settings['
   return (
     <div role="status">
       <div class="mb-1 flex items-baseline justify-between text-[12px]">
-        <span class="text-kick-muted">{t('used this month')}</span>
+        <span class="text-kick-muted">{t('characters used')}</span>
         <span class="tabular-nums text-kick-text">
           {localNumber(usage.count, uiLang)} / {localNumber(usage.limit, uiLang)} ({pct}%)
         </span>

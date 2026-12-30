@@ -186,7 +186,7 @@ export const hu: Record<string, string> = {
   'Only here': 'Csak itt',
   'Never here': 'Itt soha',
   'No key yet, so DeepL is skipped and the chain moves on.': 'Még nincs kulcs, ezért a DeepL kimarad, és a lánc a következő szolgáltatóval folytatódik.',
-  'used this month': 'felhasználva ebben a hónapban',
+  "characters used": "felhasznált karakterek",
   'messages translated': 'lefordított üzenet',
   'served from cache': 'a gyorsítótárból',
   'sent to a provider': 'szolgáltatóhoz küldve',

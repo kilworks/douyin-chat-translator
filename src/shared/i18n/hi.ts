@@ -186,7 +186,7 @@ export const hi: Record<string, string> = {
   'Only here': 'सिर्फ़ यहाँ',
   'Never here': 'यहाँ कभी नहीं',
   'No key yet, so DeepL is skipped and the chain moves on.': 'अभी कोई कुंजी नहीं है, इसलिए DeepL छोड़ दिया जाता है और चेन आगे बढ़ती है।',
-  'used this month': 'इस महीने इस्तेमाल हुआ',
+  "characters used": "इस्तेमाल हुए अक्षर",
   'messages translated': 'मैसेज का अनुवाद हुआ',
   'served from cache': 'कैश से मिले',
   'sent to a provider': 'सेवा को भेजे गए',

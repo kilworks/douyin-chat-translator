@@ -186,7 +186,7 @@ export const fa: Record<string, string> = {
   'Only here': 'فقط اینجا',
   'Never here': 'هرگز اینجا',
   'No key yet, so DeepL is skipped and the chain moves on.': 'هنوز کلیدی وارد نشده، پس DeepL رد می‌شود و زنجیره به سرویس بعدی می‌رود.',
-  'used this month': 'مصرف این ماه',
+  "characters used": "نویسه‌های مصرف‌شده",
   'messages translated': 'پیام ترجمه‌شده',
   'served from cache': 'از حافظه پنهان',
   'sent to a provider': 'ارسال‌شده به سرویس',

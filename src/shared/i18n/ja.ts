@@ -186,7 +186,7 @@ export const ja: Record<string, string> = {
   'Only here': 'ここだけ',
   'Never here': 'ここでは翻訳しない',
   'No key yet, so DeepL is skipped and the chain moves on.': 'キーがまだないため、DeepL は使わずに次の翻訳サービスへ進みます。',
-  'used this month': '今月の使用量',
+  "characters used": "使用済み文字数",
   'messages translated': '翻訳したメッセージ',
   'served from cache': 'キャッシュから取得',
   'sent to a provider': '翻訳サービスに送信',

@@ -186,7 +186,7 @@ export const no: Record<string, string> = {
   'Only here': 'Bare her',
   'Never here': 'Aldri her',
   'No key yet, so DeepL is skipped and the chain moves on.': 'Ingen nøkkel ennå, så DeepL hoppes over og neste tjeneste tar over.',
-  'used this month': 'brukt denne måneden',
+  "characters used": "brukte tegn",
   'messages translated': 'oversatte meldinger',
   'served from cache': 'fra hurtigbufferen',
   'sent to a provider': 'sendt til en tjeneste',

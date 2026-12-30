@@ -213,7 +213,7 @@ export const zh_tw: Record<string, string> = {
   'Never here': '此直播間不翻譯',
   'No key yet, so DeepL is skipped and the chain moves on.':
     '還沒有金鑰，所以會略過 DeepL，繼續使用順序中的下一個。',
-  'used this month': '本月已用',
+  "characters used": "已用字元",
   'messages translated': '已翻譯的訊息',
   'served from cache': '來自快取',
   'sent to a provider': '送到翻譯服務',

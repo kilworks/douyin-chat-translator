@@ -186,7 +186,7 @@ export const tr: Record<string, string> = {
   'Only here': 'Yalnızca burada',
   'Never here': 'Burada asla',
   'No key yet, so DeepL is skipped and the chain moves on.': 'Henüz anahtar yok, bu yüzden DeepL atlanır ve zincir bir sonrakine geçer.',
-  'used this month': 'bu ay kullanılan',
+  "characters used": "kullanılan karakter",
   'messages translated': 'mesaj çevrildi',
   'served from cache': 'önbellekten geldi',
   'sent to a provider': 'hizmete gönderildi',

@@ -213,7 +213,7 @@ export const yue: Record<string, string> = {
   'Never here': '呢個直播間唔翻譯',
   'No key yet, so DeepL is skipped and the chain moves on.':
     '仲未有金鑰，所以會略過 DeepL，繼續用次序入面下一個。',
-  'used this month': '本月已用',
+  "characters used": "已用字元",
   'messages translated': '已翻譯嘅訊息',
   'served from cache': '來自快取',
   'sent to a provider': '送咗畀翻譯服務',

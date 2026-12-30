@@ -186,7 +186,7 @@ export const ar: Record<string, string> = {
   'Only here': 'هنا فقط',
   'Never here': 'ليس هنا أبدًا',
   'No key yet, so DeepL is skipped and the chain moves on.': 'لا يوجد مفتاح بعد، لذا يُتخطى DeepL وتنتقل السلسلة إلى الخدمة التالية.',
-  'used this month': 'المستخدم هذا الشهر',
+  "characters used": "الأحرف المستخدمة",
   'messages translated': 'رسائل مترجمة',
   'served from cache': 'من الذاكرة المؤقتة',
   'sent to a provider': 'أُرسلت إلى خدمة',

@@ -186,7 +186,7 @@ export const bn: Record<string, string> = {
   'Only here': 'শুধু এখানে',
   'Never here': 'এখানে কখনো নয়',
   'No key yet, so DeepL is skipped and the chain moves on.': 'এখনো কোনো API কী নেই, তাই DeepL বাদ পড়ে এবং পরের পরিষেবায় যাওয়া হয়।',
-  'used this month': 'এই মাসে ব্যবহার হয়েছে',
+  "characters used": "ব্যবহৃত অক্ষর",
   'messages translated': 'মেসেজ অনূদিত',
   'served from cache': 'ক্যাশ থেকে এসেছে',
   'sent to a provider': 'পরিষেবার কাছে গেছে',

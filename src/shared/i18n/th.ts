@@ -186,7 +186,7 @@ export const th: Record<string, string> = {
   'Only here': 'เฉพาะที่นี่',
   'Never here': 'ไม่ใช้ที่นี่',
   'No key yet, so DeepL is skipped and the chain moves on.': 'ยังไม่มีคีย์ จึงข้าม DeepL ไปบริการถัดไป',
-  'used this month': 'ใช้ไปในเดือนนี้',
+  "characters used": "จำนวนอักขระที่ใช้ไป",
   'messages translated': 'ข้อความที่แปลแล้ว',
   'served from cache': 'มาจากแคช',
   'sent to a provider': 'ส่งไปยังบริการ',

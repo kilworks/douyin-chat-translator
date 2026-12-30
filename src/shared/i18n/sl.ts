@@ -186,7 +186,7 @@ export const sl: Record<string, string> = {
   'Only here': 'Samo tukaj',
   'Never here': 'Nikoli tukaj',
   'No key yet, so DeepL is skipped and the chain moves on.': 'Ključa še ni, zato se DeepL preskoči in na vrsto pride naslednji ponudnik.',
-  'used this month': 'porabljeno ta mesec',
+  "characters used": "porabljeni znaki",
   'messages translated': 'prevedenih sporočil',
   'served from cache': 'iz predpomnilnika',
   'sent to a provider': 'poslanih ponudniku',

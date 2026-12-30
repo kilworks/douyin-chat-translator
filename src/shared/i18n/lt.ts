@@ -186,7 +186,7 @@ export const lt: Record<string, string> = {
   'Only here': 'Tik čia',
   'Never here': 'Niekada čia',
   'No key yet, so DeepL is skipped and the chain moves on.': 'Rakto dar nėra, todėl DeepL praleidžiamas ir grandinė eina toliau.',
-  'used this month': 'panaudota šį mėnesį',
+  "characters used": "panaudoti simboliai",
   'messages translated': 'žinučių išversta',
   'served from cache': 'iš talpyklos',
   'sent to a provider': 'išsiųsta paslaugai',

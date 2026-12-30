@@ -186,7 +186,7 @@ export const id: Record<string, string> = {
   'Only here': 'Hanya di sini',
   'Never here': 'Tidak di sini',
   'No key yet, so DeepL is skipped and the chain moves on.': 'Belum ada kunci, jadi DeepL dilewati dan rantai lanjut ke penyedia berikutnya.',
-  'used this month': 'terpakai bulan ini',
+  "characters used": "karakter terpakai",
   'messages translated': 'pesan diterjemahkan',
   'served from cache': 'dari cache',
   'sent to a provider': 'dikirim ke penyedia',

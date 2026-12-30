@@ -213,7 +213,7 @@ export const zh: Record<string, string> = {
   'Never here': '此直播间不翻译',
   'No key yet, so DeepL is skipped and the chain moves on.':
     '还没有密钥，所以会跳过 DeepL，继续用顺序中的下一个。',
-  'used this month': '本月已用',
+  "characters used": "已用字符",
   'messages translated': '已翻译的消息',
   'served from cache': '来自缓存',
   'sent to a provider': '发给翻译服务',

@@ -186,7 +186,7 @@ export const vi: Record<string, string> = {
   'Only here': 'Chỉ ở đây',
   'Never here': 'Không bao giờ ở đây',
   'No key yet, so DeepL is skipped and the chain moves on.': 'Chưa có khóa nên DeepL bị bỏ qua và chuỗi chuyển sang dịch vụ tiếp theo.',
-  'used this month': 'đã dùng tháng này',
+  "characters used": "số ký tự đã dùng",
   'messages translated': 'tin nhắn đã dịch',
   'served from cache': 'lấy từ bộ nhớ đệm',
   'sent to a provider': 'gửi đến dịch vụ',

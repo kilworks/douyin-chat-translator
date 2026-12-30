@@ -5,6 +5,7 @@ import {
   RateLimiter,
   Sequencer,
   computePanelGeom,
+  overlayCoversPanel,
   decideComposeAction,
   isLinkOrMentionOnly,
   maskProtected,
@@ -12,6 +13,7 @@ import {
   toucheEchange,
   morceauxAutourDesEmotes,
   rienAEchanger,
+  splitCommand,
   motsPourMoteur,
   remettreEmotes,
   sansEmotes,
@@ -61,6 +63,18 @@ describe('emotes in your own message', () => {
     expect(remettreEmotes('so funny', 'pepeLaugh trop drole')).toBe('pepeLaugh so funny');
     expect(remettreEmotes('I bought an iPhone', "j'ai acheté un iPhone")).toBe('I bought an iPhone');
     expect(decideComposeAction('catJam monkaS', undefined, undefined, 'fr')).toBe('skip-empty');
+  });
+
+  // "ÇokGüzel bir oyun" went out as "Ç üzel bir oyun", and "playStation5 is great" as "is great".
+  it.each(['ÇokGüzel bir oyun', 'el señorIto que tal', 'das ist überHype oder', 'playStation5 is great', 'csGO2 tonight', 'eaFC26 later'])(
+    'keeps a word with an accent, or a game with its number, in the sentence: "%s"',
+    (line) => expect(motsPourMoteur(line)).toBe(line),
+  );
+
+  it('still keeps out an emote beside an accented word, with a number, or glued to another script', () => {
+    expect(motsPourMoteur('é catJam à')).toBe('é à');
+    expect(motsPourMoteur('so funny peepoHappy2024 really')).toBe('so funny really');
+    expect(motsPourMoteur('진짜catJam 웃겨')).toBe('진짜 웃겨');
   });
 
   it('leaves a mention or a link whole when a part of it reads like an emote name', () => {
@@ -118,6 +132,29 @@ describe('emotes in your own message', () => {
 });
 
 describe('decideComposeAction', () => {
+  it.each(['/w some_user hola amigo como estas', '/ban some_user por decir tonterias', '/me', '/meow hola a todos los amigos', '!sr la cancion', '!sr 残酷な天使のテーゼ', '!hola', '!duel @some_user cien puntos', '!sr https://example.com/abc la cancion', '!cancion example.com/abc la cancion', '!sr la cancion pepeLaugh', '!sr la cancion [emote:1:peepoHappy]', '!song-request la cancion', '  /w some_user hola amigo'])(
+    'leaves the command "%s" alone',
+    (text) => expect(decideComposeAction(text, undefined, 'es', 'en')).toBe('skip-command'),
+  );
+
+  it.each([
+    ['/me saluda a todos los amigos', '/me ', 'saluda a todos los amigos'],
+    ['/ME  hola', '/ME  ', 'hola'],
+    ['!tts hola amigo como estas hoy', '!tts ', 'hola amigo como estas hoy'],
+    ['!tts[emote:1:KEKW] hola amigo como estas hoy', '!tts', '[emote:1:KEKW] hola amigo como estas hoy'],
+    ['!tts @some_user hola amigo como estas', '!tts ', '@some_user hola amigo como estas'],
+    ['!tts 今日はとてもいい天気ですね', '!tts ', '今日はとてもいい天気ですね'],
+    ['!tts-es hola amigo como estas hoy', '!tts-es ', 'hola amigo como estas hoy'],
+  ])('keeps the command of "%s" apart from its sentence', (text, command, body) => {
+    expect(splitCommand(text)).toEqual({ command, body });
+    expect(decideComposeAction(text, undefined, 'es', 'en')).toBe('translate');
+  });
+
+  it.each(['hola / adios amigos', '¡hola amigos!', '/ hola amigos', 'usa /w para hablar conmigo'])(
+    'does not take "%s" for a command',
+    (text) => expect(decideComposeAction(text, undefined, 'es', 'en')).toBe('translate'),
+  );
+
   it('skips empty / whitespace-only input', () => {
     expect(decideComposeAction('', undefined, undefined, 'en')).toBe('skip-empty');
     expect(decideComposeAction('   ', undefined, undefined, 'en')).toBe('skip-empty');
@@ -493,5 +530,50 @@ describe('toucheEchange', () => {
     for (const k of ['a', ' ', 'Escape', 'ArrowDown', 'Backspace']) {
       expect(toucheEchange(frappe(k), 'tab-and-enter')).toBe(false);
     }
+  });
+});
+
+describe('a real name shaped like an emote name', () => {
+  it('stays in the sentence the engine translates', () => {
+    for (const text of ['I use macOS every day', 'my youTube channel is live', 'we play gtaRP tonight', 'he was on afreecaTV before']) {
+      expect(motsPourMoteur(text)).toBe(text);
+    }
+    expect(motsPourMoteur('so funny pepeLaugh on youTube')).toBe('so funny on youTube');
+    expect(motsPourMoteur("macOS's update, youTube!")).toBe("macOS's update, youTube!");
+  });
+
+  it('is kept for a site, a game, a product, a person and a German plural', () => {
+    const names = ['macOS', 'watchOS', 'youTube', 'tikTok', 'whatsApp', 'openAI', 'chatGPT', 'appleTV', 'csGO', 'gtaV', 'gtaRP', 'dayZ', 'leBron', 'javaScript', 'zuschauerInnen', 'moderatorInnen', 'gamingPCs', 'youTubers', 'liverpoolFC', 'characterAI'];
+    expect(names.filter((w) => motsPourMoteur(`I saw ${w} today`) !== `I saw ${w} today`)).toEqual([]);
+  });
+
+  it('still takes out an emote name that ends like a product or holds one', () => {
+    for (const w of ['peepoTV', 'catTV', 'monkaOS', 'youTubeJam', 'dayZed', 'wavePC', 'kekTV', 'omegaPC', 'pogOS']) {
+      expect(motsPourMoteur(`so funny ${w} really`), w).toBe('so funny really');
+    }
+  });
+});
+
+describe('overlayCoversPanel', () => {
+  // The chat in its own window, 402 px wide: the box to write in is near its foot.
+  const composer = { left: 56, top: 512, width: 280 };
+  const covers = (left: number, top: number, width: number, height: number) =>
+    overlayCoversPanel({ left, top, right: left + width, bottom: top + height }, composer, 470);
+
+  it('is true for a popup standing on the composer', () => {
+    expect(covers(20, 200, 360, 306)).toBe(true);
+  });
+
+  it('is false for our language menu at the top of the chat', () => {
+    expect(covers(4, 60, 394, 340)).toBe(false);
+  });
+
+  it('is false for a dialog beside the composer, however low it ends', () => {
+    expect(covers(340, 76, 60, 430)).toBe(false);
+  });
+
+  it('is false for what opens below the composer or over it', () => {
+    expect(covers(56, 530, 280, 60)).toBe(false);
+    expect(covers(0, 48, 402, 540)).toBe(false);
   });
 });

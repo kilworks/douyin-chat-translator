@@ -186,7 +186,7 @@ export const bg: Record<string, string> = {
   'Only here': 'Само тук',
   'Never here': 'Никога тук',
   'No key yet, so DeepL is skipped and the chain moves on.': 'Още няма ключ, затова DeepL се прескача и се минава към следващата услуга във веригата.',
-  'used this month': 'използвано този месец',
+  "characters used": "използвани знаци",
   'messages translated': 'преведени съобщения',
   'served from cache': 'от кеша',
   'sent to a provider': 'изпратени към услуга',

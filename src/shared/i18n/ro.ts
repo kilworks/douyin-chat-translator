@@ -186,7 +186,7 @@ export const ro: Record<string, string> = {
   'Only here': 'Doar aici',
   'Never here': 'Niciodată aici',
   'No key yet, so DeepL is skipped and the chain moves on.': 'Încă fără cheie, deci DeepL este sărit și se trece la următorul din listă.',
-  'used this month': 'folosit luna aceasta',
+  "characters used": "caractere folosite",
   'messages translated': 'mesaje traduse',
   'served from cache': 'servite din cache',
   'sent to a provider': 'trimise la un serviciu',

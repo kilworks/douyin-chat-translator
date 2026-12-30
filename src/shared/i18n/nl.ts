@@ -186,7 +186,7 @@ export const nl: Record<string, string> = {
   'Only here': 'Alleen hier',
   'Never here': 'Nooit hier',
   'No key yet, so DeepL is skipped and the chain moves on.': 'Nog geen sleutel, dus DeepL wordt overgeslagen en de volgende aanbieder is aan de beurt.',
-  'used this month': 'deze maand gebruikt',
+  "characters used": "gebruikte tekens",
   'messages translated': 'vertaalde berichten',
   'served from cache': 'uit de cache',
   'sent to a provider': 'naar een aanbieder gestuurd',

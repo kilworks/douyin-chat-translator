@@ -186,7 +186,7 @@ export const ru: Record<string, string> = {
   'Only here': 'Только здесь',
   'Never here': 'Здесь никогда',
   'No key yet, so DeepL is skipped and the chain moves on.': 'Ключа пока нет, поэтому DeepL пропускается и берётся следующий сервис в цепочке.',
-  'used this month': 'использовано в этом месяце',
+  "characters used": "использовано символов",
   'messages translated': 'сообщений переведено',
   'served from cache': 'из кэша',
   'sent to a provider': 'отправлено сервису',

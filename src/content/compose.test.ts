@@ -9,13 +9,28 @@ const ui = vi.hoisted(() => ({
   chip: '',
   inserted: [] as string[],
   onInsert: undefined as (() => void) | undefined,
+  mounted: true,
+  /** The language button is in the box. */
+  chipUp: false,
   /** The write into the editor, when it goes through the worker. */
   write: undefined as Promise<void> | undefined,
   abandoned: 0,
-  chipShown: false,
-  mounted: true,
 }));
-const net = vi.hoisted(() => ({ asked: [] as string[], last: undefined as unknown, hold: undefined as Promise<void> | undefined, answer: undefined as ((asked: string) => string) | undefined, detects: undefined as string | undefined, hints: [] as (string | undefined)[], second: undefined as (() => Promise<unknown>) | undefined, provider: 'google' }));
+const net = vi.hoisted(() => ({
+  asked: [] as string[],
+  last: undefined as unknown,
+  gate: undefined as Promise<void> | undefined,
+  /** The engine hands back what it was asked. */
+  echo: false,
+  /** The source language given with each request, and what the engine says it read. */
+  hints: [] as (string | undefined)[],
+  detects: undefined as string | undefined,
+  /** The answer to a request that names French, when it is not the usual one. */
+  second: undefined as (() => Promise<unknown>) | undefined,
+  /** What the engine says to the words it is asked, when a test is about that. */
+  answer: undefined as ((asked: string) => string) | undefined,
+  provider: 'google',
+}));
 
 // The panel and the network are faked; what is under test is when the
 // controller decides to insert, and what.
@@ -42,8 +57,8 @@ vi.mock('./composeUi', () => ({
   noteComposeInserted: () => undefined,
 }));
 vi.mock('./langChip', () => ({
-  mountLangChip: () => void (ui.chipShown = true),
-  unmountLangChip: () => void (ui.chipShown = false),
+  mountLangChip: () => void (ui.chipUp = true),
+  unmountLangChip: () => void (ui.chipUp = false),
   updateLangChip: (s: { mode: string }) => void (ui.chip = s.mode),
 }));
 vi.mock('./usage', () => ({ countUsage: () => undefined }));
@@ -57,11 +72,11 @@ vi.mock('~/shared/messages', () => ({
     net.last = m.payload;
     net.hints.push(m.payload.sourceLangHint);
     const lang = m.payload.targetLang.toUpperCase();
-    await net.hold;
+    await net.gate;
     if (m.payload.sourceLangHint === 'fr' && net.second) return net.second();
     return {
       type: 'translate.result',
-      payload: { ok: true, result: { translatedText: net.answer?.(m.payload.text) ?? `${lang}[${m.payload.text}]`, detectedLang: m.payload.sourceLangHint ?? net.detects, provider: net.provider, cached: false } },
+      payload: { ok: true, result: { translatedText: net.answer?.(m.payload.text) ?? (net.echo ? m.payload.text : `${lang}[${m.payload.text}]`), detectedLang: m.payload.sourceLangHint ?? net.detects, provider: net.provider, cached: false } },
     };
   },
 }));
@@ -86,13 +101,14 @@ async function previewFor(el: HTMLElement, text: string): Promise<void> {
 }
 
 beforeEach(() => {
-  ui.mounted = true;
   vi.useFakeTimers();
   ui.state = 'hidden';
   ui.inserted = [];
   ui.write = undefined;
+  ui.mounted = true;
   net.asked = [];
-  net.hold = undefined;
+  net.gate = undefined;
+  net.echo = false;
   net.answer = undefined;
   document.body.innerHTML = '<div id="composer" contenteditable="true"></div>';
   controller = new ComposeController({
@@ -147,7 +163,7 @@ describe('a key pressed while the preview is being refreshed', () => {
   const refresh = async (from: string, to: string): Promise<() => Promise<void>> => {
     await previewFor(composer(), from);
     let answer = (): void => undefined;
-    net.hold = new Promise<void>((ok) => (answer = ok));
+    net.gate = new Promise<void>((ok) => (answer = ok));
     typeInto(composer(), to);
     await vi.advanceTimersByTimeAsync(COMPOSE_DEBOUNCE_MS + 10);
     expect(ui.state).toBe('loading');
@@ -193,6 +209,76 @@ describe('a key pressed while the preview is being refreshed', () => {
   });
 });
 
+describe('a chat command in the box', () => {
+  it.each(['/w some_user hola amigo como estas', '/ban some_user por decir tonterias', '!sr la cancion'])(
+    'is never sent to an engine nor replaced: %s',
+    async (command) => {
+      const el = composer();
+      typeInto(el, command);
+      await vi.advanceTimersByTimeAsync(COMPOSE_DEBOUNCE_MS + 10);
+      expect(ui.state).toBe('hidden');
+      pressTab(el);
+      await vi.advanceTimersByTimeAsync(COMPOSE_DEBOUNCE_MS + 10);
+      expect(net.asked).toEqual([]);
+      expect(ui.inserted).toEqual([]);
+    },
+  );
+
+  it.each([
+    ['/me ', 'saluda a todos los amigos'],
+    ['!tts ', 'hola amigo como estas hoy'],
+  ])('keeps %s as typed and translates the sentence behind it', async (command, sentence) => {
+    const el = composer();
+    await previewFor(el, command + sentence);
+    expect(net.asked).toEqual([sentence]);
+    pressTab(el);
+    expect(ui.inserted).toEqual([`${command}EN[${sentence}]`]);
+    // The sentence alone is what was remembered: no second question, with or without a command.
+    await previewFor(el, sentence);
+    pressTab(el);
+    await previewFor(el, `!say ${sentence}`);
+    pressTab(el);
+    expect(net.asked).toEqual([sentence]);
+    expect(ui.inserted.slice(1)).toEqual([`EN[${sentence}]`, `!say EN[${sentence}]`]);
+  });
+
+  it('shows nothing when the engine hands the sentence back as it was', async () => {
+    net.echo = true;
+    const el = composer();
+    for (let i = 0; i < 2; i++) {
+      // The second time around, the answer comes from the memory.
+      typeInto(el, '/me saluda a los nuevos amigos');
+      await vi.advanceTimersByTimeAsync(COMPOSE_DEBOUNCE_MS + 10);
+      expect(ui.state).toBe('hidden');
+      typeInto(el, '');
+      await vi.advanceTimersByTimeAsync(COMPOSE_DEBOUNCE_MS + 10);
+    }
+    expect(net.asked).toEqual(['saluda a los nuevos amigos']);
+  });
+
+  it('gives the preview back once the command is taken off', async () => {
+    const el = composer();
+    await previewFor(el, 'buenos dias amigo mio');
+    typeInto(el, '/w some_user buenos dias amigo mio');
+    await vi.advanceTimersByTimeAsync(COMPOSE_DEBOUNCE_MS + 10);
+    expect(ui.state).toBe('hidden');
+    await previewFor(el, 'buenos dias amigo mio');
+  });
+
+  // The preview of the older text is still up while the command is being typed in front of it.
+  it('is not replaced by the preview of the text it was added to', async () => {
+    const el = composer();
+    await previewFor(el, 'buenas tardes amigo mio');
+    net.asked = [];
+    typeInto(el, '/w some_user buenas tardes amigo mio');
+    pressTab(el);
+    await vi.advanceTimersByTimeAsync(COMPOSE_DEBOUNCE_MS + 10);
+    expect(ui.inserted).toEqual([]);
+    expect(net.asked).toEqual([]);
+    expect(ui.state).toBe('hidden');
+  });
+});
+
 // Going back to a language already in memory asks nothing, so no newer question
 // outdates the answer still on its way: it used to land over the right one.
 describe('changing the output language while a preview is on its way', () => {
@@ -203,7 +289,7 @@ describe('changing the output language while a preview is on its way', () => {
     const el = composer();
     await previewFor(el, 'nos vemos esta noche en el directo');
     let answer = (): void => undefined;
-    net.hold = new Promise<void>((ok) => (answer = ok));
+    net.gate = new Promise<void>((ok) => (answer = ok));
     into('de');
     await vi.advanceTimersByTimeAsync(0);
     expect(net.asked).toHaveLength(2);
@@ -358,7 +444,7 @@ describe('when the preview is off', () => {
   it('drops the answer of a request the pause overtook', async () => {
     controller!.updateSettings(base);
     let answer = (): void => undefined;
-    net.hold = new Promise<void>((r) => (answer = r));
+    net.gate = new Promise<void>((r) => (answer = r));
     typeInto(composer(), 'nos vemos en la proxima partida');
     await vi.advanceTimersByTimeAsync(COMPOSE_DEBOUNCE_MS + 10);
     // On its way: the panel shows nothing yet for a first translation.
@@ -567,7 +653,7 @@ describe('a key an input method has', () => {
   const awaited = async (el: HTMLElement): Promise<() => Promise<void>> => {
     await previewFor(el, '今天 nihao');
     let answer = (): void => undefined;
-    net.hold = new Promise<void>((ok) => (answer = ok));
+    net.gate = new Promise<void>((ok) => (answer = ok));
     word(el, 'compositionupdate', 'nihao');
     press(el, held);
     await vi.advanceTimersByTimeAsync(100);
@@ -715,7 +801,7 @@ describe('the ends of what was typed', () => {
     const el = composer();
     await previewFor(el, 'hola amigo como estas');
     let answer = (): void => undefined;
-    net.hold = new Promise<void>((ok) => (answer = ok));
+    net.gate = new Promise<void>((ok) => (answer = ok));
     typeInto(el, 'hola amigo como estas 😂');
     await vi.advanceTimersByTimeAsync(COMPOSE_DEBOUNCE_MS + 10);
     expect(ui.state).toBe('loading');
@@ -831,14 +917,14 @@ describe('a short line whose language nobody names', () => {
     net.hints = [];
     net.second = said('작은 방송');
     let answer = (): void => undefined;
-    net.hold = new Promise<void>((ok) => (answer = ok));
+    net.gate = new Promise<void>((ok) => (answer = ok));
     typeInto(composer(), 'petit stream');
     await vi.advanceTimersByTimeAsync(COMPOSE_DEBOUNCE_MS + 10);
     controller!.updateSettings({ ...settings, targetLang: 'es' });
     answer();
     await vi.advanceTimersByTimeAsync(0);
     expect(net.hints).toEqual([undefined, 'fr']);
-    net.hold = undefined;
+    net.gate = undefined;
     await previewFor(composer(), 'otra cosa');
     controller!.updateSettings(settings);
     net.hints = [];
@@ -869,11 +955,11 @@ describe('coming back to a text whose preview was put away', () => {
 describe('the language button in the box', () => {
   it('comes and goes with its setting, without a reload', () => {
     const base = { ...defaultSettings(), composeEnabled: true, composeTargetLang: 'en' };
-    ui.chipShown = false;
+    ui.chipUp = false;
     controller!.updateSettings({ ...base, showComposerChip: true });
-    expect(ui.chipShown).toBe(true);
+    expect(ui.chipUp).toBe(true);
     controller!.updateSettings({ ...base, showComposerChip: false });
-    expect(ui.chipShown).toBe(false);
+    expect(ui.chipUp).toBe(false);
   });
 });
 

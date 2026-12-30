@@ -360,8 +360,7 @@ export const sv: Record<string, string> = {
     'Aldrig här',
   'No key yet, so DeepL is skipped and the chain moves on.':
     'Ingen nyckel än, så DeepL hoppas över och nästa tjänst tar vid.',
-  'used this month':
-    'använt den här månaden',
+  "characters used": "använda tecken",
   'messages translated':
     'översatta meddelanden',
   'served from cache':

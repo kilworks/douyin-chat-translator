@@ -186,7 +186,7 @@ export const it: Record<string, string> = {
   'Only here': 'Solo qui',
   'Never here': 'Mai qui',
   'No key yet, so DeepL is skipped and the chain moves on.': 'Ancora nessuna chiave: DeepL viene saltato e la sequenza prosegue.',
-  'used this month': 'usato questo mese',
+  "characters used": "caratteri usati",
   'messages translated': 'messaggi tradotti',
   'served from cache': 'serviti dalla cache',
   'sent to a provider': 'inviati a un provider',

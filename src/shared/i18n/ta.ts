@@ -186,7 +186,7 @@ export const ta: Record<string, string> = {
   'Only here': 'இங்கு மட்டும்',
   'Never here': 'இங்கு ஒருபோதும் வேண்டாம்',
   'No key yet, so DeepL is skipped and the chain moves on.': 'இன்னும் கீ இல்லை, அதனால் DeepL தவிர்க்கப்பட்டு அடுத்த சேவைக்குச் செல்லும்.',
-  'used this month': 'இந்த மாதம் பயன்படுத்தியது',
+  "characters used": "பயன்படுத்திய எழுத்துகள்",
   'messages translated': 'மொழிபெயர்க்கப்பட்ட செய்திகள்',
   'served from cache': 'கேஷிலிருந்து வந்தவை',
   'sent to a provider': 'சேவைக்கு அனுப்பப்பட்டவை',

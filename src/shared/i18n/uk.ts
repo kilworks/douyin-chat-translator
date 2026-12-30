@@ -186,7 +186,7 @@ export const uk: Record<string, string> = {
   'Only here': 'Лише тут',
   'Never here': 'Тут ніколи',
   'No key yet, so DeepL is skipped and the chain moves on.': 'Ключа поки немає, тому DeepL пропускається і береться наступний сервіс у ланцюжку.',
-  'used this month': 'використано цього місяця',
+  "characters used": "використано символів",
   'messages translated': 'повідомлень перекладено',
   'served from cache': 'з кешу',
   'sent to a provider': 'надіслано сервісу',

@@ -186,7 +186,7 @@ export const tl: Record<string, string> = {
   'Only here': 'Dito lang',
   'Never here': 'Huwag dito',
   'No key yet, so DeepL is skipped and the chain moves on.': 'Wala pang key, kaya lalaktawan ang DeepL at didiretso sa susunod na serbisyo.',
-  'used this month': 'nagamit ngayong buwan',
+  "characters used": "nagamit na character",
   'messages translated': 'mensaheng naisalin',
   'served from cache': 'galing sa cache',
   'sent to a provider': 'ipinadala sa serbisyo',

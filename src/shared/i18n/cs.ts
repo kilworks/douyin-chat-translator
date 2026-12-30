@@ -218,7 +218,7 @@ export const cs: Record<string, string> = {
   'Never here': 'Nikdy tady',
   'No key yet, so DeepL is skipped and the chain moves on.':
     'Zatím bez klíče, takže se DeepL přeskočí a pokračuje další poskytovatel.',
-  'used this month': 'využito tento měsíc',
+  "characters used": "využité znaky",
   'messages translated': 'přeložených zpráv',
   'served from cache': 'z mezipaměti',
   'sent to a provider': 'odeslaných poskytovateli',

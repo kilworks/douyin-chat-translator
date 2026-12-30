@@ -186,7 +186,7 @@ export const ko: Record<string, string> = {
   'Only here': '여기만',
   'Never here': '여기는 제외',
   'No key yet, so DeepL is skipped and the chain moves on.': '아직 키가 없어서 DeepL은 건너뛰고 다음 번역 서비스로 넘어갑니다.',
-  'used this month': '이번 달 사용량',
+  "characters used": "사용한 글자 수",
   'messages translated': '번역한 메시지',
   'served from cache': '캐시에서 가져옴',
   'sent to a provider': '번역 서비스로 전송',

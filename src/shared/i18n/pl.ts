@@ -218,7 +218,7 @@ export const pl: Record<string, string> = {
   'Never here': 'Nigdy tu',
   'No key yet, so DeepL is skipped and the chain moves on.':
     'Brak klucza, więc DeepL jest pomijany, a tłumaczy kolejny dostawca.',
-  'used this month': 'wykorzystano w tym miesiącu',
+  "characters used": "wykorzystane znaki",
   'messages translated': 'przetłumaczonych wiadomości',
   'served from cache': 'z pamięci podręcznej',
   'sent to a provider': 'wysłanych do dostawcy',
