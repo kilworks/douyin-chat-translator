@@ -1,6 +1,6 @@
 import { render } from 'preact';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { DEEPL_SETTLED_MS } from '~/shared/constants';
+import { DEEPL_SETTLED_MS, STORAGE_KEY_SETTINGS } from '~/shared/constants';
 import { defaultSettings, type Settings } from '~/shared/settings';
 
 /** A worker that answers like the real one: DeepL is available once it has a key, and rests when that key is refused. */
@@ -38,8 +38,8 @@ afterEach(() => {
 });
 
 /** The page open on its engines, and what it says of DeepL. */
-const open = async () => {
-  vi.stubGlobal('chrome', { runtime: { getManifest: () => ({ version: '0.0.0' }) } });
+const open = async (storage?: object) => {
+  vi.stubGlobal('chrome', { runtime: { getManifest: () => ({ version: '0.0.0' }) }, storage });
   history.replaceState(null, '', '/#providers');
   const root = document.createElement('div');
   document.body.append(root);
@@ -80,5 +80,23 @@ describe('the state of an engine after a change', () => {
     el.dispatchEvent(new Event(event, { bubbles: true }));
     await vi.waitFor(() => expect(deepl()).toContain('Ready'), { timeout: DEEPL_SETTLED_MS + 1_000 });
     render(null, root);
+  });
+
+  it('says it too when the key was corrected on another page', async () => {
+    settings = { ...settings, deeplApiKey: 'wrong-key:fx' };
+    refused = true;
+    let changed: ((c: Record<string, unknown>, area: string) => void) | undefined;
+    const area = { get: async (k: string) => (k === STORAGE_KEY_SETTINGS ? { [k]: settings } : {}), set: async () => undefined };
+    const { root, deepl } = await open({
+      sync: area, local: area, onChanged: { addListener: (l: typeof changed) => (changed = l), removeListener: () => undefined },
+    });
+    expect(deepl()).not.toContain('Ready');
+    settings = { ...settings, deeplApiKey: 'right-key:fx' };
+    setTimeout(() => (refused = false), DEEPL_SETTLED_MS);
+    changed!({ [STORAGE_KEY_SETTINGS]: {} }, 'sync');
+    await vi.waitFor(() => expect(deepl()).toContain('Ready'), { timeout: DEEPL_SETTLED_MS + 1_000 });
+    render(null, root);
+    // The page leaves the storage in a deferred cleanup: let it run while the storage is there.
+    await new Promise((r) => setTimeout(r, 100));
   });
 });
