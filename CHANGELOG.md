@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Popup: in the longest languages (Tamil), a button could stick out of its card, cut by the popup's edge, and the popup could pass its 600 px and scroll. Options, About: a long word no longer runs out of its card at high zoom.
 - A draft that starts with a command ("!sr song", "/ban name") was translated whole, and the bot or the site no longer knew it. The command now stays as typed: only the sentence behind "!tts" or "/me" is translated.
 - A draft lost the words shaped like an emote name: "I use macOS every day" went out as "I use every day". Sites, games, products, people and German plurals ("ZuschauerInnen") stay in the sentence.
 - A draft lost part of a word with an accent and an inner capital, and a game with its number: "ÇokGüzel bir gün" and "csGO2 tonight" now stay whole.
