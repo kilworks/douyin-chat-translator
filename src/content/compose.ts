@@ -485,7 +485,7 @@ export class ComposeController {
       // 'skip-unchanged' → the panel already shows the right thing, leave it.
       if (action !== 'skip-unchanged') {
         updateComposePreview({ kind: 'hidden' });
-        // The last text may come back, once a word is typed again: it must not read as unchanged.
+        // The last text may come back, once a command is taken off or a word typed again: it must not read as unchanged.
         this.lastSource = undefined;
         if (action === 'skip-empty') this.sessionCounted = false;
       }

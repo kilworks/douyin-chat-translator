@@ -43,7 +43,7 @@ interface Props {
 }
 
 /**
- * Ce qu'il reste du quota DeepL ce mois-ci.
+ * Ce que DeepL dit du quota de la cle : sa periode a lui, un mois pour les offres payantes, une seule fois pour l'offre gratuite.
  *
  * Demande une fois a l'ouverture : c'est un appel reseau vers l'API de DeepL,
  * pas une valeur locale, et le rafraichir en continu depenserait du quota pour

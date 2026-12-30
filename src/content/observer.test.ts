@@ -55,7 +55,7 @@ afterEach(() => {
 });
 
 describe('a row whose contents change in place', () => {
-  // A virtual list can fill a row node with another message where it stands. The row is then the mutation TARGET and never an added
+  // A site can fill a row node with another message where it stands. The row is then the mutation TARGET and never an added
   // node, so collecting candidates from added nodes alone walks straight past it.
   it('is delivered again', () => {
     const seen: string[] = [];
@@ -100,8 +100,8 @@ describe('a new line', () => {
   });
 });
 
-// The virtual list unmounts rows that scroll away and mounts them again in new nodes: the
-// line drawn again must get its translation back, not be skipped as already seen.
+// A list that unmounts rows and mounts them again in new nodes: the line drawn again must
+// get its translation back, not be skipped as already seen.
 describe('a line drawn again in a new node', () => {
   it('is delivered again', () => {
     document.body.innerHTML = douyinChat(messageRow('hola', 'ana'));
