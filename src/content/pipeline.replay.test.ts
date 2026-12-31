@@ -25,4 +25,3 @@ it('a line repeated by its author in a live row is not asked again', async () =>
   await line('b');
   expect(sendMock.mock.calls.some((c) => c[0]?.type === 'translate')).toBe(false);
 });
-

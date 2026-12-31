@@ -274,6 +274,8 @@ it('writes the lines again once the words of the new interface language are here
   apply({ ...on, uiLang: 'fr' });
   await wait(20);
   for (const el of rowsOf()) el.setAttribute('data-kt-id', 'drawn in the old words');
+  await wait(20);
+  expect(rowsOf().map((el) => el.getAttribute('data-kt-id'))).toEqual(['drawn in the old words', 'drawn in the old words']);
   answer();
   await wait(20);
   expect(rowsOf().map((el) => el.getAttribute('data-kt-id'))).not.toContain('drawn in the old words');
