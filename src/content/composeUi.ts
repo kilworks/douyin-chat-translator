@@ -57,6 +57,8 @@ function readEditable(el: HTMLElement): string {
   // A detached clone has no layout, so innerText is gone: the editor's blocks are the lines.
   const clone = el.cloneNode(true) as HTMLElement;
   for (const img of clone.querySelectorAll<HTMLImageElement>('img[alt]')) img.replaceWith(img.alt);
+  // textContent drops a line break and glues the words around it. The last one of a line only holds it open.
+  for (const br of clone.querySelectorAll('br')) if (br.nextSibling) br.replaceWith('\n');
   const lines = clone.querySelectorAll(':scope > [data-slate-node="element"], :scope > p');
   return lines.length ? [...lines].map((p) => p.textContent ?? '').join('\n') : (clone.textContent ?? '');
 }
